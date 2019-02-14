@@ -1,0 +1,144 @@
+#include "uart.h"
+#include "stm32f0xx.h"
+#include "serial.h"
+#include "variables.h"
+#include "stm32f0xx_hal_uart.h"
+#include "system.h"
+
+
+#define BUF_SIZE 0xFF
+
+#define BAUDRATE 115200
+
+
+
+UART_HandleTypeDef huart1;
+
+
+volatile unsigned char Responce = 0;
+
+
+
+
+void Init_UART3(void) 
+{
+ 
+  
+
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_USART3_CLK_ENABLE();
+    // UART1 on PA9/PA10
+    GPIO_InitTypeDef GPIO_InitStruct;
+
+    
+    // PB1
+    GPIO_InitStruct.Pin = GPIO_PIN_1;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+    
+    // PB10 PB11
+    GPIO_InitStruct.Pin = GPIO_PIN_10 | GPIO_PIN_11;// | GPIO_PIN_1;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    GPIO_InitStruct.Alternate = GPIO_AF4_USART3;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+
+    
+    
+    
+    // или указываем BRR или выставляем USART_CR2_ABREN
+    USART3->BRR = CPU_F / BAUDRATE;
+    
+    
+    // проблемы с автободрейтом: 
+    // 1)- до того как нам пошлют что-то 
+    // мы не можем посылать -
+    // т.к. не знаем скорость, более того - если пошлем - то в зависание попадем
+    // железо флаг не выставит
+    // 2)если мы определили скорость - то при коннекте к нам на другой не чухнем 
+    // - возможно можно и нужно программно бороться = но неудобно
+    
+    //USART1->CR2 |= USART_CR2_ABREN;
+    
+    USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
+
+    NVIC_EnableIRQ(USART3_6_IRQn);
+}
+
+
+//void DeInit_UART(void) 
+//{
+/*  
+    NVIC_DisableIRQ(USART1_IRQn);
+    
+    USART1->CR1  = 0;
+    USART1->BRR  = 0;
+
+    
+    RCC->APB2ENR &= ~RCC_APB2ENR_USART1EN;
+    RCC->AHBENR &= ~RCC_AHBENR_GPIOAEN;
+*/
+  
+//     __HAL_RCC_USART1_CLK_DISABLE();
+
+//    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_9);    
+//}
+
+
+
+unsigned char UART3_Transmission_Complete(void) 
+{
+    return (USART3->ISR & USART_ISR_TC);
+}
+
+void UART3_Send_Byte(unsigned char b) 
+{
+    while(!(USART3->ISR & USART_ISR_TXE)) {}
+
+    USART3->TDR = b;
+}
+
+void UART3_Send(const unsigned char* d, unsigned short l) 
+{
+  
+    UART3_TX_ON();
+    HAL_Delay(1); // так надо ... ибо без этого ножка не переключается
+    for(; l > 0; ++d, --l)
+        UART3_Send_Byte(*d);
+    
+    HAL_Delay(1);
+    UART3_TX_OFF();
+    
+}
+
+
+
+
+void USART3_6_IRQHandler(void) 
+{
+  
+    if((USART3->ISR & USART_ISR_RXNE) == USART_ISR_RXNE) 
+    {
+        unsigned char c = USART3->RDR;
+
+        //        UART_Send_Byte(c);
+        //Responce = c;
+        
+        if (RxBufptr == (BUFFER_SIZE_RX-1)) RxBufptr = 0;// overflow
+        
+        
+        RxBuf[RxBufptr++] = c;
+        
+        
+        packet_rx_last_time=GlobalTime;
+        packet_rx_started=1;        
+        
+    }// if ISR
+  
+}//
+
+

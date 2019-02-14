@@ -1,0 +1,22 @@
+#ifndef __VARIABLES_H__
+#define __VARIABLES_H__
+
+
+#define CPU_F               48000000
+
+
+#define VENDOR 0x00000000
+
+#define MODEL_NUMBER 0x0001
+
+#define SERIAL_NUMBER 0x00000001
+
+#define PROGRAM_VERSION_MAJOR 0x00
+#define PROGRAM_VERSION_MINOR 0x01
+#define PROGRAM_VERSION_BUILD 0x01
+
+
+#define PROTOCOL_VERSION 0x00000001
+
+
+#endif

@@ -1,0 +1,570 @@
+#include "stm32f0xx.h"
+#include "bootloader_app.h"
+#include <string.h>
+#include "system.h"
+#include "serial.h"
+#include "osdp_crc16.h"
+#include "variables.h"
+#include "uart.h"
+#include "flash.h"
+
+
+// ----------------- Commands ----------------------
+#define CMD_NONE                                0x00
+#define CMD_GET_VERSION                         0x01
+#define CMD_GOTO_APP                            0x02
+#define CMD_RESET                               0x03        
+#define CMD_POLL_ERR                            0x04  
+
+#define CMD_MASS_ERASE                          0x05
+#define CMD_NOTBOOT_ERASE                       0x06
+#define CMD_PAGELIST_ERASE                      0x07
+#define CMD_FIRMWARE_SIZE_ERASE                 0x08
+
+#define CMD_UPDATE_FIRMWARE_START               0x09
+#define CMD_UPDATE_FIRMWARE_NEXT                0x0A
+
+#define CMD_UPDATE_BOOTLOADER_PREPARE           0x0B
+#define CMD_UPDATE_BOOTLOADER_START             0x0C
+#define CMD_UPDATE_BOOTLOADER_NEXT              0x0D
+// -----------------------------------------------------------------------------
+
+#define CMD_ACK  0x40
+#define CMD_NACK 0x41
+
+
+// -----------------------------------------------------------------------------
+#define BOOTLOADER_START_ADDRESS   0x08000000
+#define BOOTLOADER_MAX_SIZE        0x00003000
+#define BOOTLOADER_PAGES_COUNT     (BOOTLOADER_MAX_SIZE/PAGE_SIZE)
+// -----------------------------------------------------------------------------
+#define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS + BOOTLOADER_MAX_SIZE)
+// -----------------------------------------------------------------------------
+#define RAM_START_ADDR 0x20000000
+// -----------------------------------------------------------------------------
+#define COUNT_INTERRUPTS 48
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// время до автоматического перехода из бутлодера в APP если не нажата кнопка или не получен бутлодеровский пакет
+#define TIME_TO_START 5000UL
+// -----------------------------------------------------------------------------
+
+
+unsigned char g_bootloader_error = 0;// глобальные ошибки бутлодера [отдаем при запросе] 
+
+unsigned long Flash_Addr_Offset = 0UL; // Глобальный оффсет
+
+unsigned char bootloader_mode = 0;// режим работы бутлодера 
+
+
+
+
+// -----------------------------------------------------------------------------
+// На ядре M0 нет специального регистра для указания смещения таблицы векторов прерывания.
+// типа такого:
+// SCB->VTOR = ((unsigned long)MAIN_PROGRAM_START_ADDRESS); 
+void Remap_Table(void)
+{
+  
+  // Copy interrupt vector table to the RAM.
+  // копируем таблицу векторов прерываний в начало оперативной памяти 
+  memcpy((void*)RAM_START_ADDR, (const void*)MAIN_PROGRAM_START_ADDRESS, (COUNT_INTERRUPTS*4UL));
+  
+  
+  /* // работает и без HAL 
+  __enable_irq();
+  SYSCFG->CFGR1 |= SYSCFG_CFGR1_MEM_MODE;  
+  RCC->APB2ENR |= RCC_APB2ENR_SYSCFGCOMPEN;
+  __disable_irq();
+  */ 
+
+  __enable_irq();
+  __HAL_RCC_AHB_FORCE_RESET();
+
+  //  Enable SYSCFG peripheral clock
+  __HAL_RCC_SYSCFG_CLK_ENABLE();
+
+  __HAL_RCC_AHB_RELEASE_RESET();
+
+  
+  __HAL_SYSCFG_REMAPMEMORY_SRAM();
+  __disable_irq();
+  
+}// void Remap_Table(void)
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// Переход из бутлодера в пользовательское приложение
+void Jump_To_App(void)
+{
+  unsigned long Jump_Address;
+  typedef void (*pFunction)(void);
+  pFunction pJump_To_Application;// определим функцию
+  
+  
+  // этим кусочком заменим, для отладки, чтобы видно было в debugger
+  //uint32_t *pMem = (uint32_t *)MAIN_PROGRAM_START_ADDRESS;
+  //  __set_MSP(*pMem);
+  //  pMem++;
+  //  void (*pJump_To_Application)(void) = (void (*)(void))(*pMem);
+
+  
+  // выключил все прерывания  
+  __disable_irq();
+  NVIC_DisableIRQ(SysTick_IRQn);
+  NVIC_DisableIRQ(USART1_IRQn);
+  NVIC_DisableIRQ(FLASH_IRQn);
+ 
+  
+  // важно ! ---------------------------------
+  SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk;
+  // -----------------------------------------
+  
+  Remap_Table();
+  
+  
+  
+  
+  Jump_Address = *(__IO uint32_t*) (MAIN_PROGRAM_START_ADDRESS + 4UL);// +4 байта = указатель на reset handler
+  
+  pJump_To_Application = (pFunction) Jump_Address;
+  
+  /* Initialize user application's Stack Pointer */
+  __set_MSP(*(__IO unsigned long*) MAIN_PROGRAM_START_ADDRESS);
+  
+  pJump_To_Application();// Yahhooo мы свободны!
+  
+}
+// -----------------------------------------------------------------------------
+  
+  
+
+
+
+//unsigned char isCorrectApp() 
+//{
+//    return (((*(const unsigned long*)APP_START) & 0x2FFE0000) == 0x20000000);
+//}
+
+
+
+
+// -----------------------------------------------------------------------------
+// положительный ответ
+void Ack(unsigned char addr)
+{
+  unsigned short crc16;
+
+  g_pcktcnt = 0x08;
+  
+  TxBuf[0] = START_OF_MESSAGE;
+  TxBuf[1] = addr;
+  TxBuf[2] = g_pcktcnt;
+  TxBuf[3] = 0x00;
+  TxBuf[4] = 0x04;
+  TxBuf[5] = CMD_ACK;
+  
+  crc16 = Calc_CRC16_OSDP(TxBuf,g_pcktcnt-2); 
+
+  TxBuf[6] = LOBYTE(crc16);
+  TxBuf[7] = HIBYTE(crc16);
+    
+}
+// -----------------------------------------------------------------------------
+
+
+
+// -----------------------------------------------------------------------------
+// отрицательный ответ, в теле код ошибки
+void Nack(unsigned char addr, unsigned char reason)
+{
+  unsigned short crc16;
+    
+  g_pcktcnt = 0x09;
+  
+  TxBuf[0] = START_OF_MESSAGE;
+  TxBuf[1] = addr;
+  TxBuf[2] = g_pcktcnt;
+  TxBuf[3] = 0x00;
+  TxBuf[4] = 0x04;
+  TxBuf[5] = CMD_NACK;
+  TxBuf[6] = reason;//
+  
+  crc16 = Calc_CRC16_OSDP(TxBuf,g_pcktcnt-2); 
+
+  TxBuf[7] = LOBYTE(crc16);
+  TxBuf[8] = HIBYTE(crc16);
+  
+}
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// ответ на запрос ошибок
+void Poll_Err_Reply(unsigned char addr, unsigned char err)
+{
+  unsigned short crc16;
+    
+  g_pcktcnt = 0x09;
+  
+  TxBuf[0] = START_OF_MESSAGE;
+  TxBuf[1] = addr;
+  TxBuf[2] = g_pcktcnt;
+  TxBuf[3] = 0x00;
+  TxBuf[4] = 0x04;
+  TxBuf[5] = CMD_POLL_ERR;
+  TxBuf[6] = err;//
+  
+  crc16 = Calc_CRC16_OSDP(TxBuf,g_pcktcnt-2); 
+
+  TxBuf[7] = LOBYTE(crc16);
+  TxBuf[8] = HIBYTE(crc16);
+  
+}
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// ответ на запрос версии
+void GetVersion(unsigned char addr)
+{
+  unsigned short crc16;
+    
+  g_pcktcnt = 0x0C;
+  
+  TxBuf[0] = START_OF_MESSAGE;
+  TxBuf[1] = addr;
+  TxBuf[2] = g_pcktcnt;
+  TxBuf[3] = 0x00;
+  TxBuf[4] = 0x04;
+  TxBuf[5] = CMD_GET_VERSION;
+  
+  TxBuf[6] = PROGRAM_VERSION_MAJOR;
+  TxBuf[7] = PROGRAM_VERSION_MINOR;
+  TxBuf[8] = PROGRAM_VERSION_BUILD;
+  TxBuf[9] = MODEL_NUMBER;
+  
+  crc16 = Calc_CRC16_OSDP(TxBuf,g_pcktcnt-2); 
+
+  TxBuf[10] = LOBYTE(crc16);
+  TxBuf[11] = HIBYTE(crc16);
+  
+
+}
+// -----------------------------------------------------------------------------
+
+
+
+
+unsigned char need_jump_to_app = 1;
+// -----------------------------------------------------------------------------
+// Главный бутлодер-обработчик 
+void Process_Bootloader(void)
+{
+
+  // ---------------------------------------------------------------------------
+  //                Обязательный переход
+  // ---------------------------------------------------------------------------  
+  // по истечении какого то времени, если нет обновления - стартуем основную программу
+  // если есть возможность проверить целостность ее - проверяем
+  if (need_jump_to_app)
+  {
+    if ( bootloader_mode == MODE_NORMAL)
+    if (GetTickCount()>TIME_TO_START)
+    {
+      uint32_t *pMem = (uint32_t *)MAIN_PROGRAM_START_ADDRESS;
+      if (*pMem != 0xFFFFFFFF)
+      Jump_To_App();
+      else need_jump_to_app = 0;
+    }// TIME_TO_START
+  } // need_jump_to_app
+  // ---------------------------------------------------------------------------
+
+
+  
+  
+  // Работа с COM-портом:
+  // 1 - Получить версию ПО бутлодера
+  // 2 - Переход в приложение по команде
+  // 3 - Обновление бутлодера
+  // 4 - Обновление приложения
+  // 5 - Перезагрузка
+  
+  // -----------------------------------------
+  // проверяем команду из сериального обработчика
+  if (RxHeader.cmd)
+  {
+  
+    
+    switch (RxHeader.cmd)
+    {
+    // -----------------------------------------  
+    // получить версии бутлодера - все виды, что есть  
+    case CMD_GET_VERSION:
+         {
+           bootloader_mode = MODE_BOOTLOADER_WORK;
+           // отправить пакет
+           GetVersion(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           break;
+         }    
+    // -----------------------------------------
+    // перейти к запуску приложения     
+    case CMD_GOTO_APP:
+         {
+           bootloader_mode = MODE_BOOTLOADER_WORK;
+           Ack(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           Jump_To_App();
+           break;
+         }    
+    // -----------------------------------------  
+    // Сброс контроллера     
+    case CMD_RESET:      
+         {
+           bootloader_mode = MODE_BOOTLOADER_WORK;
+           
+           Ack(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           NVIC_SystemReset();
+           break;
+         }    
+    // -----------------------------------------
+    // запрос ошибок     
+    case CMD_POLL_ERR:      
+         {
+           bootloader_mode = MODE_BOOTLOADER_WORK;
+           
+           Poll_Err_Reply(RxHeader.addr + 0x80, g_bootloader_error);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           
+           break;
+         }    
+    // -----------------------------------------
+    // Полное стирание чипа - пока заблокировано = выдаю NACK = но механизм есть     
+    // возникает резонный вопрос: НАКОЙ (тут обычно другое слово). - Для возможного развития бутлодера     
+    case CMD_MASS_ERASE: // наверн не выполним никогда     
+         {
+           bootloader_mode = MODE_BOOTLOADER_WORK;
+           
+           //Ack(RxHeader.addr + 0x80);
+           
+           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           //Flash_Unlock(); 
+           //Flash_Mass_Erase();
+           //Flash_Lock(); 
+
+           break;
+         }    
+    // ----------------------------------------- 
+    // стирание страниц всех кроме BOOT-сектора (выделенного под bootloader)
+    case CMD_NOTBOOT_ERASE:      
+         {
+           bootloader_mode = MODE_WAITING_UPDATE_FIRMWARE;
+
+           unsigned long size;
+
+           memcpy((void*)&size,(void*)&p_data[0],4);
+           
+           Ack(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+          Flash_Unlock(); 
+           for (unsigned char iii=0; iii<(PAGES_COUNT-BOOTLOADER_PAGES_COUNT); iii++)
+           {
+             
+             ///// test Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS+(unsigned long)PAGE_SIZE*2UL);
+             Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS+(unsigned long)PAGE_SIZE*(unsigned long)iii);
+              
+           }
+           
+           Flash_Lock();
+           //Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS);
+           
+           
+           break;
+         }    
+    // -----------------------------------------
+    // стирание по списку страниц (0,1,2,3,4,5,6,7,8,9,)
+    // при этом блокируем стирание адресов ниже MAIN_PROGRAM_START_ADDRESS
+    // это страницы 0,1,2,3,4,5 -      
+    case CMD_PAGELIST_ERASE:      
+         {
+           bootloader_mode = MODE_WAITING_UPDATE_FIRMWARE;
+
+           unsigned char count;
+           unsigned char buf[256];
+           
+           count = p_data[0];
+           memcpy((void*)buf,(void*)&p_data[1],count);
+           
+           Ack(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           Flash_Unlock(); 
+           for (unsigned char iii=0; iii<count; iii++)
+             if ((buf[iii]>(BOOTLOADER_PAGES_COUNT-1))&&(buf[iii]<PAGES_COUNT)) Flash_Erase_Page(BOOTLOADER_START_ADDRESS+PAGE_SIZE*buf[iii]); // проверка, чтобы не затерли бутлодер
+           Flash_Lock(); 
+           
+           break;
+         }    
+    // -----------------------------------------    
+    // стирание страниц по размеру приложения - спускаем размер прошивки и оно само все делает
+    // после разбора Intel hex формата - понял, что такая фича неудачная - отдаем NACK      
+    case CMD_FIRMWARE_SIZE_ERASE:      
+         {
+           bootloader_mode = MODE_WAITING_UPDATE_FIRMWARE;
+
+           //unsigned long size;
+           
+           //memcpy((void*)&size,(void*)&p_data[0],4);
+
+           
+           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           /*
+           Ack(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           //if (size<PAGE_SIZE){Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS);}
+           //else
+           { unsigned char imax;// стереть секторов подряд 
+             
+             imax = (unsigned char) (size/(unsigned long)PAGE_SIZE);
+             if (!(size%PAGE_SIZE)) imax++;
+             
+             Flash_Unlock();
+             for (unsigned char iii=0; iii<imax; iii++)
+               Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS+PAGE_SIZE*iii);
+             
+             Flash_Lock();
+           }
+           */
+           break;
+         }    
+    // -----------------------------------------     
+    // Начало обновления прошивки - посылка offset               
+    case CMD_UPDATE_FIRMWARE_START:
+         {// Intel hex 
+          // директива H167  = Запись расширенного адреса
+           unsigned short offs;
+           bootloader_mode = MODE_WAITING_UPDATE_FIRMWARE;
+           memcpy((void*)&offs,(void*)&p_data[0],2);
+           Flash_Addr_Offset = ((unsigned long)offs)<<16;//0x08000000;
+           
+           if (Flash_Addr_Offset<BOOTLOADER_START_ADDRESS)
+           {Flash_Addr_Offset = BOOTLOADER_START_ADDRESS; }  
+             
+             
+           Ack(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+           
+           
+           break;
+         }    
+    // -----------------------------------------
+    // пакет с данными прошивки     
+    case CMD_UPDATE_FIRMWARE_NEXT:  
+         {
+           unsigned short lng;
+           unsigned short adr;
+           
+           bootloader_mode = MODE_WAITING_UPDATE_FIRMWARE;
+
+           memcpy((void*)&adr,(void*)&p_data[0],2);
+           memcpy((void*)&lng,(void*)&p_data[2],2);
+           memcpy((void*)FlashBuf,(void*)&p_data[4],lng);
+           
+           __NOP();
+           
+           Ack(RxHeader.addr + 0x80);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+
+           
+           
+           if (!((Flash_Addr_Offset+adr)<MAIN_PROGRAM_START_ADDRESS))
+           {  
+             Flash_Unlock(); 
+             Flash_Write(Flash_Addr_Offset+adr,(unsigned long*)FlashBuf,lng/(sizeof(unsigned long)));
+             Flash_Lock();
+           }   
+           //Flash_Addr_Offset +=lng;
+           break;
+         }    
+    // -----------------------------------------
+    // это хз как пока     
+    case CMD_UPDATE_BOOTLOADER_PREPARE:  
+         {
+           bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
+
+           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+           
+           break;
+         }    
+    // -----------------------------------------
+    // это хз как пока     
+    case CMD_UPDATE_BOOTLOADER_START:  
+         {
+           bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
+           
+           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+           
+           break;
+         }    
+    // -----------------------------------------
+    // это хз как пока     
+    case CMD_UPDATE_BOOTLOADER_NEXT:  
+         {
+           bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
+
+           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+           
+           break;
+         }    
+    // -----------------------------------------
+    default:
+         {
+           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(TxBuf,g_pcktcnt);
+           while(!UART_Transmission_Complete()) {}
+           break;
+         }
+    // -----------------------------------------
+    }// switch  
+    
+    RxHeader.cmd = CMD_NONE;// сбросим команду в 0, чтобы повторно не зайти в обработчик
+  
+  }// if (RxHeader.cmd)
+  
+ 
+}// void Process_Bootloader(void)
+
+
+

@@ -1,0 +1,182 @@
+#include "main.h"
+#include "system.h"
+#include "uart.h"
+#include "flash.h"
+#include "bootloader_app.h"
+#include "serial.h"    
+#include "osdp_server.h"    
+#include "adc.h"  
+#include "timers.h"
+
+#define TIME_USER_DELAY 500UL
+
+  unsigned char user_state_fase = 0;
+  unsigned long TimeLedChange = 0;
+  
+  unsigned char reset_counter = 0;
+  
+
+
+  
+  
+  
+ 
+
+void Start_LED_Indication(void)
+{
+  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+
+  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+
+  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+}
+
+/*
+void Start_Configuration(void)
+{
+
+    // ---------------------- ПРИНУДИТЕЛЬНО --------------------------------------
+  // Если отжат  тампер - начинаем работу в режиме ожидания загрузки прошивки
+  if (!TAMPER())
+  {
+    HAL_Delay(100);// подавим дребезг
+    if (!TAMPER())
+    {
+      bootloader_mode = MODE_FORCIBLY;
+    }  
+  }
+  // ---------------------------------------------------------------------------
+}
+*/
+
+
+void GetAddress(void)
+{
+
+  Address = 1*A0() + 2*A1() + 4*A2() + 8*A3() + 16*A4();
+
+  
+  OSDP_LOCAL_ADDR = Address;
+}
+
+
+void Process_User_Button_Action(void)
+{
+  //unsigned long buf[5];
+/*
+  
+   if (USER_BUTTON())
+    {
+      HAL_Delay(100);
+      if (USER_BUTTON())
+      {
+        
+          
+
+       TimeLedChange = GetTickCount();
+      }  
+    }  
+*/
+}
+
+
+
+
+void Process_LED(void)
+{
+     
+     switch (user_state_fase)
+     {
+     case 0:
+            if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
+            {
+              LED_ERROR_ON();
+              LED_LINK_OFF();
+              user_state_fase++;
+              TimeLedChange = GetTickCount();
+            } break;
+     case 1:
+            if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
+            {
+              LED_ERROR_OFF();
+              LED_LINK_ON();
+              user_state_fase=0;
+              TimeLedChange = GetTickCount();
+              
+              /*
+              UART3_TX_ON();
+              HAL_Delay(1);
+              UART3_Send_Byte(0x31);
+              HAL_Delay(1);
+              UART3_TX_OFF(); 
+              */
+              
+              
+            } break;  
+     
+     }//switch  
+
+}
+
+
+
+
+void main(void)
+{
+   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  HAL_Init();
+
+  /* Configure the system clock */
+  SystemClock_Config();
+
+  /* Initialize all configured peripherals */
+  GPIO_Init();
+
+  Init_UART3();
+  
+  Init_Timers();
+  
+  
+  Init_ADC();
+  
+  //////////////////// SwitchOnLEDs(); // on debug
+  
+  
+  g_OSDPBuf = RxBuf;
+  
+  
+  __enable_irq();
+  
+  
+  Start_LED_Indication();
+  
+//  Start_Configuration();
+  
+  GetAddress();
+  
+  
+
+  while (1)
+  {
+    
+    
+    /*
+    if (Responce)
+    {
+      UART_Send_Byte(Responce);
+      Responce = 0;
+    }  
+    */
+    
+    Process_User_Button_Action();
+    
+    Process_LED();
+    
+    
+    Process_Serial();
+    
+//    Process_Bootloader();
+
+  }// while
+
+}// main
