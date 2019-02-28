@@ -7,6 +7,7 @@
 #include "osdp_server.h"    
 #include "adc.h"  
 #include "timers.h"
+#include "wiegand.h"
 
 #define TIME_USER_DELAY 500UL
 
@@ -140,7 +141,7 @@ void main(void)
   Init_ADC();
   
   //////////////////// SwitchOnLEDs(); // on debug
-  
+
   
   g_OSDPBuf = RxBuf;
   
@@ -171,9 +172,11 @@ void main(void)
     Process_User_Button_Action();
     
     Process_LED();
-    
-    
+        
     Process_Serial();
+    
+    
+    Process_Wiegand();
     
 //    Process_Bootloader();
 

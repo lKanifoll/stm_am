@@ -14,5 +14,13 @@ extern volatile unsigned long count_ch1_0;
 extern volatile unsigned long count_ch2_1;
 
 
+/*
+extern volatile unsigned long back_CCR1;
+extern volatile unsigned long back_CCR2;
+extern volatile unsigned long back_CCR3;
+extern volatile unsigned long back_CCR4;
+*/
+
+
 #endif
 

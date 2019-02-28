@@ -8,7 +8,8 @@
 
 #include "user_types.h"
 
-
+   
+#define TIME_BETWEEN_OSDP_FRAMES 5  
    
 void Process_OSDP(void);
 

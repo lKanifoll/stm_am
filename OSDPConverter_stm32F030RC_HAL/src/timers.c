@@ -1,6 +1,37 @@
 #include "timers.h" 
 #include "stm32f0xx_hal.h"
-#include "stm32f0xx_hal_tim.h"
+#include "wiegand.h"
+#include "system.h" 
+/*
+void Init_Ext_Int(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct;
+
+  
+  
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  
+  // PB14
+  GPIO_InitStruct.Pin = GPIO_PIN_14;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);   
+  
+  SYSCFG->EXTICR[3] |= SYSCFG_EXTICR4_EXTI14_PB; 
+  
+  EXTI->IMR |= EXTI_IMR_MR14; 
+  EXTI->RTSR |= EXTI_RTSR_TR14; 
+
+  EXTI->PR |= EXTI_PR_PR14;
+
+
+  NVIC_EnableIRQ(EXTI4_15_IRQn);
+  NVIC_SetPriority(EXTI4_15_IRQn,0);
+  
+
+}
+*/
 
 
 void Init_Timer1(void)
@@ -33,6 +64,10 @@ void Init_Timer1(void)
 
   TIM1->CR1 |= TIM_CR1_CEN; // энабля
   
+
+//  TIM1->CCER |= TIM_CCER_CC3P+TIM_CCER_CC3NP; // оба фронта
+//  TIM1->CCER |= TIM_CCER_CC4P+TIM_CCER_CC4NP; // оба фронта
+
   
   // теперь прерывание и приоритет
   
@@ -44,6 +79,9 @@ void Init_Timer1(void)
 
 }
 
+
+
+
 void Init_Timer15(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct;
@@ -54,7 +92,6 @@ void Init_Timer15(void)
   __HAL_RCC_TIM15_CLK_ENABLE();
 
  //              - READER 1 -
-
   // PB14
   GPIO_InitStruct.Pin = GPIO_PIN_14;
   GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
@@ -62,6 +99,7 @@ void Init_Timer15(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   GPIO_InitStruct.Alternate = GPIO_AF1_TIM15;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct); 
+ 
   
   // PA3
   GPIO_InitStruct.Pin = GPIO_PIN_3;
@@ -74,23 +112,40 @@ void Init_Timer15(void)
 
   
   
-  // TIM1
+  // TIM15
   // прилинкуем 1 2 каналы
-  TIM15->CCMR1 |= TIM_CCMR1_CC1S_0 + TIM_CCMR1_CC2S_0; //| TIM_CCMR1_IC1F_0 | TIM_CCMR1_IC1F_1; /* (1)*/ - без фильтров
+  TIM15->CCMR1 |= TIM_CCMR1_CC1S_0 + TIM_CCMR1_CC2S_0; //| TIM_CCMR1_IC1F_0 | TIM_CCMR1_IC1F_1;  - без фильтров
 
   TIM15->CCER |= TIM_CCER_CC1E + TIM_CCER_CC2E;  // разрешим по 1 2 каналу
 
+
+  
+  //TIM15->CCMR1 &= ~(TIM_CCMR1_IC1F | TIM_CCMR1_IC1PSC);
+  //TIM15->CCMR1 &= ~(TIM_CCMR1_IC2F | TIM_CCMR1_IC2PSC);
+   
+//  TIM15->CCER |= TIM_CCER_CC1P+TIM_CCER_CC1NP; // оба фронта
+//  TIM15->CCER |= TIM_CCER_CC2P+TIM_CCER_CC2NP; // оба фронта
+  
   TIM15->DIER |= TIM_DIER_CC1IE + TIM_DIER_CC2IE;  // разрешим прерывание
 
   TIM15->CR1 |= TIM_CR1_CEN; // энабля
-
-
     
   NVIC_EnableIRQ(TIM15_IRQn); 
 
   NVIC_SetPriority(TIM15_IRQn,0); 
   
 
+  
+  
+  
+
+
+  
+  //MX_TIM15_Init();
+
+  //NVIC_EnableIRQ(TIM15_IRQn); 
+
+  //NVIC_SetPriority(TIM15_IRQn,0); 
 
 }
 
@@ -106,34 +161,89 @@ void Init_Timers(void)
   
 }
 
-
+// debug
 volatile unsigned long count_ch3_1 = 0;
 volatile unsigned long count_ch4_0 = 0;
 volatile unsigned long count_ch1_0 = 0;
 volatile unsigned long count_ch2_1 = 0;
+////////
+
+/////volatile unsigned short counter = 0;
+
+unsigned long counter=0;
+
+/*
+volatile unsigned long back_CCR1=0;
+volatile unsigned long back_CCR2=0;
+volatile unsigned long back_CCR3=0;
+volatile unsigned long back_CCR4=0;
+*/
 
 
-volatile unsigned short counter = 0;
 
-
+#define HI_BORDER_TIMER 4000UL
+#define LO_BORDER_TIMER 1000UL
 
 void TIM15_IRQHandler(void)
 {
+  
   //TIM15->SR &= ~TIM_SR_UIF;
   if ((TIM15->SR & TIM_SR_CC1IF) != 0)
   {
-    count_ch1_0++;
+    if ((TIM15->SR & TIM_SR_CC1OF) != 0) // Check the overflow 
+    {
+       TIM15->SR &= ~(TIM_SR_CC1OF | TIM_SR_CC1IF); // Clear the flags 
+       return;
+    }
+    
+    count_ch1_0++;// debug info
+   
+    TIM15->SR &= ~TIM_SR_CC1IF;
+    
+    
     counter = TIM15->CCR1;
+    
+//    if (((counter-back_CCR1)>LO_BORDER_TIMER)&&((counter-back_CCR1)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
+    {  
+      if (!card_array_length_1) time_start_card_1 = GlobalTime;
+      card_array_channel_1[card_array_length_1++] = 0;
+    }
+    
+    ////back_CCR1 = counter;
+    
+    
   }  
- 
+  
+    
+    
   if ((TIM15->SR & TIM_SR_CC2IF) != 0)
   {
-    count_ch2_1++;
+    if ((TIM15->SR & TIM_SR_CC2OF) != 0) /* Check the overflow */
+    {
+       TIM15->SR &= ~(TIM_SR_CC2OF | TIM_SR_CC2IF); /* Clear the flags */
+       return;
+    }
+
+    count_ch2_1++;// debug info
+   
+    TIM15->SR &= ~TIM_SR_CC2IF;
+    
+    
     counter = TIM15->CCR2;
+    
+//    if (((counter-back_CCR2)>LO_BORDER_TIMER)&&((counter-back_CCR2)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
+    {  
+      if (!card_array_length_1) time_start_card_1 = GlobalTime;
+      card_array_channel_1[card_array_length_1++] = 1;
+    }
+    
+    ////back_CCR2 = counter;
   }  
   
 
 }
+
+
 
 
 void TIM1_CC_IRQHandler(void)
@@ -142,32 +252,75 @@ void TIM1_CC_IRQHandler(void)
 
   if ((TIM1->SR & TIM_SR_CC3IF) != 0)
   {
-    //if ((TIM1->SR & TIM_SR_CC3OF) != 0) /* Check the overflow */
+    if ((TIM1->SR & TIM_SR_CC3OF) != 0) /* Check the overflow */
     {
-
-      // TIM1->SR &= ~(TIM_SR_CC3OF | TIM_SR_CC3IF); /* Clear the flags */
-       
-       //return;
+       TIM1->SR &= ~(TIM_SR_CC3OF | TIM_SR_CC3IF); /* Clear the flags */
+       return;
     }
-    count_ch3_1++;
+
+
+    count_ch3_1++;// debug info
+   
+    TIM1->SR &= ~TIM_SR_CC3IF;
+    
     counter = TIM1->CCR3;
+    
+//    if (((counter-back_CCR3)>LO_BORDER_TIMER)&&((counter-back_CCR3)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
+    {  
+      if (!card_array_length_2) time_start_card_2 = GlobalTime;
+      card_array_channel_2[card_array_length_2++] = 1;
+    }
+    
+    ////back_CCR3 = counter;
+
+    
   }  
  
   if ((TIM1->SR & TIM_SR_CC4IF) != 0)
   {
-    
-    //if ((TIM1->SR & TIM_SR_CC4OF) != 0) /* Check the overflow */
+    if ((TIM1->SR & TIM_SR_CC4OF) != 0) /* Check the overflow */
     {
-
-      // TIM1->SR &= ~(TIM_SR_CC4OF | TIM_SR_CC4IF); /* Clear the flags */
-       
-      // return;
+      TIM1->SR &= ~(TIM_SR_CC4OF | TIM_SR_CC4IF); /* Clear the flags */
+      return;
     }
-    count_ch4_0++;
+
+
+
+    count_ch4_0++;// debug info
+   
+    TIM1->SR &= ~TIM_SR_CC4IF;
+    
     counter = TIM1->CCR4;
+    
+//    if (((counter-back_CCR4)>LO_BORDER_TIMER)&&((counter-back_CCR4)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
+    {  
+      if (!card_array_length_2) time_start_card_2 = GlobalTime;
+      card_array_channel_2[card_array_length_2++] = 0;
+    }
+    
+    ////back_CCR4 = counter;
+
+
   }  
 
 
   
 }// cc
+
+
+
+
+
+/*
+void EXTI4_15_IRQHandler(void)
+{
+  if ((EXTI->PR & EXTI_PR_PR14) != 0)  // Check line 14 has triggered the IT 
+  {
+    EXTI->PR |= EXTI_PR_PR14; // Clear the pending bit 
+    count_ch1_0++;
+    
+  }
+}
+*/
+
 

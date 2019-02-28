@@ -12,28 +12,35 @@ ADC_HandleTypeDef hadc;
 
 void Init_ADC(void)
 {
-  /*
-  ADC_InitTypeDef     ADC_InitStructure;
+  
+  //ADC_InitTypeDef     ADC_InitStructure;
   GPIO_InitTypeDef    GPIO_InitStruct;
   //DMA_InitTypeDef     DMA_InitStructure;
   
   
   
   __HAL_RCC_GPIOA_CLK_ENABLE();  
+  __HAL_RCC_GPIOB_CLK_ENABLE(); 
   __HAL_RCC_ADC1_CLK_ENABLE();
   __HAL_RCC_DMA1_CLK_ENABLE();
   
   
-    // PA
-    GPIO_InitStruct.Pin = GPIO_PIN_0 + GPIO_PIN_4 + GPIO_PIN_5;
+    // PA0-5
+    GPIO_InitStruct.Pin = GPIO_PIN_0 + GPIO_PIN_1 + GPIO_PIN_2 + GPIO_PIN_3 + GPIO_PIN_4 + GPIO_PIN_5;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
   
+    // PB0
+    GPIO_InitStruct.Pin = GPIO_PIN_0;
+    GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
   
   
-  */
+
   
  /*
     // Настройки DMA

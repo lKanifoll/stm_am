@@ -35,12 +35,15 @@
 #include "stm32f0xx.h"
 #include "stm32f0xx_it.h"
 
+
 /* USER CODE BEGIN 0 */
 
 #include "system.h"    
 #include "serial.h"    
 #include "osdp_server.h"
-    
+#include "wiegand.h"
+
+
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
@@ -61,13 +64,32 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
   if(packet_rx_started)
-  if ((GlobalTime-packet_rx_last_time)>=40)
+  if ((GlobalTime-packet_rx_last_time)>=TIME_BETWEEN_OSDP_FRAMES)
     	{
           g_OSDPBufCNT = RxBufptr;
           RxBufptr = 0;
       	  packet_rx_started=0;
       	  gCompletePacket=1;
     	}    
+  // ---------------------------------------------------------------------------
+  
+  // ---------------------------------------------------------------------------
+  // wiegand 1
+  if (time_start_card_1)
+  if ((GlobalTime-time_start_card_1)>TIME_WIEGAND_BETWEEN_FRAMES)
+  {
+    time_start_card_1 = 0;
+    complete_card_1 = 1;
+  }  
+
+  // wiegand 2
+  if (time_start_card_2)
+  if ((GlobalTime-time_start_card_2)>TIME_WIEGAND_BETWEEN_FRAMES)
+  {
+    time_start_card_2 = 0;
+    complete_card_2 = 1;
+  }  
+  
   // ---------------------------------------------------------------------------
   
   /* USER CODE END SysTick_IRQn 0 */
