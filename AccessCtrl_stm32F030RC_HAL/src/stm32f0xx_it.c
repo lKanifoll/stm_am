@@ -61,7 +61,7 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
   if(packet_rx_started)
-  if ((GlobalTime-packet_rx_last_time)>=40)
+  if ((GlobalTime-packet_rx_last_time)>=TIME_BETWEEN_OSDP_FRAMES)
     	{
           g_OSDPBufCNT = RxBufptr;
           RxBufptr = 0;
@@ -69,6 +69,18 @@ void SysTick_Handler(void)
       	  gCompletePacket=1;
     	}    
   // ---------------------------------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // механизм serial-обмена 2
+  if(packet_rx_started2)
+  if ((GlobalTime-packet_rx_last_time2)>=TIME_BETWEEN_OSDP_FRAMES)
+    	{
+          g_OSDPBufCNT2 = RxBufptr2;
+          RxBufptr2 = 0;
+      	  packet_rx_started2=0;
+      	  gCompletePacket2=1;
+    	}    
+  // ---------------------------------------------------------------------------
+
   
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();

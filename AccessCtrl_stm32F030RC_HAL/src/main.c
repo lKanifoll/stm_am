@@ -46,16 +46,16 @@ void Process_LED(void)
      case 0:
             if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
             {
-              UART2_TX_ON();
-              UART3_TX_OFF();
+              //UART2_TX_ON();
+              //UART3_TX_OFF();
               user_state_fase++;
               TimeLedChange = GetTickCount();
             } break;
      case 1:
             if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
             {
-              UART2_TX_OFF();
-              UART3_TX_ON();
+              //UART2_TX_OFF();
+              //UART3_TX_ON();
               user_state_fase=0;
               TimeLedChange = GetTickCount();
               
@@ -90,7 +90,9 @@ void main(void)
   GPIO_Init();
 
   
-  Init_ADC();
+  Start_LED_Indication();
+  
+  ////Init_ADC();
   
   
   // ---------------------------------------------------------------------------
@@ -100,29 +102,30 @@ void main(void)
   
   // ---------------------------------------------------------------------------
   Init_UART1();
-  //Init_UART2();
-  //Init_UART3();
-  //Init_UART4();
+  Init_UART2();
+  Init_UART3();
+  Init_UART4();
   // ---------------------------------------------------------------------------
 
-  //UART1_TX_OFF();
-  //UART2_TX_ON();HAL_Delay(1);
-  //UART3_TX_ON();
-  //UART1_TX_OFF();
+  
+  UART2_TX_OFF();
+  UART3_TX_OFF();
+  
   
   //////////////////////////Init_ADC();  
   
   //////////////////// SwitchOnLEDs(); // on debug
   
   
-  g_OSDPBuf = RxBuf;
+  g_OSDPBuf  = RxBuf;
+  g_OSDPBuf2 = RxBuf2;
   
   
   __enable_irq();
   
   
-  Start_LED_Indication();
   
+  //////Start_LED_Indication();
  
     
 
@@ -142,11 +145,28 @@ void main(void)
     */
     
     
-    Process_LED();
+   Process_LED();
     
-   Process_Serial();
-    
+   //Process_Serial();
 
+   
+  if (gCompletePacket) // пакет из UART1
+  {
+    gCompletePacket = 0;
+    UART2_Send(g_OSDPBuf,g_OSDPBufCNT);
+    
+  } 
+
+  if (gCompletePacket2) // пакет из UART1
+  {
+    gCompletePacket2 = 0;
+    UART3_Send(g_OSDPBuf2,g_OSDPBufCNT2);
+    
+  } 
+  
+  
+  
+  
   }// while
 
 }// main

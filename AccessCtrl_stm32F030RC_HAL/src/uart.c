@@ -107,7 +107,7 @@ void Init_UART2(void)
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
     
     // PA2 PA3
-    GPIO_InitStruct.Pin = GPIO_PIN_2 | GPIO_PIN_2;// 
+    GPIO_InitStruct.Pin = GPIO_PIN_2 | GPIO_PIN_3;// 
     GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
     GPIO_InitStruct.Pull = GPIO_PULLUP;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
@@ -367,7 +367,7 @@ void USART1_IRQHandler(void)
     {
         unsigned char c = USART1->RDR;
 
-        //UART4_Send_Byte(c);
+        
         //Responce = c;
         
         
@@ -392,9 +392,9 @@ void USART2_IRQHandler(void)
     {
         unsigned char c = USART2->RDR;
 
+        UART1_Send_Byte(c);
         
         
-        //UART1_Send_Byte(c);
         //Responce = c;
         /*
         if (RxBufptr == (BUFFER_SIZE_RX-1)) RxBufptr = 0;// overflow
@@ -419,7 +419,7 @@ void USART3_6_IRQHandler(void)
     {
         unsigned char c = USART3->RDR;
 
-        //        UART_Send_Byte(c);
+        UART4_Send_Byte(c);
         //Responce = c;
         /*
         if (RxBufptr == (BUFFER_SIZE_RX-1)) RxBufptr = 0;// overflow
@@ -439,20 +439,19 @@ void USART3_6_IRQHandler(void)
     {
         unsigned char c = USART4->RDR;
 
-        //UART1_Send_Byte(c);
-        /*
-        Responce = c;
+        
+        //Responce = c;
         
         
-        if (RxBufptr == (BUFFER_SIZE_RX-1)) RxBufptr = 0;// overflow
+        if (RxBufptr2 == (BUFFER_SIZE_RX-1)) RxBufptr2 = 0;// overflow
         
         
-        RxBuf[RxBufptr++] = c;
+        RxBuf2[RxBufptr2++] = c;
         
         
-        packet_rx_last_time=GlobalTime;
-        packet_rx_started=1;        
-        */
+        packet_rx_last_time2=GlobalTime;
+        packet_rx_started2=1;        
+        
         
     }// if ISR
     
