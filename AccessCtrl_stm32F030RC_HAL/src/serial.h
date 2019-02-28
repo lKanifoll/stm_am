@@ -22,15 +22,26 @@ typedef struct
 extern TRxHeader RxHeader;
 
 extern unsigned char RxBuf[BUFFER_SIZE_RX];
+extern unsigned char RxBuf2[BUFFER_SIZE_RX];
+
 extern unsigned char TxBuf[BUFFER_SIZE_TX];
 
 extern volatile unsigned char RxBufptr;
+extern volatile unsigned char RxBufptr2;
+
 extern volatile unsigned char TxBufptr;
+
 
 
 extern volatile unsigned char gCompletePacket;   
 extern          unsigned long packet_rx_last_time;
 extern volatile unsigned char packet_rx_started;
+
+extern volatile unsigned char gCompletePacket2;   
+extern          unsigned long packet_rx_last_time2;
+extern volatile unsigned char packet_rx_started2;
+
+
 
 extern unsigned short g_pcktcnt; 
 extern unsigned char* p_data;

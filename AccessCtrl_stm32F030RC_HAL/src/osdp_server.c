@@ -11,7 +11,7 @@
 #include "uart.h"
 
 
-#define UARTx_Send(g_OSDPBuf,g_OSDPBufCNT) UART1_Send(g_OSDPBuf,g_OSDPBufCNT);
+#define UARTx_Send(g_OSDPBuf,g_OSDPBufCNT) UART2_Send(g_OSDPBuf,g_OSDPBufCNT);
 
 
 // stat
@@ -49,15 +49,19 @@ BYTE Polling_Reason = 0;
 
 
 
-BYTE OSDP_LOCAL_ADDR=0;
+BYTE OSDP_LOCAL_ADDR=1;
 BYTE SERVER_SQN=0;
 
 #define OSDP_BUF_SIZE 256
 
 //BYTE   g_OSDPBuf[OSDP_BUF_SIZE];
 BYTE*   g_OSDPBuf;
+BYTE*   g_OSDPBuf2;
 
 WORD  g_OSDPBufCNT;
+WORD  g_OSDPBufCNT2;
+
+
 BYTE buf_ptr = 0;
 //------------------------------------------------------------------------------
 

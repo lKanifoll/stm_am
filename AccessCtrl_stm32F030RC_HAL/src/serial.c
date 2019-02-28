@@ -13,10 +13,14 @@ unsigned char Address = 0;
 // -----------------------------------------------------------------------------
 // буфера для приема/отправки пакета
 unsigned char RxBuf[BUFFER_SIZE_RX];
+unsigned char RxBuf2[BUFFER_SIZE_RX];
+
 unsigned char TxBuf[BUFFER_SIZE_TX];
 // -----------------------------------------------------------------------------
 // указатели на след.байт в пакете
 volatile unsigned char RxBufptr = 0;
+volatile unsigned char RxBufptr2 = 0;
+
 volatile unsigned char TxBufptr = 0;
 // -----------------------------------------------------------------------------
 
@@ -24,6 +28,12 @@ volatile unsigned char TxBufptr = 0;
 volatile unsigned char gCompletePacket = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
          unsigned long packet_rx_last_time = 0; // время последнего приема пакета
 volatile unsigned char packet_rx_started = 0;   // пакет принят 
+
+
+volatile unsigned char gCompletePacket2 = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
+         unsigned long packet_rx_last_time2 = 0; // время последнего приема пакета
+volatile unsigned char packet_rx_started2 = 0;   // пакет принят 
+
 
 unsigned short g_pcktcnt;              // размер 
 // -----------------------------------------------------------------------------

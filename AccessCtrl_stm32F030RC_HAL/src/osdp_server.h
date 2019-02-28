@@ -10,6 +10,9 @@
 
 
    
+#define TIME_BETWEEN_OSDP_FRAMES 5  
+   
+   
 void Process_OSDP(void);
 
 
@@ -17,6 +20,9 @@ extern BYTE OSDP_LOCAL_ADDR;
   
 extern BYTE* g_OSDPBuf;
 extern WORD  g_OSDPBufCNT;
+
+extern BYTE* g_OSDPBuf2;
+extern WORD  g_OSDPBufCNT2;
 
 
 #ifdef __cplusplus

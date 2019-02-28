@@ -1179,6 +1179,9 @@
             <name>$PROJ_DIR$\src\osdp_server.c</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\src\rs485.c</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\src\serial.c</name>
         </file>
         <file>
