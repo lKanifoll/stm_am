@@ -138,7 +138,7 @@ void main(void)
   Init_Timers();
   
   
-  Init_ADC();
+  //Init_ADC();
   
   //////////////////// SwitchOnLEDs(); // on debug
 

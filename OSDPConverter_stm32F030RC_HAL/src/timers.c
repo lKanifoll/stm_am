@@ -118,7 +118,7 @@ void Init_Timer15(void)
 
   TIM15->CCER |= TIM_CCER_CC1E + TIM_CCER_CC2E;  // разрешим по 1 2 каналу
 
-
+  TIM15->CCER &= ~ (TIM_CCER_CC1P | TIM_CCER_CC2P);
   
   //TIM15->CCMR1 &= ~(TIM_CCMR1_IC1F | TIM_CCMR1_IC1PSC);
   //TIM15->CCMR1 &= ~(TIM_CCMR1_IC2F | TIM_CCMR1_IC2PSC);
@@ -180,10 +180,6 @@ volatile unsigned long back_CCR4=0;
 */
 
 
-
-#define HI_BORDER_TIMER 4000UL
-#define LO_BORDER_TIMER 1000UL
-
 void TIM15_IRQHandler(void)
 {
   
@@ -201,15 +197,10 @@ void TIM15_IRQHandler(void)
     TIM15->SR &= ~TIM_SR_CC1IF;
     
     
-    counter = TIM15->CCR1;
+    //counter = TIM15->CCR1;
     
-//    if (((counter-back_CCR1)>LO_BORDER_TIMER)&&((counter-back_CCR1)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
-    {  
-      if (!card_array_length_1) time_start_card_1 = GlobalTime;
-      card_array_channel_1[card_array_length_1++] = 0;
-    }
-    
-    ////back_CCR1 = counter;
+    if (!card_array_length_1) time_start_card_1 = GlobalTime;
+    card_array_channel_1[card_array_length_1++] = 0;
     
     
   }  
@@ -218,9 +209,9 @@ void TIM15_IRQHandler(void)
     
   if ((TIM15->SR & TIM_SR_CC2IF) != 0)
   {
-    if ((TIM15->SR & TIM_SR_CC2OF) != 0) /* Check the overflow */
+    if ((TIM15->SR & TIM_SR_CC2OF) != 0) // Check the overflow 
     {
-       TIM15->SR &= ~(TIM_SR_CC2OF | TIM_SR_CC2IF); /* Clear the flags */
+       TIM15->SR &= ~(TIM_SR_CC2OF | TIM_SR_CC2IF); // Clear the flags 
        return;
     }
 
@@ -229,21 +220,16 @@ void TIM15_IRQHandler(void)
     TIM15->SR &= ~TIM_SR_CC2IF;
     
     
-    counter = TIM15->CCR2;
+    //counter = TIM15->CCR2;
     
-//    if (((counter-back_CCR2)>LO_BORDER_TIMER)&&((counter-back_CCR2)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
-    {  
-      if (!card_array_length_1) time_start_card_1 = GlobalTime;
-      card_array_channel_1[card_array_length_1++] = 1;
-    }
+    if (!card_array_length_1) time_start_card_1 = GlobalTime;
+    card_array_channel_1[card_array_length_1++] = 1;
     
-    ////back_CCR2 = counter;
+    
   }  
   
 
 }
-
-
 
 
 void TIM1_CC_IRQHandler(void)
@@ -263,15 +249,10 @@ void TIM1_CC_IRQHandler(void)
    
     TIM1->SR &= ~TIM_SR_CC3IF;
     
-    counter = TIM1->CCR3;
+    //counter = TIM1->CCR3;
     
-//    if (((counter-back_CCR3)>LO_BORDER_TIMER)&&((counter-back_CCR3)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
-    {  
-      if (!card_array_length_2) time_start_card_2 = GlobalTime;
-      card_array_channel_2[card_array_length_2++] = 1;
-    }
-    
-    ////back_CCR3 = counter;
+    if (!card_array_length_2) time_start_card_2 = GlobalTime;
+    card_array_channel_2[card_array_length_2++] = 1;
 
     
   }  
@@ -290,16 +271,11 @@ void TIM1_CC_IRQHandler(void)
    
     TIM1->SR &= ~TIM_SR_CC4IF;
     
-    counter = TIM1->CCR4;
+    //counter = TIM1->CCR4;
     
-//    if (((counter-back_CCR4)>LO_BORDER_TIMER)&&((counter-back_CCR4)<HI_BORDER_TIMER))/// magic numbers - тики таймера примерно 2000 - с запосом в 500 в ту и другую сторону = 1500 - 2500
-    {  
-      if (!card_array_length_2) time_start_card_2 = GlobalTime;
-      card_array_channel_2[card_array_length_2++] = 0;
-    }
-    
-    ////back_CCR4 = counter;
-
+    if (!card_array_length_2) time_start_card_2 = GlobalTime;
+    card_array_channel_2[card_array_length_2++] = 0;
+ 
 
   }  
 

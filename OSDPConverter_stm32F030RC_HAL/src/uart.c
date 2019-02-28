@@ -10,6 +10,8 @@
 
 #define BAUDRATE 115200
 
+//#define BAUDRATE 256000
+//#define BAUDRATE 921600
 
 
 UART_HandleTypeDef huart1;
