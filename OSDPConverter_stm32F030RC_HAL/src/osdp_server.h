@@ -9,6 +9,82 @@
 #include "user_types.h"
 
    
+   
+#include "wiegand.h"   
+   
+   
+   
+   
+typedef struct 
+{
+  WORD Year;
+  BYTE Month;
+  BYTE Day;
+  BYTE Hour;
+  BYTE Minute;
+  BYTE Second;  
+} TDateTime;
+
+
+
+typedef struct 
+{
+  BYTE Reader_Number;	
+  BYTE Tone;
+  BYTE Time_ON;
+  BYTE Time_OFF;
+  BYTE Count;
+} TBuzzerSettings; 
+
+
+
+typedef struct
+{
+	BYTE Reader_Number;
+	BYTE LED_Number;
+	BYTE Temp_Control_Code;
+	BYTE Temp_Time_ON;
+        BYTE Temp_Time_OFF;
+        BYTE Temp_Color_ON;
+        BYTE Temp_Color_OFF;
+        WORD Temp_Timer;
+	BYTE Perm_Control_Code;
+	BYTE Perm_Time_ON;
+	BYTE Perm_Time_OFF;
+	BYTE Perm_Color_ON;
+	BYTE Perm_Color_OFF;	
+} TLEDSettings;
+
+
+
+typedef struct
+{
+	BYTE Output_Number;
+	BYTE Control_Code;
+	WORD Timer;
+} TOUTSettings;
+   
+   
+   
+   
+   
+extern TDateTime DateTime;
+
+extern TBuzzerSettings BuzzerSettings[READER_CHANNELS];
+
+extern TLEDSettings LEDSettings[READER_CHANNELS];
+
+extern TOUTSettings OUTSettings[READER_CHANNELS];
+   
+
+
+
+   
+   
+   
+   
+   
+   
 #define TIME_BETWEEN_OSDP_FRAMES 5  
    
 void Process_OSDP(void);
@@ -18,6 +94,15 @@ extern BYTE OSDP_LOCAL_ADDR;
   
 extern BYTE* g_OSDPBuf;
 extern WORD  g_OSDPBufCNT;
+
+
+extern BYTE need_out;
+extern BYTE need_led;
+extern BYTE need_buzzer;
+extern BYTE need_datetime;
+extern BYTE need_baudrate;
+extern BYTE need_bootloader;
+
 
 
 #ifdef __cplusplus

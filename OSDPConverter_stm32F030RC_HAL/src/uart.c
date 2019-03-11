@@ -112,7 +112,7 @@ void UART3_Send(const unsigned char* d, unsigned short l)
     for(; l > 0; ++d, --l)
         UART3_Send_Byte(*d);
     
-    HAL_Delay(1);
+    while (!UART3_Transmission_Complete());
     UART3_TX_OFF();
     
 }

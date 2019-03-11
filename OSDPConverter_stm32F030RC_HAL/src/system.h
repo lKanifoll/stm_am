@@ -33,7 +33,7 @@
    
 #define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_SET)
 
-
+#define LowPower() 0
 
 #define A0_PIN GPIO_PIN_3
 #define A1_PIN GPIO_PIN_4
@@ -104,8 +104,16 @@
    
 #define ACT_LED()  (HAL_GPIO_ReadPin(ACT_PORT, ACT_LED_PIN) == GPIO_PIN_SET)
 #define ACT_BEEP() (HAL_GPIO_ReadPin(ACT_PORT, ACT_BEEP_PIN) == GPIO_PIN_SET)  
+
+
+#define SYSTEM_LED_COLOR_RED   1   
+#define SYSTEM_LED_COLOR_GREEN 2  
    
-   
+#define SYSTEM_LED_CHANNEL1    0   
+#define SYSTEM_LED_CHANNEL2    2   
+
+#define SYSTEM_LED_OFF         0   
+#define SYSTEM_LED_ON          1   
 
    
    
@@ -130,6 +138,9 @@ unsigned long GetTickCount();
 
 void SwitchOnLEDs();
 void SwitchOffLEDs();
+
+
+void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff);
 
 #ifdef __cplusplus
 }

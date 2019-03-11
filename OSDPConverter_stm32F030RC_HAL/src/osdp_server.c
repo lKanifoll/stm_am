@@ -9,6 +9,11 @@
 
 #include "serial.h"
 #include "uart.h"
+#include "system.h"
+#include "osdp_executor.h"
+
+
+
 
 
 
@@ -76,45 +81,20 @@ BYTE need_bootloader = 0;
 DWORD New_BaudRate = 0;
 
 
-typedef struct 
-{
-  WORD Year;
-  BYTE Month;
-  BYTE Day;
-  BYTE Hour;
-  BYTE Minute;
-  BYTE Second;  
-} TDateTime;
+
+
+
 TDateTime DateTime;
 
+TBuzzerSettings BuzzerSettings[READER_CHANNELS];
 
-typedef struct 
-{
-  BYTE Reader_Number;	
-  BYTE Tone;
-  BYTE Time_ON;
-  BYTE Time_OFF;
-  BYTE Count;
-} TBuzzerSettings; 
-TBuzzerSettings BuzzerSettings;
+TLEDSettings LEDSettings[READER_CHANNELS];
 
-typedef struct
-{
-	BYTE Reader_Number;
-	BYTE LED_Number;
-	BYTE Temp_Mode;
-	BYTE Temp_Time_ON;
-        BYTE Temp_Time_OFF;
-        BYTE Temp_Color_ON;
-        BYTE Temp_Color_OFF;
-        WORD Temp_Timer;
-	BYTE Perm_Mode;
-	BYTE Perm_Time_ON;
-	BYTE Perm_Time_OFF;
-	BYTE Perm_Color_ON;
-	BYTE Perm_Color_OFF;	
-} TLEDSettings;
-TLEDSettings LEDSettings;
+TOUTSettings OUTSettings[READER_CHANNELS];
+
+
+
+
 
 typedef struct
 {
@@ -249,11 +229,18 @@ void ProcessPDU(void)
   switch(HeaderRX.cmd)
   {
     case osdp_POLL:  
-	        switch (Polling_Reason)// причину выставляют устройства приема
-			{
-			  case osdp_RAW: server_osdp_RAW(g_OSDPBuf, &g_OSDPBufCNT);Polling_Reason = 0;break;
-			  default:server_osdp_ACK(g_OSDPBuf, &g_OSDPBufCNT);break;
-	        }
+//	        switch (Polling_Reason)// причину выставляют устройства приема
+//			{
+//			  case osdp_RAW: server_osdp_RAW(g_OSDPBuf, &g_OSDPBufCNT);Polling_Reason = 0;break;
+//			  default:server_osdp_ACK(g_OSDPBuf, &g_OSDPBufCNT);break;
+//	        }
+                if (Card_present[0] || Card_present[1])
+                {  
+                  server_osdp_RAW(g_OSDPBuf, &g_OSDPBufCNT);
+                }  
+		else	  
+                  server_osdp_ACK(g_OSDPBuf, &g_OSDPBufCNT);
+                
 			
         break;
     case osdp_ID:     server_osdp_PDID(g_OSDPBuf, &g_OSDPBufCNT);
@@ -350,8 +337,53 @@ void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_RAW(BYTE* buf, WORD* lng)
 {
+  unsigned short addlen = 0;
+  unsigned char Frmt = 0;
+  unsigned char tmp = 0;
+  unsigned char jjj = 0;
+  
+        for (unsigned char idx = 0; idx < READER_CHANNELS; idx++)
+        if (Card_present[idx])
+        {
+          //if (Be_Raw[idx]) 
+          {Frmt = 1;addlen = back_card_array_length[idx];} 
+          //else             {Frmt = 0;addlen = back_card_array_length[idx]-ODD_BITS_COUNT;}
+          
+         
+          
+          buf[6] = idx;// reader number          
+          buf[7] = Frmt;// RAW / Wiegand
+  	  buf[8] = LOBYTE(addlen);	
+	  buf[9] = HIBYTE(addlen);
+          
+          //if (Be_Raw[idx])
+          { 
+            addlen = back_card_array_length[idx]/8+ ((back_card_array_length[idx] % 8)?1:0);
+            tmp = 0; jjj = 10;
+            for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
+            { 
+              if ((iii)&&(!(iii%8))) {buf[jjj] = tmp; tmp = 0; jjj++; }
+              if (back_card_array_channel[idx][iii]) tmp|=(1 << (7-(iii%8)));
+              
+            }
+            if (back_card_array_length[idx]%8) buf[jjj] = tmp;
+          }
+          /*
+          else// не сыро
+          {
+            addlen = back_card_array_length[idx]/8;
+            
+            for (unsigned char iii = 0; iii < addlen; iii++)
+              buf[10+iii] = Card[idx][iii];// забираем из распознанного массива
+          
+          }  
+          */
+          Card_present[idx] = 0;
+          break;// если есть по одному из каналов, то другой потом (приоритет у первого , ну по коду :) ) 
+        }  
+        
 
-	*lng = 0x08 + *lng;	
+	*lng = 0x08 + 4 + addlen;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
@@ -359,6 +391,7 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_RAW;
+
 	
 }
 // ----------------------------------
@@ -420,17 +453,27 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_LSTATR(BYTE* buf, WORD* lng)
 {
-/*
-	*lng = 0x;	
+
+	*lng = 0x08 + 2;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
 	buf[2] = LOBYTE(*lng);	
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-	buf[5] = osdp_;
-*/
-  server_osdp_ACK(buf,lng);	
+	buf[5] = osdp_LSTATR;
+
+        if (TAMPER()) buf[6] = 0x01;
+        else          buf[6] = 0x00;    
+        
+        if (LowPower()) buf[7] = 0x01;  
+        else            buf[7] = 0x00; 
+        
+        
+        
+        
+        
+  // server_osdp_ACK(buf,lng);	
 
 	
 }
@@ -484,18 +527,22 @@ void server_osdp_OSTATR(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_RSTATR(BYTE* buf, WORD* lng)
 {
-/*
-	*lng = 0x;	
+
+	*lng = 0x09;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
 	buf[2] = LOBYTE(*lng);	
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-	buf[5] = osdp_;
-*/
+        buf[5] = osdp_RSTATR;
+        
+        
+        if (TAMPER()) buf[5] = 0x00;
+        else          buf[5] = 0x02;
 
-  server_osdp_ACK(buf,lng);	
+
+  //server_osdp_ACK(buf,lng);	
 	
 }
 // ----------------------------------
@@ -534,49 +581,87 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
 // ----------------------------------
 void osdp_Executor(BYTE* buf, WORD lng)
 {
+  unsigned char rnum=0;
+  
   switch (HeaderRX.cmd)
   {
-	case osdp_OUT:   need_out = 1;
-                     break;
-	case osdp_LED:   need_led = 1;
-	
-					 LEDSettings.Reader_Number = buf[buf_ptr+6];	
-					 LEDSettings.LED_Number = buf[buf_ptr+7];
+	case osdp_OUT:   
+                         rnum = buf[6];
+                         if (rnum < READER_CHANNELS)
+                         {  
+                           OUTSettings[rnum].Output_Number = buf[6];
+                           OUTSettings[rnum].Control_Code  = buf[7];
+                           OUTSettings[rnum].Timer = (WORD)buf[8] +((WORD)buf[9] << 8);
+                           
+                           need_out = rnum + 1;
+                         }  
+        
+                         
+                         break;
+	case osdp_LED:   
+	                 rnum = buf[6];
+                         if (rnum < READER_CHANNELS)
+                         {  
+			   LEDSettings[rnum].Reader_Number = buf[6];	
+			   LEDSettings[rnum].LED_Number = buf[7];
 					 
-					 LEDSettings.Temp_Mode = buf[buf_ptr+8];
-					 LEDSettings.Temp_Time_ON = buf[buf_ptr+9];
-					 LEDSettings.Temp_Time_OFF = buf[buf_ptr+10];
-					 LEDSettings.Temp_Color_ON = buf[buf_ptr+11];
-					 LEDSettings.Temp_Color_OFF = buf[buf_ptr+12];
-					 LEDSettings.Temp_Timer = (WORD)buf[buf_ptr+13] +((WORD)buf[buf_ptr+14] << 8);
-                     
-					 LEDSettings.Perm_Mode = buf[buf_ptr+15];
-					 LEDSettings.Perm_Color_ON = buf[buf_ptr+16];
-					 LEDSettings.Perm_Color_OFF = buf[buf_ptr+17];
-					 LEDSettings.Perm_Time_ON = buf[buf_ptr+18];
-					 LEDSettings.Perm_Color_OFF = buf[buf_ptr+19];
-					 
-					 break;
-	case osdp_BUZ:   need_buzzer = 1;
-	
-					 BuzzerSettings.Reader_Number 	= buf[buf_ptr+6];	
-					 BuzzerSettings.Tone 			= buf[buf_ptr+7];
-					 BuzzerSettings.Time_ON 		= buf[buf_ptr+8];
-					 BuzzerSettings.Time_OFF 		= buf[buf_ptr+9];
-					 BuzzerSettings.Count 			= buf[buf_ptr+10];
-                     break;
+			   LEDSettings[rnum].Temp_Control_Code = buf[8];
+                           if (LEDSettings[rnum].Temp_Control_Code)// если не NOP то меняем
+                           {  
+                             LEDSettings[rnum].Temp_Time_ON = buf[9];
+			     LEDSettings[rnum].Temp_Time_OFF = buf[10];
+			     LEDSettings[rnum].Temp_Color_ON = buf[11];
+			     LEDSettings[rnum].Temp_Color_OFF = buf[12];
+			     LEDSettings[rnum].Temp_Timer = (WORD)buf[13] +((WORD)buf[14] << 8);
+                           }
+			   LEDSettings[rnum].Perm_Control_Code = buf[15];
+                           if (LEDSettings[rnum].Perm_Control_Code)// если не NOP то меняем
+                           {  
+			     LEDSettings[rnum].Perm_Time_ON = buf[16];
+			     LEDSettings[rnum].Perm_Time_OFF = buf[17];
+			     LEDSettings[rnum].Perm_Color_ON = buf[18];
+			     LEDSettings[rnum].Perm_Color_OFF = buf[19];
+                             
+                             led_time[rnum] = GetTickCount();
+                             led_fase[rnum] = 0;
+                             led_time_limit[rnum] = 1;
+                             
+                           }
+                           
+                           need_led = rnum + 1;
+                           
+                           
+                           
+                         }
+			 		 
+			 break;
+	case osdp_BUZ:   
+	                 rnum = buf[6];
+                         if (rnum < READER_CHANNELS)
+                         {  
+			   BuzzerSettings[rnum].Reader_Number 	= buf[6];	
+			   BuzzerSettings[rnum].Tone 		= buf[7];
+			   BuzzerSettings[rnum].Time_ON 	= buf[8];
+			   BuzzerSettings[rnum].Time_OFF	= buf[9];
+			   BuzzerSettings[rnum].Count 		= buf[10];
+                         
+                           need_buzzer = rnum + 1;
+                         }
+                         
+                         break;
+                         
 	case osdp_TDSET: need_datetime = 1;
-					 DateTime.Year 	 = (WORD)buf[buf_ptr+6] + ((WORD)buf[buf_ptr+7] << 8);
-					 DateTime.Month  = buf[buf_ptr+9];
-					 DateTime.Day 	 = buf[buf_ptr+10];
-					 DateTime.Hour 	 = buf[buf_ptr+11];
-					 DateTime.Minute = buf[buf_ptr+12];
-					 DateTime.Second = buf[buf_ptr+13];
+					 DateTime.Year 	 = (WORD)buf[6] + ((WORD)buf[7] << 8);
+					 DateTime.Month  = buf[9];
+					 DateTime.Day 	 = buf[10];
+					 DateTime.Hour 	 = buf[11];
+					 DateTime.Minute = buf[12];
+					 DateTime.Second = buf[13];
 					 break;
 	case osdp_COMSET:
                      need_baudrate = 1;	
-	                 OSDP_LOCAL_ADDR = buf[buf_ptr+6]; 
-					 New_BaudRate = (DWORD)buf[buf_ptr+7] + ((DWORD)buf[buf_ptr+8] << 8) + ((DWORD)buf[buf_ptr+9] << 16) + ((DWORD)buf[buf_ptr+10] << 24);
+	                 OSDP_LOCAL_ADDR = buf[6]; 
+					 New_BaudRate = (DWORD)buf[7] + ((DWORD)buf[8] << 8) + ((DWORD)buf[9] << 16) + ((DWORD)buf[10] << 24);
 					 break;
 
         case osdp_BOOTLOADER:

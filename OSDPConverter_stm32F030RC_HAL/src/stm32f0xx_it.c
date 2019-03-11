@@ -75,19 +75,19 @@ void SysTick_Handler(void)
   
   // ---------------------------------------------------------------------------
   // wiegand 1
-  if (time_start_card_1)
-  if ((GlobalTime-time_start_card_1)>TIME_WIEGAND_BETWEEN_FRAMES)
+  if (time_start_card[0])
+  if ((GlobalTime-time_start_card[0])>TIME_WIEGAND_BETWEEN_FRAMES)
   {
-    time_start_card_1 = 0;
-    complete_card_1 = 1;
+    time_start_card[0] = 0;
+    complete_card[0] = 1;
   }  
 
   // wiegand 2
-  if (time_start_card_2)
-  if ((GlobalTime-time_start_card_2)>TIME_WIEGAND_BETWEEN_FRAMES)
+  if (time_start_card[1])
+  if ((GlobalTime-time_start_card[1])>TIME_WIEGAND_BETWEEN_FRAMES)
   {
-    time_start_card_2 = 0;
-    complete_card_2 = 1;
+    time_start_card[1] = 0;
+    complete_card[1] = 1;
   }  
   
   // ---------------------------------------------------------------------------

@@ -2,25 +2,49 @@
 #define __WIEGAND_H__
 
 
+#include "osdp_global.h"
+
 #define TIME_WIEGAND_BETWEEN_FRAMES 250
 #define MAX_WIGAND_ARRAY_SIZE 128
 
 
-extern unsigned char complete_card_1;
-extern unsigned char complete_card_2;
-
-extern unsigned long time_start_card_1;
-extern unsigned long time_start_card_2;
-
-extern unsigned char card_array_channel_1[MAX_WIGAND_ARRAY_SIZE];
-extern unsigned char card_array_channel_2[MAX_WIGAND_ARRAY_SIZE];
-
-extern unsigned char back_card_array_channel_1[MAX_WIGAND_ARRAY_SIZE];
-extern unsigned char back_card_array_channel_2[MAX_WIGAND_ARRAY_SIZE];
 
 
-extern unsigned short card_array_length_1;
-extern unsigned short card_array_length_2;
+// количество бит четности (при упаковке - вычитаем, т.к. их проверили и не взяли)
+#define ODD_BITS_COUNT 2
+
+
+extern unsigned char complete_card[READER_CHANNELS];// измерение закончено
+
+extern unsigned long time_start_card[READER_CHANNELS];// время начала измерения
+
+extern unsigned char card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// массив с битами
+
+extern unsigned char back_card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// держим архив запасной
+
+
+extern unsigned short card_array_length[READER_CHANNELS]; // длина архива реальная
+
+extern unsigned short back_card_array_length[READER_CHANNELS];// запасная длина
+
+
+extern unsigned char Card[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE/8]; // распознанная карта
+
+extern unsigned char Card_Error[READER_CHANNELS];// ошибка бита четности/нечетности
+
+extern unsigned char Be_Raw[READER_CHANNELS]; // пусть хоть RAW-дата отдаст
+
+extern unsigned char Card_present[READER_CHANNELS];
+
+
+
+
+
+
+
+
+
+
 
 void Process_Wiegand(void);
 

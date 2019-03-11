@@ -14,6 +14,8 @@ unsigned long GetTickCount()
 // -----------------------------------------------------------------------------
 
 
+
+
 // -----------------------------------------------------------------------------
 void GPIO_Init(void)
 {
@@ -173,5 +175,31 @@ void SwitchOnLEDs()
   LED_LINK_ON();
 }
 // -----------------------------------------------------------------------------
+
+
+// color: SYSTEM_LED_COLOR_RED/SYSTEM_LED_COLOR_GREEN       
+// num: SYSTEM_LED_CHANNEL1 / SYSTEM_LED_CHANNEL2
+// onoff: SYSTEM_LED_ON / SYSTEM_LED_OFF
+void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff)
+{
+  if (!ACT_LED()) {if (SYSTEM_LED_ON == onoff) onoff = SYSTEM_LED_OFF; else onoff = SYSTEM_LED_ON;}
+    
+  
+  switch (color)
+  {
+    case SYSTEM_LED_COLOR_RED:
+         if (SYSTEM_LED_CHANNEL1 == num){   if (SYSTEM_LED_ON == onoff) RED_LED1_ON(); else RED_LED1_OFF(); } 
+         else                           {   if (SYSTEM_LED_ON == onoff) RED_LED2_ON(); else RED_LED2_OFF(); } 
+    break;  
+    case SYSTEM_LED_COLOR_GREEN:
+         if (SYSTEM_LED_CHANNEL1 == num){   if (SYSTEM_LED_ON == onoff) GREEN_LED1_ON(); else GREEN_LED1_OFF(); } 
+         else                           {   if (SYSTEM_LED_ON == onoff) GREEN_LED2_ON(); else GREEN_LED2_OFF(); } 
+      break;  
+    default:break;  
+  }  
+
+
+}// 
+
 
 

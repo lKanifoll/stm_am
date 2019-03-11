@@ -6,8 +6,16 @@
  extern "C" {
 #endif /* __cplusplus */
 
+   
+   
+#define READER_CHANNELS 2
+   
+   
 #define SOM 0x53 // Start of Message
 
+   
+#define QUANTTIME 100    
+   
 #define REPLY_ADDICTION  0x80 
 
 #define CTRL_MASK_SQN   0x03
@@ -90,6 +98,38 @@
 #define osdp_BOOTLOADER     0xEE
 
 
+   
+   
+   
+   
+   
+   
+   
+// -----------------------------------------------------------------------------
+// osdp_OUT   
+#define CTRL_CODE_NOP                    0x00
+#define CTRL_CODE_PERM_OFF_TIME_ABORT    0x01
+#define CTRL_CODE_PERM_ON_TIME_ABORT     0x02
+#define CTRL_CODE_PERM_OFF_TIME_ALLOW    0x03
+#define CTRL_CODE_PERM_ON_TIME_ALLOW     0x04
+#define CTRL_CODE_TEMP_ON_RESUME_PERM    0x05
+#define CTRL_CODE_TEMP_OFF_RESUME_PERM   0x06   
+   
+   
+// osdp_LED
+#define LED_COLOR_OFF   0   
+#define LED_COLOR_RED   1
+#define LED_COLOR_GREEN 2
+#define LED_COLOR_AMBER 3
+#define LED_COLOR_BLUE  4   
+   
+// osdp_LED
+
+#define TEMP_CONTROL_CODE_NOP        0   
+#define TEMP_CONTROL_CODE_ONLY_PERM  1   
+#define TEMP_CONTROL_CODE_TEMP_TIMER 2   
+   
+   
 
 #ifdef __cplusplus
 }

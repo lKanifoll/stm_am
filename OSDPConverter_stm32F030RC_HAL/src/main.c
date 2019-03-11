@@ -8,6 +8,8 @@
 #include "adc.h"  
 #include "timers.h"
 #include "wiegand.h"
+#include "osdp_executor.h"
+
 
 #define TIME_USER_DELAY 500UL
 
@@ -61,10 +63,11 @@ void GetAddress(void)
 }
 
 
+/*
 void Process_User_Button_Action(void)
 {
   //unsigned long buf[5];
-/*
+
   
    if (USER_BUTTON())
     {
@@ -77,9 +80,9 @@ void Process_User_Button_Action(void)
        TimeLedChange = GetTickCount();
       }  
     }  
-*/
-}
 
+}
+*/
 
 
 
@@ -149,6 +152,15 @@ void main(void)
   __enable_irq();
   
   
+  
+  LED_CONTROL(SYSTEM_LED_COLOR_RED,SYSTEM_LED_CHANNEL1,SYSTEM_LED_OFF);
+  LED_CONTROL(SYSTEM_LED_COLOR_RED,SYSTEM_LED_CHANNEL2,SYSTEM_LED_OFF);
+  LED_CONTROL(SYSTEM_LED_COLOR_GREEN,SYSTEM_LED_CHANNEL1,SYSTEM_LED_OFF);
+  LED_CONTROL(SYSTEM_LED_COLOR_GREEN,SYSTEM_LED_CHANNEL2,SYSTEM_LED_OFF);
+    
+    
+  
+  
   Start_LED_Indication();
   
 //  Start_Configuration();
@@ -169,16 +181,28 @@ void main(void)
     }  
     */
     
-    Process_User_Button_Action();
     
+    
+///////////////////////////////////////////////    Process_User_Button_Action();
+    
+    // ------- Управление светодиодной индикацией ------------------------------
     Process_LED();
-        
+    // -------------------------------------------------------------------------
+
+    // -------- Коммуникационная процедура -------------------------------------
     Process_Serial();
+    // -------------------------------------------------------------------------
     
-    
+    // -------- Опрос брелоков доступа и карт ----------------------------------
     Process_Wiegand();
+    // -------------------------------------------------------------------------
     
-//    Process_Bootloader();
+    // -------- Работа с выполнением задач -------------------------------------------
+    Process_Executor();
+    // -------------------------------------------------------------------------
+    
+    
+///////////////////////////////////////////////////////    Process_Bootloader();
 
   }// while
 

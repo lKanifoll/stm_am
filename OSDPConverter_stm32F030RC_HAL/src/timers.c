@@ -182,7 +182,8 @@ volatile unsigned long back_CCR4=0;
 
 void TIM15_IRQHandler(void)
 {
-  
+unsigned char idx = 0;  
+
   //TIM15->SR &= ~TIM_SR_UIF;
   if ((TIM15->SR & TIM_SR_CC1IF) != 0)
   {
@@ -199,8 +200,8 @@ void TIM15_IRQHandler(void)
     
     //counter = TIM15->CCR1;
     
-    if (!card_array_length_1) time_start_card_1 = GlobalTime;
-    card_array_channel_1[card_array_length_1++] = 0;
+    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+    card_array_channel[idx][card_array_length[idx]++] = 0;
     
     
   }  
@@ -222,8 +223,8 @@ void TIM15_IRQHandler(void)
     
     //counter = TIM15->CCR2;
     
-    if (!card_array_length_1) time_start_card_1 = GlobalTime;
-    card_array_channel_1[card_array_length_1++] = 1;
+    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+    card_array_channel[idx][card_array_length[idx]++] = 1;
     
     
   }  
@@ -234,7 +235,7 @@ void TIM15_IRQHandler(void)
 
 void TIM1_CC_IRQHandler(void)
 {
-  
+unsigned char idx = 1;  
 
   if ((TIM1->SR & TIM_SR_CC3IF) != 0)
   {
@@ -251,8 +252,8 @@ void TIM1_CC_IRQHandler(void)
     
     //counter = TIM1->CCR3;
     
-    if (!card_array_length_2) time_start_card_2 = GlobalTime;
-    card_array_channel_2[card_array_length_2++] = 1;
+    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+    card_array_channel[idx][card_array_length[idx]++] = 1;
 
     
   }  
@@ -273,8 +274,8 @@ void TIM1_CC_IRQHandler(void)
     
     //counter = TIM1->CCR4;
     
-    if (!card_array_length_2) time_start_card_2 = GlobalTime;
-    card_array_channel_2[card_array_length_2++] = 0;
+    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+    card_array_channel[idx][card_array_length[idx]++] = 0;
  
 
   }  
