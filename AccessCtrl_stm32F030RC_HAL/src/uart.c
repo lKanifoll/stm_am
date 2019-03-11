@@ -8,9 +8,9 @@
 
 #define BUF_SIZE 0xFF
 
-#define BAUDRATE 115200
+#define BAUDRATE115200 115200
 
-
+#define BAUDRATE921600 921600
 
 
 
@@ -69,7 +69,7 @@ void Init_UART1(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART1->BRR = CPU_F / BAUDRATE;
+    USART1->BRR = CPU_F / BAUDRATE921600;
     
     
     // проблемы с автободрейтом: 
@@ -119,7 +119,7 @@ void Init_UART2(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART2->BRR = CPU_F / BAUDRATE;
+    USART2->BRR = CPU_F / BAUDRATE115200;
     
     
     // проблемы с автободрейтом: 
@@ -169,7 +169,7 @@ void Init_UART3(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART3->BRR = CPU_F / BAUDRATE;
+    USART3->BRR = CPU_F / BAUDRATE115200;
     
     
     // проблемы с автободрейтом: 
@@ -219,7 +219,7 @@ void Init_UART4(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART4->BRR = CPU_F / BAUDRATE;
+    USART4->BRR = CPU_F / BAUDRATE921600;
     
     
     // проблемы с автободрейтом: 
@@ -329,8 +329,9 @@ void UART2_Send(const unsigned char* d, unsigned short l)
     for(; l > 0; ++d, --l)
         UART2_Send_Byte(*d);
     
-    HAL_Delay(1);
+    while (!UART2_Transmission_Complete());
     UART2_TX_OFF();
+    
     
 }
 
@@ -343,9 +344,10 @@ void UART3_Send(const unsigned char* d, unsigned short l)
     for(; l > 0; ++d, --l)
         UART3_Send_Byte(*d);
     
-    HAL_Delay(1);
+     
+    while (!UART3_Transmission_Complete());
     UART3_TX_OFF();
-    
+       
 }
 
 
@@ -371,14 +373,14 @@ void USART1_IRQHandler(void)
         //Responce = c;
         
         
-        if (RxBufptr == (BUFFER_SIZE_RX-1)) RxBufptr = 0;// overflow
+        if (RxBufptr1 == (BUFFER_SIZE_RX-1)) RxBufptr1 = 0;// overflow
         
         
-        RxBuf[RxBufptr++] = c;
+        RxBuf1[RxBufptr1++] = c;
         
         
-        packet_rx_last_time=GlobalTime;
-        packet_rx_started=1;        
+        packet_rx_last_time1=GlobalTime;
+        packet_rx_started1=1;        
         
     }// if ISR
   
@@ -392,20 +394,18 @@ void USART2_IRQHandler(void)
     {
         unsigned char c = USART2->RDR;
 
-        UART1_Send_Byte(c);
+        //UART1_Send_Byte(c);
+        
+
+        if (RxBufptr2 == (BUFFER_SIZE_RX-1)) RxBufptr2 = 0;// overflow
         
         
-        //Responce = c;
-        /*
-        if (RxBufptr == (BUFFER_SIZE_RX-1)) RxBufptr = 0;// overflow
+        RxBuf2[RxBufptr2++] = c;
         
         
-        RxBuf[RxBufptr++] = c;
-        
-        
-        packet_rx_last_time=GlobalTime;
-        packet_rx_started=1;        
-        */
+        packet_rx_last_time2=GlobalTime;
+        packet_rx_started2=1;        
+
     }// if ISR
   
 }//
@@ -419,18 +419,18 @@ void USART3_6_IRQHandler(void)
     {
         unsigned char c = USART3->RDR;
 
-        UART4_Send_Byte(c);
-        //Responce = c;
-        /*
-        if (RxBufptr == (BUFFER_SIZE_RX-1)) RxBufptr = 0;// overflow
+        //UART4_Send_Byte(c);
+
+        if (RxBufptr3 == (BUFFER_SIZE_RX-1)) RxBufptr3 = 0;// overflow
         
         
-        RxBuf[RxBufptr++] = c;
+        RxBuf3[RxBufptr3++] = c;
         
         
-        packet_rx_last_time=GlobalTime;
-        packet_rx_started=1;        
-        */
+        packet_rx_last_time3=GlobalTime;
+        packet_rx_started3=1;        
+
+
     }// if ISR
 
     
@@ -443,14 +443,14 @@ void USART3_6_IRQHandler(void)
         //Responce = c;
         
         
-        if (RxBufptr2 == (BUFFER_SIZE_RX-1)) RxBufptr2 = 0;// overflow
+        if (RxBufptr4 == (BUFFER_SIZE_RX-1)) RxBufptr4 = 0;// overflow
         
         
-        RxBuf2[RxBufptr2++] = c;
+        RxBuf4[RxBufptr4++] = c;
         
         
-        packet_rx_last_time2=GlobalTime;
-        packet_rx_started2=1;        
+        packet_rx_last_time4=GlobalTime;
+        packet_rx_started4=1;        
         
         
     }// if ISR

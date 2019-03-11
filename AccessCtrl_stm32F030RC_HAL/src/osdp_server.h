@@ -17,12 +17,24 @@ void Process_OSDP(void);
 
 
 extern BYTE OSDP_LOCAL_ADDR;  
-  
+
+
+
 extern BYTE* g_OSDPBuf;
 extern WORD  g_OSDPBufCNT;
 
+
+extern BYTE* g_OSDPBuf1;
+extern WORD  g_OSDPBufCNT1;
+
 extern BYTE* g_OSDPBuf2;
 extern WORD  g_OSDPBufCNT2;
+
+extern BYTE* g_OSDPBuf3;
+extern WORD  g_OSDPBufCNT3;
+
+extern BYTE* g_OSDPBuf4;
+extern WORD  g_OSDPBufCNT4;
 
 
 #ifdef __cplusplus

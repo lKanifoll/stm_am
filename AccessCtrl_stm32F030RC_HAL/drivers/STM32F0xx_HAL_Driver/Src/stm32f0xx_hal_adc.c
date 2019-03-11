@@ -410,7 +410,7 @@ HAL_StatusTypeDef HAL_ADC_Init(ADC_HandleTypeDef* hadc)
   /* on the fly).                                                             */
   if (HAL_IS_BIT_CLR(hadc->State, HAL_ADC_STATE_ERROR_INTERNAL) &&
       (tmp_hal_status == HAL_OK)                                &&
-d      (ADC_IS_CONVERSION_ONGOING_REGULAR(hadc) == RESET)          )
+      (ADC_IS_CONVERSION_ONGOING_REGULAR(hadc) == RESET)          )
   {
     /* Set ADC state */
     ADC_STATE_CLR_SET(hadc->State,

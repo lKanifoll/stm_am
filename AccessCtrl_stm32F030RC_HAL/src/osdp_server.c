@@ -55,12 +55,19 @@ BYTE SERVER_SQN=0;
 #define OSDP_BUF_SIZE 256
 
 //BYTE   g_OSDPBuf[OSDP_BUF_SIZE];
+
 BYTE*   g_OSDPBuf;
-BYTE*   g_OSDPBuf2;
-
 WORD  g_OSDPBufCNT;
-WORD  g_OSDPBufCNT2;
 
+BYTE*   g_OSDPBuf1;
+BYTE*   g_OSDPBuf2;
+BYTE*   g_OSDPBuf3;
+BYTE*   g_OSDPBuf4;
+
+WORD  g_OSDPBufCNT1;
+WORD  g_OSDPBufCNT2;
+WORD  g_OSDPBufCNT3;
+WORD  g_OSDPBufCNT4;
 
 BYTE buf_ptr = 0;
 //------------------------------------------------------------------------------
@@ -203,8 +210,8 @@ void Process_OSDP(void)
         // *********************************************************************
         // ЖЕЛЕЗЯЧНАЯ ЧАСТЬ - не протокольная    
         //Send_TX_packet(g_OSDPBuf, g_OSDPBufCNT); // ответить клиенту
-        RxBufptr = 0;    
-        UARTx_Send(g_OSDPBuf,g_OSDPBufCNT);
+        RxBufptr1 = 0;    
+        UARTx_Send(g_OSDPBuf1,g_OSDPBufCNT1);
             
         // *********************************************************************    
       }

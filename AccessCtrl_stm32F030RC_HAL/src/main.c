@@ -117,8 +117,10 @@ void main(void)
   //////////////////// SwitchOnLEDs(); // on debug
   
   
-  g_OSDPBuf  = RxBuf;
+  g_OSDPBuf1 = RxBuf1;
   g_OSDPBuf2 = RxBuf2;
+  g_OSDPBuf3 = RxBuf3;
+  g_OSDPBuf4 = RxBuf4;
   
   
   __enable_irq();
@@ -150,19 +152,37 @@ void main(void)
    //Process_Serial();
 
    
-  if (gCompletePacket) // пакет из UART1
+   
+  if (gCompletePacket1) // пакет из UART1
   {
-    gCompletePacket = 0;
-    UART2_Send(g_OSDPBuf,g_OSDPBufCNT);
+    gCompletePacket1 = 0;
+    UART2_Send(g_OSDPBuf1,g_OSDPBufCNT1);
     
   } 
 
   if (gCompletePacket2) // пакет из UART1
   {
     gCompletePacket2 = 0;
-    UART3_Send(g_OSDPBuf2,g_OSDPBufCNT2);
+    UART1_Send(g_OSDPBuf2,g_OSDPBufCNT2);
     
   } 
+
+  if (gCompletePacket3) // пакет из UART1
+  {
+    gCompletePacket3 = 0;
+    UART4_Send(g_OSDPBuf3,g_OSDPBufCNT3);
+    
+  } 
+  
+  
+  
+  if (gCompletePacket4) // пакет из UART4
+  {
+    gCompletePacket4 = 0;
+    UART3_Send(g_OSDPBuf4,g_OSDPBufCNT4);
+    
+  } 
+  
   
   
   
