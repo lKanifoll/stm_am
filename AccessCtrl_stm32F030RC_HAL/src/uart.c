@@ -12,6 +12,9 @@
 
 #define BAUDRATE921600 921600
 
+#define BAUDRATE230400 230400
+
+#define BAUDRATE460800 460800
 
 
 volatile unsigned char Responce = 0;
@@ -70,7 +73,7 @@ void Init_UART1(void)
     
     // или указываем BRR или выставляем USART_CR2_ABREN
     USART1->BRR = CPU_F / BAUDRATE921600;
-    
+    //USART1->BRR = CPU_F / BAUDRATE460800;
     
     // проблемы с автободрейтом: 
     // 1)- до того как нам пошлют что-то 
@@ -220,7 +223,7 @@ void Init_UART4(void)
     
     // или указываем BRR или выставляем USART_CR2_ABREN
     USART4->BRR = CPU_F / BAUDRATE921600;
-    
+    //USART4->BRR = CPU_F / BAUDRATE460800;
     
     // проблемы с автободрейтом: 
     // 1)- до того как нам пошлют что-то 

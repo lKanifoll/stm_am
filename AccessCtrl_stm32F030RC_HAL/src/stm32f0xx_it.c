@@ -61,7 +61,7 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
   if(packet_rx_started1)
-  if ((GlobalTime-packet_rx_last_time1)>=1)
+  if ((GlobalTime-packet_rx_last_time1)>=TIME_BETWEEN_OSDP_FRAMES)
     	{
           g_OSDPBufCNT1 = RxBufptr1;
           RxBufptr1 = 0;
@@ -94,7 +94,7 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена 4
   if(packet_rx_started4)
-  if ((GlobalTime-packet_rx_last_time4)>=1)
+  if ((GlobalTime-packet_rx_last_time4)>=TIME_BETWEEN_OSDP_FRAMES)
     	{
           g_OSDPBufCNT4 = RxBufptr4;
           RxBufptr4 = 0;
