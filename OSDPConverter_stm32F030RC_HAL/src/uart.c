@@ -109,6 +109,9 @@ void UART3_Send(const unsigned char* d, unsigned short l)
   
     UART3_TX_ON();
     HAL_Delay(1); // так надо ... ибо без этого ножка не переключается
+    
+    UART3_Send_Byte(0xFF);
+    
     for(; l > 0; ++d, --l)
         UART3_Send_Byte(*d);
     

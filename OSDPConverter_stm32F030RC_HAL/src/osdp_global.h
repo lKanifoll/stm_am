@@ -130,6 +130,15 @@
 #define TEMP_CONTROL_CODE_TEMP_TIMER 2   
    
    
+// osdp_BUZ
+#define BUZ_NO_TONE      0
+#define BUZ_OFF          1
+#define BUZ_DEFAULT_TONE 2
+   
+   
+   
+   
+   
 
 #ifdef __cplusplus
 }

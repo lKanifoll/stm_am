@@ -4,11 +4,17 @@
 
 #include "system.h"
 
+#include "bootloader_app.h"
 
 
 unsigned long led_time[READER_CHANNELS] = {0,0}; 
 unsigned long led_time_limit[READER_CHANNELS] = {0,0}; 
 unsigned long led_fase[READER_CHANNELS] = {0,0}; 
+
+
+unsigned long buz_time[READER_CHANNELS] = {0,0}; 
+unsigned long buz_time_limit[READER_CHANNELS] = {0,0}; 
+unsigned long buz_fase[READER_CHANNELS] = {0,0}; 
 
 
 
@@ -55,20 +61,23 @@ void Process_Executor(void)
 {
   unsigned char ch;
 
+  
+  // ---------------------------------------------------------------------------
   for (unsigned char iii = 0; iii < READER_CHANNELS; iii++)  
   if (led_time[iii])
   if ((GetTickCount()-led_time[iii])>led_time_limit[iii])
   {
-    if (LEDSettings[iii].Reader_Number == 0) ch = SYSTEM_LED_CHANNEL1;
-    if (LEDSettings[iii].Reader_Number == 1) ch = SYSTEM_LED_CHANNEL2;
+    if (0 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL1;
+    if (1 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL2;
     
     switch (led_fase[iii])
     {  
     case 0:// ON
       if (LED_COLOR_RED == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
       if (LED_COLOR_GREEN == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
+      if (LED_COLOR_OFF == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
         
-      led_time_limit[iii] = LEDSettings[iii].Perm_Time_OFF * 100UL;
+      led_time_limit[iii] = LEDSettings[iii].Perm_Time_ON * 100UL;
       led_time[iii] = GetTickCount();
       led_fase[iii]++;
     break;
@@ -76,22 +85,58 @@ void Process_Executor(void)
     case 1:// OFF
       if (LED_COLOR_RED == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
       if (LED_COLOR_GREEN == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
+      if (LED_COLOR_OFF == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
 
-
-      led_time_limit[iii] = LEDSettings[iii].Perm_Time_ON * 100UL;
+      led_time_limit[iii] = LEDSettings[iii].Perm_Time_OFF * 100UL;
       led_time[iii] = GetTickCount();
       led_fase[iii] = 0;
     break;
     }
   }  
+  // ---------------------------------------------------------------------------
   
   
   
   
   
-  
-  
-  
+  // ---------------------------------------------------------------------------
+  for (unsigned char iii = 0; iii < READER_CHANNELS; iii++)  
+  if (buz_time[iii])
+  if ((GetTickCount()-buz_time[iii])>buz_time_limit[iii])
+  {
+    if (0 == BuzzerSettings[iii].Reader_Number) ch = SYSTEM_BEEP_CHANNEL1;
+    if (1 == BuzzerSettings[iii].Reader_Number) ch = SYSTEM_BEEP_CHANNEL2;
+
+    switch (buz_fase[iii])
+    {  
+    case 0:// ON
+      
+      if (BUZ_NO_TONE == BuzzerSettings[iii].Tone){BEEP_CONTROL(ch, SYSTEM_BEEP_OFF);}
+      if (BUZ_OFF     == BuzzerSettings[iii].Tone){BEEP_CONTROL(ch, SYSTEM_BEEP_OFF);}
+      if (BuzzerSettings[iii].Tone >= BUZ_DEFAULT_TONE) {if (BuzzerSettings[iii].Time_ON) BEEP_CONTROL(ch, SYSTEM_BEEP_ON);}
+
+      if (BuzzerSettings[iii].Count)
+      {
+          BuzzerSettings[iii].Count--;
+          if (!BuzzerSettings[iii].Count) BuzzerSettings[iii].Tone = BUZ_NO_TONE;
+      } 
+      
+      buz_time_limit[iii] = BuzzerSettings[iii].Time_ON * 100UL;
+      buz_time[iii] = GetTickCount();
+      buz_fase[iii]++;
+    break;
+    
+    case 1:// OFF
+     
+      if (BuzzerSettings[iii].Time_OFF) BEEP_CONTROL(ch, SYSTEM_BEEP_OFF);
+
+      buz_time_limit[iii] = BuzzerSettings[iii].Time_OFF * 100UL;
+      buz_time[iii] = GetTickCount();
+      buz_fase[iii] = 0;
+    break;
+    }
+  }  
+  // ---------------------------------------------------------------------------
   
   
   
@@ -110,7 +155,6 @@ void Process_Executor(void)
   // ------------ BUZ ----------------------------------------------------------
   if (need_buzzer)
   { 
-    
     
     
     need_buzzer = 0;
@@ -148,5 +192,14 @@ void Process_Executor(void)
     need_out = 0;
   }  
   // --------------------------------------------------------------------------- 
+ 
   
+  // --------------------------------------------------------------------------- 
+   if (need_bootloader)
+  {
+    need_bootloader = 0;
+    Jump_To_Bootloader();
+  }    
+  // --------------------------------------------------------------------------- 
+ 
 }

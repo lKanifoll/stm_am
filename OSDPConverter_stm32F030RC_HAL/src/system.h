@@ -110,12 +110,22 @@
 #define SYSTEM_LED_COLOR_GREEN 2  
    
 #define SYSTEM_LED_CHANNEL1    0   
-#define SYSTEM_LED_CHANNEL2    2   
+#define SYSTEM_LED_CHANNEL2    1   
 
 #define SYSTEM_LED_OFF         0   
 #define SYSTEM_LED_ON          1   
 
-   
+
+
+
+#define SYSTEM_BEEP_CHANNEL1    0   
+#define SYSTEM_BEEP_CHANNEL2    1   
+
+#define SYSTEM_BEEP_OFF         0   
+#define SYSTEM_BEEP_ON          1   
+
+
+
    
 #define LOBYTE(x) ((x&0x00FF))
 #define HIBYTE(x) ((x&0xFF00) >> 8)
@@ -126,8 +136,14 @@ extern volatile unsigned long GlobalTime;
    
    
 
+extern unsigned long Time_Error_LED;
+extern unsigned long Time_RS485_LED;
 
+extern unsigned char Need_Stop_Error_LED;
+extern unsigned char Need_Stop_RS485_LED;
 
+#define TIME_ON_LED_ERROR 50UL
+#define TIME_ON_LED_LINK  50UL
    
    
    
@@ -141,6 +157,7 @@ void SwitchOffLEDs();
 
 
 void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff);
+void BEEP_CONTROL(unsigned char num, unsigned char onoff);
 
 #ifdef __cplusplus
 }

@@ -11,6 +11,7 @@ unsigned long time_card_present[READER_CHANNELS] = {0,0};// сколько времени прош
 unsigned char complete_card[READER_CHANNELS] = {0,0};// измерение закончено
 
 unsigned long time_start_card[READER_CHANNELS] = {0,0};// время начала измерения
+unsigned long time_last_card[READER_CHANNELS] = {0,0};// время последнего принятого бита
 
 unsigned char card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// массив с битами
 

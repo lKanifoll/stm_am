@@ -74,6 +74,8 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   
   // ---------------------------------------------------------------------------
+   /*
+  // разделение фреймов по времени 
   // wiegand 1
   if (time_start_card[0])
   if ((GlobalTime-time_start_card[0])>TIME_WIEGAND_BETWEEN_FRAMES)
@@ -89,8 +91,47 @@ void SysTick_Handler(void)
     time_start_card[1] = 0;
     complete_card[1] = 1;
   }  
+*/
+  
+  // разделение фреймов по последнему принятому биту
+  // wiegand 1
+  if (time_last_card[0])
+  if ((GlobalTime-time_last_card[0])>TIME_WIEGAND_LAST_BIT)
+  {
+    time_last_card[0] = 0;
+    complete_card[0] = 1;
+  }  
+  
+  // wiegand 2
+  if (time_last_card[1])
+  if ((GlobalTime-time_last_card[1])>TIME_WIEGAND_LAST_BIT)
+  {
+    time_last_card[1] = 0;
+    complete_card[1] = 1;
+  }  
   
   // ---------------------------------------------------------------------------
+
+  // ---------------------------------------------------------------------------
+  if (Time_Error_LED)
+  if ((GlobalTime - Time_Error_LED)>TIME_ON_LED_ERROR) 
+  {
+    Time_Error_LED = 0;
+    Need_Stop_Error_LED = 1;
+  }  
+  // ---------------------------------------------------------------------------
+
+  if (Time_RS485_LED)
+  if ((GlobalTime - Time_RS485_LED)>TIME_ON_LED_LINK) 
+  {
+    Time_RS485_LED = 0;
+    Need_Stop_RS485_LED = 1;
+  }  
+  
+  // ---------------------------------------------------------------------------
+    
+  
+  
   
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();

@@ -62,11 +62,18 @@ void Init_Timer1(void)
 
   TIM1->DIER |= TIM_DIER_CC3IE + TIM_DIER_CC4IE;  // разрешим прерывание
 
+  TIM1->PSC =48-1;//CPU_F / ();// прескалер 
+
+  
+  //TIM1 ->
+  
+  TIM1->CCER |= TIM_CCER_CC3P+TIM_CCER_CC3NP; // оба фронта
+  TIM1->CCER |= TIM_CCER_CC4P+TIM_CCER_CC4NP; // оба фронта
+  
+  
   TIM1->CR1 |= TIM_CR1_CEN; // энабля
   
 
-//  TIM1->CCER |= TIM_CCER_CC3P+TIM_CCER_CC3NP; // оба фронта
-//  TIM1->CCER |= TIM_CCER_CC4P+TIM_CCER_CC4NP; // оба фронта
 
   
   // теперь прерывание и приоритет
@@ -120,11 +127,9 @@ void Init_Timer15(void)
 
   TIM15->CCER &= ~ (TIM_CCER_CC1P | TIM_CCER_CC2P);
   
-  //TIM15->CCMR1 &= ~(TIM_CCMR1_IC1F | TIM_CCMR1_IC1PSC);
-  //TIM15->CCMR1 &= ~(TIM_CCMR1_IC2F | TIM_CCMR1_IC2PSC);
-   
-//  TIM15->CCER |= TIM_CCER_CC1P+TIM_CCER_CC1NP; // оба фронта
-//  TIM15->CCER |= TIM_CCER_CC2P+TIM_CCER_CC2NP; // оба фронта
+  
+  TIM15->CCER |= TIM_CCER_CC1P+TIM_CCER_CC1NP; // оба фронта
+  TIM15->CCER |= TIM_CCER_CC2P+TIM_CCER_CC2NP; // оба фронта
   
   TIM15->DIER |= TIM_DIER_CC1IE + TIM_DIER_CC2IE;  // разрешим прерывание
 
@@ -168,9 +173,24 @@ volatile unsigned long count_ch1_0 = 0;
 volatile unsigned long count_ch2_1 = 0;
 ////////
 
-/////volatile unsigned short counter = 0;
 
 unsigned long counter=0;
+
+
+unsigned char rise1 = 0;
+unsigned char rise2 = 0;
+unsigned char rise3 = 0;
+unsigned char rise4 = 0;
+
+unsigned short backCCR1 = 0;
+unsigned short backCCR2 = 0;
+unsigned short backCCR3 = 0;
+unsigned short backCCR4 = 0;
+
+
+#define MIN_TICK_PULSE 10
+
+
 
 /*
 volatile unsigned long back_CCR1=0;
@@ -179,10 +199,13 @@ volatile unsigned long back_CCR3=0;
 volatile unsigned long back_CCR4=0;
 */
 
-
+////////////////////////////// READER-1 ////////////////////////////////////////
 void TIM15_IRQHandler(void)
 {
 unsigned char idx = 0;  
+unsigned short counter;
+unsigned short delta;
+
 
   //TIM15->SR &= ~TIM_SR_UIF;
   if ((TIM15->SR & TIM_SR_CC1IF) != 0)
@@ -199,15 +222,35 @@ unsigned char idx = 0;
     
     
     //counter = TIM15->CCR1;
+    // --------- защита от от small width pulse ------------
+    if (!rise1)
+    {
+      rise1 = 1;
+      backCCR1 = TIM15->CCR1; 
+    }  
+    else
+    {
+      rise1 = 0;
+      counter = TIM15->CCR1;
+      if (counter > backCCR1)
+           delta = counter - backCCR1;
+      else delta = 0xFFFF - backCCR1 + counter;
+      
+      if (delta >MIN_TICK_PULSE)
+      {
+        if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+        card_array_channel[idx][card_array_length[idx]++] = 0;
     
-    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
-    card_array_channel[idx][card_array_length[idx]++] = 0;
+        time_last_card[idx] = GlobalTime;      
+      }  
+      
+    }// else   
     
-    
-  }  
+
+  }// int 1  
   
     
-    
+  // --------- защита от от small width pulse ------------  
   if ((TIM15->SR & TIM_SR_CC2IF) != 0)
   {
     if ((TIM15->SR & TIM_SR_CC2OF) != 0) // Check the overflow 
@@ -222,10 +265,30 @@ unsigned char idx = 0;
     
     
     //counter = TIM15->CCR2;
+
+    if (!rise2)
+    {
+      rise2 = 1;
+      backCCR2 = TIM15->CCR1; 
+    }  
+    else
+    {
+      rise2 = 0;
+      counter = TIM15->CCR2;
+      if (counter > backCCR2)
+           delta = counter - backCCR2;
+      else delta = 0xFFFF - backCCR2 + counter;
+      
+      if (delta >MIN_TICK_PULSE)
+      {
+        if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+        card_array_channel[idx][card_array_length[idx]++] = 1;
     
-    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
-    card_array_channel[idx][card_array_length[idx]++] = 1;
-    
+        time_last_card[idx] = GlobalTime;      
+      }  
+      
+    }// else   
+
     
   }  
   
@@ -233,9 +296,13 @@ unsigned char idx = 0;
 }
 
 
+////////////////////////////// READER-2 ////////////////////////////////////////
 void TIM1_CC_IRQHandler(void)
 {
 unsigned char idx = 1;  
+unsigned short counter;
+unsigned short delta;
+
 
   if ((TIM1->SR & TIM_SR_CC3IF) != 0)
   {
@@ -244,17 +311,36 @@ unsigned char idx = 1;
        TIM1->SR &= ~(TIM_SR_CC3OF | TIM_SR_CC3IF); /* Clear the flags */
        return;
     }
-
-
+    
     count_ch3_1++;// debug info
    
     TIM1->SR &= ~TIM_SR_CC3IF;
     
     //counter = TIM1->CCR3;
+    // --------- защита от от small width pulse ------------
+    if (!rise3)
+    {
+      rise3 = 1;
+      backCCR3 = TIM1->CCR3; 
+    }  
+    else
+    {
+      rise3 = 0;
+      counter = TIM1->CCR3;
+      if (counter > backCCR3)
+           delta = counter - backCCR3;
+      else delta = 0xFFFF - backCCR3 + counter;
+      
+      if (delta >MIN_TICK_PULSE)
+      {
+        if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+        card_array_channel[idx][card_array_length[idx]++] = 1;
     
-    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
-    card_array_channel[idx][card_array_length[idx]++] = 1;
-
+        time_last_card[idx] = GlobalTime;      
+      }  
+      
+    }// else   
+    
     
   }  
  
@@ -273,11 +359,33 @@ unsigned char idx = 1;
     TIM1->SR &= ~TIM_SR_CC4IF;
     
     //counter = TIM1->CCR4;
+  
+    // --------- защита от от small width pulse ------------
+    if (!rise4)
+    {
+      rise4 = 1;
+      backCCR4 = TIM1->CCR4; 
+    }  
+    else
+    {
+      rise4 = 0;
+      counter = TIM1->CCR4;
+      if (counter > backCCR4)
+           delta = counter - backCCR4;
+      else delta = 0xFFFF - backCCR4 + counter;
+      
+      if (delta >MIN_TICK_PULSE)
+      {
+        if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
+        card_array_channel[idx][card_array_length[idx]++] = 0;
     
-    if (!card_array_length[idx]) time_start_card[idx] = GlobalTime;
-    card_array_channel[idx][card_array_length[idx]++] = 0;
- 
-
+        time_last_card[idx] = GlobalTime;      
+      }  
+      
+    }// else   
+    
+    
+    
   }  
 
 

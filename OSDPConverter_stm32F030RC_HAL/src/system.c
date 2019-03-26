@@ -5,6 +5,11 @@
 
 volatile unsigned long GlobalTime = 0UL;
 
+unsigned long Time_Error_LED = 0UL;
+unsigned long Time_RS485_LED = 0UL;
+
+unsigned char Need_Stop_Error_LED = 0;
+unsigned char Need_Stop_RS485_LED = 0;
 
 // -----------------------------------------------------------------------------
 unsigned long GetTickCount()
@@ -202,4 +207,16 @@ void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff)
 }// 
 
 
+
+// num: SYSTEM_BEEP_CHANNEL1 / SYSTEM_BEEP_CHANNEL2
+// onoff: SYSTEM_BEEP_ON / SYSTEM_BEEP_OFF
+void BEEP_CONTROL(unsigned char num, unsigned char onoff)
+{
+  if (!ACT_BEEP()) {if (SYSTEM_BEEP_ON == onoff) onoff = SYSTEM_BEEP_OFF; else onoff = SYSTEM_BEEP_ON;}
+    
+  if (SYSTEM_BEEP_CHANNEL1 == num){   if (SYSTEM_BEEP_ON == onoff) BEEP1_ON(); else BEEP1_OFF(); } 
+  else                            {   if (SYSTEM_BEEP_ON == onoff) BEEP2_ON(); else BEEP2_OFF(); } 
+
+
+}// 
 

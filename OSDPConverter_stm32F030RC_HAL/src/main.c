@@ -31,7 +31,7 @@ void Start_LED_Indication(void)
 
   SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
 
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200); SwitchOffLEDs();
 }
 
 /*
@@ -124,6 +124,23 @@ void Process_LED(void)
 
 
 
+void Process_OFF_LEDS(void)
+{
+  if (Need_Stop_Error_LED)
+  {
+    Need_Stop_Error_LED = 0;
+    LED_ERROR_OFF();
+  }  
+  
+  if (Need_Stop_RS485_LED)
+  {
+    Need_Stop_RS485_LED = 0;
+    LED_LINK_OFF();
+  }  
+  
+}
+
+
 
 void main(void)
 {
@@ -141,7 +158,7 @@ void main(void)
   Init_Timers();
   
   
-  //Init_ADC();
+  ///Init_ADC();
   
   //////////////////// SwitchOnLEDs(); // on debug
 
@@ -186,7 +203,7 @@ void main(void)
 ///////////////////////////////////////////////    Process_User_Button_Action();
     
     // ------- Управление светодиодной индикацией ------------------------------
-    Process_LED();
+    ///////////////////////Process_LED(); // на первых порах использовал
     // -------------------------------------------------------------------------
 
     // -------- Коммуникационная процедура -------------------------------------
@@ -201,6 +218,8 @@ void main(void)
     Process_Executor();
     // -------------------------------------------------------------------------
     
+
+    Process_OFF_LEDS();
     
 ///////////////////////////////////////////////////////    Process_Bootloader();
 

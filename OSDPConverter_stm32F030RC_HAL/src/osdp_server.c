@@ -18,7 +18,6 @@
 
 
 
-
 // stat
 DWORD server_osdp_tx = 0;
 DWORD server_osdp_rx = 0;
@@ -149,6 +148,7 @@ void Process_OSDP(void)
              g_OSDPBufCNT = 0;                                     // ничего не отвечаем
           else
           {
+            LED_LINK_ON(); Time_RS485_LED = GetTickCount();
             server_osdp_rx++;                                         // получили пакет
             
 	    g_OSDPBufCNT = HeaderRX.lng;
@@ -160,6 +160,7 @@ void Process_OSDP(void)
       }
       else                                                        // не прошло проверку
       {
+          LED_ERROR_ON(); Time_Error_LED = GetTickCount();
           server_osdp_err++;                                          // статистика
           g_OSDPBufCNT = 0;
 		  // ответим osdp_NAK а возможно и не нак, а просто не ответим
@@ -198,14 +199,13 @@ void Process_OSDP(void)
 BYTE server_OSDP_CheckPacket(void)
 {
 	WORD crc;
-	if (g_OSDPBufCNT< 7) {server_osdp_err++;return 0;}	//STAT недостаточная длина для нормального пакета
-	if (g_OSDPBuf[buf_ptr] != SOM) {server_osdp_err++;return 0;} // не OSDP-посылка
+	if (g_OSDPBufCNT< 7) {;return 0;}	//STAT недостаточная длина для нормального пакета
+	if (g_OSDPBuf[buf_ptr] != SOM) {return 0;} // не OSDP-посылка
 	
 	crc = Calc_CRC16_OSDP(&g_OSDPBuf[buf_ptr], (WORD)(g_OSDPBufCNT-2-buf_ptr));
 	
 	if ((LOBYTE(crc)!=g_OSDPBuf[g_OSDPBufCNT-2]) || (HIBYTE(crc)!=g_OSDPBuf[g_OSDPBufCNT-1]))
 	{
-            server_osdp_err++;
             return 0; //плохая CRC
 	}
 	
@@ -561,7 +561,7 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_COM;
-    buf[6] = OSDP_LOCAL_ADDR; // к этому моменту уже поменяли адрес	
+        buf[6] = OSDP_LOCAL_ADDR; // к этому моменту уже поменяли адрес	
 	buf[7] =  (New_BaudRate & 0x000000FF); 
 	buf[8] =  (New_BaudRate & 0x0000FF00) >> 8;
 	buf[9] =  (New_BaudRate & 0x00FF0000) >> 16;
@@ -660,12 +660,13 @@ void osdp_Executor(BYTE* buf, WORD lng)
 					 break;
 	case osdp_COMSET:
                      need_baudrate = 1;	
-	                 OSDP_LOCAL_ADDR = buf[6]; 
-					 New_BaudRate = (DWORD)buf[7] + ((DWORD)buf[8] << 8) + ((DWORD)buf[9] << 16) + ((DWORD)buf[10] << 24);
+	             //OSDP_LOCAL_ADDR = buf[6]; // запрещаем редактировать адрес - у нас есть DIP-переключатели
+		     New_BaudRate = (DWORD)buf[7] + ((DWORD)buf[8] << 8) + ((DWORD)buf[9] << 16) + ((DWORD)buf[10] << 24);
 					 break;
 
         case osdp_BOOTLOADER:
 	                 need_bootloader = 1; 
+                         
 	                 break;
 					 
   }  
