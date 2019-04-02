@@ -80,7 +80,7 @@ void Remap_Table(void)
   RCC->APB2ENR |= RCC_APB2ENR_SYSCFGCOMPEN;
   __disable_irq();
   */ 
-
+  /*
   __enable_irq();
   __HAL_RCC_AHB_FORCE_RESET();
 
@@ -92,7 +92,7 @@ void Remap_Table(void)
   
   __HAL_SYSCFG_REMAPMEMORY_SRAM();
   __disable_irq();
-  
+  */
 }// void Remap_Table(void)
 // -----------------------------------------------------------------------------
 
@@ -101,6 +101,8 @@ void Remap_Table(void)
 // Переход из бутлодера в пользовательское приложение
 void Jump_To_App(void)
 {
+  
+  /*
   unsigned long Jump_Address;
   typedef void (*pFunction)(void);
   pFunction pJump_To_Application;// определим функцию
@@ -133,10 +135,34 @@ void Jump_To_App(void)
   
   pJump_To_Application = (pFunction) Jump_Address;
   
-  /* Initialize user application's Stack Pointer */
+  // Initialize user application's Stack Pointer
   __set_MSP(*(__IO unsigned long*) MAIN_PROGRAM_START_ADDRESS);
   
   pJump_To_Application();// Yahhooo мы свободны!
+  */
+  
+  
+    typedef void (*pFunction)(void);
+  
+    uint32_t  JumpAddress = *(__IO uint32_t*)(MAIN_PROGRAM_START_ADDRESS + 4);
+    pFunction Jump = (pFunction)JumpAddress;
+    
+    HAL_RCC_DeInit();
+    HAL_DeInit();
+    
+    SysTick->CTRL = 0;
+    SysTick->LOAD = 0;
+    SysTick->VAL  = 0;
+    
+    Remap_Table();
+    
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    //__HAL_SYSCFG_REMAPMEMORY_SYSTEMFLASH();
+    __HAL_SYSCFG_REMAPMEMORY_SRAM();
+    
+    __set_MSP(*(__IO uint32_t*)MAIN_PROGRAM_START_ADDRESS);
+    Jump();
+ 
   
 }
 // -----------------------------------------------------------------------------
