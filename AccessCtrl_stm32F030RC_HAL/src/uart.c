@@ -10,11 +10,16 @@
 
 #define BAUDRATE115200 115200
 
-#define BAUDRATE921600 921600
-
 #define BAUDRATE230400 230400
 
 #define BAUDRATE460800 460800
+
+#define BAUDRATE921600 921600
+
+#define BAUDRATE_UART1 BAUDRATE921600
+#define BAUDRATE_UART2 BAUDRATE115200
+#define BAUDRATE_UART3 BAUDRATE115200 
+#define BAUDRATE_UART4 BAUDRATE921600 
 
 
 volatile unsigned char Responce = 0;
@@ -72,8 +77,7 @@ void Init_UART1(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART1->BRR = CPU_F / BAUDRATE921600;
-    //USART1->BRR = CPU_F / BAUDRATE460800;
+    USART1->BRR = CPU_F / BAUDRATE_UART1;
     
     // проблемы с автободрейтом: 
     // 1)- до того как нам пошлют что-то 
@@ -122,7 +126,7 @@ void Init_UART2(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART2->BRR = CPU_F / BAUDRATE115200;
+    USART2->BRR = CPU_F / BAUDRATE_UART2;
     
     
     // проблемы с автободрейтом: 
@@ -147,6 +151,7 @@ void Init_UART3(void)
   
 
     __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
     __HAL_RCC_USART3_CLK_ENABLE();
     
     GPIO_InitTypeDef GPIO_InitStruct;
@@ -172,7 +177,7 @@ void Init_UART3(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART3->BRR = CPU_F / BAUDRATE115200;
+    USART3->BRR = CPU_F / BAUDRATE_UART3;
     
     
     // проблемы с автободрейтом: 
@@ -222,8 +227,8 @@ void Init_UART4(void)
     
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART4->BRR = CPU_F / BAUDRATE921600;
-    //USART4->BRR = CPU_F / BAUDRATE460800;
+    USART4->BRR = CPU_F / BAUDRATE_UART4;
+    
     
     // проблемы с автободрейтом: 
     // 1)- до того как нам пошлют что-то 
@@ -335,7 +340,6 @@ void UART2_Send(const unsigned char* d, unsigned short l)
     while (!UART2_Transmission_Complete());
     UART2_TX_OFF();
     
-    
 }
 
 
@@ -350,7 +354,7 @@ void UART3_Send(const unsigned char* d, unsigned short l)
      
     while (!UART3_Transmission_Complete());
     UART3_TX_OFF();
-       
+    
 }
 
 
@@ -382,7 +386,9 @@ void USART1_IRQHandler(void)
         RxBuf1[RxBufptr1++] = c;
         
         
-        packet_rx_last_time1=GlobalTime;
+        //packet_rx_last_time1=GlobalTime;
+        packet_rx_last_time1=GlobalTime100us;
+        
         packet_rx_started1=1;        
         
     }// if ISR
@@ -406,7 +412,8 @@ void USART2_IRQHandler(void)
         RxBuf2[RxBufptr2++] = c;
         
         
-        packet_rx_last_time2=GlobalTime;
+        //packet_rx_last_time2=GlobalTime;
+        packet_rx_last_time2=GlobalTime100us;
         packet_rx_started2=1;        
 
     }// if ISR
@@ -430,7 +437,8 @@ void USART3_6_IRQHandler(void)
         RxBuf3[RxBufptr3++] = c;
         
         
-        packet_rx_last_time3=GlobalTime;
+        //packet_rx_last_time3=GlobalTime;
+        packet_rx_last_time3=GlobalTime100us;
         packet_rx_started3=1;        
 
 
@@ -452,7 +460,8 @@ void USART3_6_IRQHandler(void)
         RxBuf4[RxBufptr4++] = c;
         
         
-        packet_rx_last_time4=GlobalTime;
+        //packet_rx_last_time4=GlobalTime;
+        packet_rx_last_time4=GlobalTime100us;
         packet_rx_started4=1;        
         
         

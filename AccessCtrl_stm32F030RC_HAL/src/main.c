@@ -23,11 +23,11 @@
 
 void Start_LED_Indication(void)
 {
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 }
 
 
@@ -92,7 +92,7 @@ void main(void)
   
   Start_LED_Indication();
   
-  ////Init_ADC();
+  Init_ADC();
   
   
   // ---------------------------------------------------------------------------

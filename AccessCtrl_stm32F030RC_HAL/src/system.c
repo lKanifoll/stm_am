@@ -5,7 +5,7 @@
 #include "uart.h"
 
 volatile unsigned long GlobalTime = 0UL;
-
+volatile unsigned long long GlobalTime100us = 0UL;
 
 // -----------------------------------------------------------------------------
 unsigned long GetTickCount()
@@ -14,6 +14,15 @@ unsigned long GetTickCount()
 }
 // -----------------------------------------------------------------------------
 
+
+
+
+void Delay(unsigned long ms)
+{
+  unsigned long dw = GetTickCount();
+  while ((GetTickCount()-dw) < ms);
+
+}
 
 // -----------------------------------------------------------------------------
 void GPIO_Init(void)
@@ -85,7 +94,7 @@ void SystemClock_Config(void)
 
     /**Configure the Systick interrupt time 
     */
-  HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
+  HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/10000);
 
     /**Configure the Systick 
     */

@@ -51,17 +51,31 @@
 
 /**
 * @brief This function handles System tick timer.
-*/      
+*/    
+    
+
+unsigned char time100us = 0;
+   
+    
 void SysTick_Handler(void)
 {
   /* USER CODE BEGIN SysTick_IRQn 0 */
   // счетчик времени
-  GlobalTime++; 
+  // счетчик времени
+  time100us++;
+  if (time100us>=10)
+  {
+    GlobalTime++; 
+    time100us = 0;
+  }  
   
+  GlobalTime100us++;
+
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
   if(packet_rx_started1)
-  if ((GlobalTime-packet_rx_last_time1)>=TIME_BETWEEN_OSDP_FRAMES)
+  //if ((GlobalTime-packet_rx_last_time1)>=TIME_BETWEEN_OSDP_FRAMES)
+  if ((GlobalTime100us-packet_rx_last_time1)>=TIME_BETWEEN_OSDP_FRAMES_RPi_100us)  
     	{
           g_OSDPBufCNT1 = RxBufptr1;
           RxBufptr1 = 0;
@@ -72,7 +86,8 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена 2
   if(packet_rx_started2)
-  if ((GlobalTime-packet_rx_last_time2)>=TIME_BETWEEN_OSDP_FRAMES)
+  //if ((GlobalTime-packet_rx_last_time2)>=TIME_BETWEEN_OSDP_FRAMES)
+  if ((GlobalTime100us-packet_rx_last_time2)>=TIME_BETWEEN_OSDP_FRAMES_RS485_100us)  
     	{
           g_OSDPBufCNT2 = RxBufptr2;
           RxBufptr2 = 0;
@@ -83,7 +98,8 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена 3
   if(packet_rx_started3)
-  if ((GlobalTime-packet_rx_last_time3)>=TIME_BETWEEN_OSDP_FRAMES)
+  //if ((GlobalTime-packet_rx_last_time3)>=TIME_BETWEEN_OSDP_FRAMES)
+  if ((GlobalTime100us-packet_rx_last_time3)>=TIME_BETWEEN_OSDP_FRAMES_RS485_100us)  
     	{
           g_OSDPBufCNT3 = RxBufptr3;
           RxBufptr3 = 0;
@@ -94,7 +110,8 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена 4
   if(packet_rx_started4)
-  if ((GlobalTime-packet_rx_last_time4)>=TIME_BETWEEN_OSDP_FRAMES)
+  //if ((GlobalTime-packet_rx_last_time4)>=TIME_BETWEEN_OSDP_FRAMES)
+  if ((GlobalTime100us-packet_rx_last_time4)>=TIME_BETWEEN_OSDP_FRAMES_RPi_100us)  
     	{
           g_OSDPBufCNT4 = RxBufptr4;
           RxBufptr4 = 0;

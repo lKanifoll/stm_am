@@ -22,7 +22,7 @@
    
    
 extern volatile unsigned long GlobalTime;   
-   
+extern volatile unsigned long long GlobalTime100us;   
    
 
 
@@ -37,6 +37,14 @@ unsigned long GetTickCount();
 
 void SwitchOnLEDs();
 void SwitchOffLEDs();
+
+
+void Delay(unsigned long ms);
+
+
+
+
+
 
 #ifdef __cplusplus
 }

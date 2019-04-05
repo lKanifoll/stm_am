@@ -10,7 +10,10 @@
 
 
    
-#define TIME_BETWEEN_OSDP_FRAMES 5  
+#define TIME_BETWEEN_OSDP_FRAMES 2  
+
+#define TIME_BETWEEN_OSDP_FRAMES_RPi_100us 5
+#define TIME_BETWEEN_OSDP_FRAMES_RS485_100us 20
    
    
 void Process_OSDP(void);
