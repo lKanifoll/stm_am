@@ -19,6 +19,9 @@
 #define NACK_REASON_UNKNOWN_CMD         0x03
 
 extern unsigned char bootloader_mode;
+
+extern unsigned char g_bootloader_error;
+
 extern unsigned long Flash_Addr_Offset;
 
   void Jump_To_App(void);

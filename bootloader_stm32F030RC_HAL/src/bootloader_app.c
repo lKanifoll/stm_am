@@ -9,6 +9,7 @@
 #include "uart.h"
 #include "flash.h"
 
+#include "crc32.h"
 
 // ----------------- Commands ----------------------
 #define CMD_NONE                                0x00
@@ -40,6 +41,12 @@
 #define BOOTLOADER_PAGES_COUNT     (BOOTLOADER_MAX_SIZE/PAGE_SIZE)
 // -----------------------------------------------------------------------------
 #define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS + BOOTLOADER_MAX_SIZE)
+
+// до какого адреса считаем CRC 
+#define MAIN_PROGRAM_STOP_ADDRESS 0x0801FFFF
+
+
+
 // -----------------------------------------------------------------------------
 #define RAM_START_ADDR 0x20000000
 // -----------------------------------------------------------------------------
@@ -52,8 +59,10 @@
 #define TIME_TO_START 5000UL
 // -----------------------------------------------------------------------------
 
+#define BOOTLOADER_ERROR_NONE 0x00
+#define BOOTLOADER_ERROR_CRC  0x01
 
-unsigned char g_bootloader_error = 0;// глобальные ошибки бутлодера [отдаем при запросе] 
+unsigned char g_bootloader_error = BOOTLOADER_ERROR_NONE;// глобальные ошибки бутлодера [отдаем при запросе] 
 
 unsigned long Flash_Addr_Offset = 0UL; // Глобальный оффсет
 
@@ -171,10 +180,6 @@ void Jump_To_App(void)
 
 
 
-//unsigned char isCorrectApp() 
-//{
-//    return (((*(const unsigned long*)APP_START) & 0x2FFE0000) == 0x20000000);
-//}
 
 
 
@@ -282,6 +287,51 @@ void GetVersion(unsigned char addr)
 
 }
 // -----------------------------------------------------------------------------
+uint32_t calcCrc32(uint8_t* data, uint32_t len)
+{
+   uint32_t* pBuffer = (uint32_t*) data;
+   uint32_t BufferLength = len/4;
+   uint32_t index = 0;
+   uint32_t res = 0;
+
+   RCC->AHBENR  |= RCC_AHBENR_CRCEN;  
+   
+   CRC->CR |= CRC_CR_RESET; 
+
+   for(index = 0; index < BufferLength; index++)
+   {
+     CRC->DR = pBuffer[index];
+   }
+
+   res = CRC->DR;
+   RCC->AHBENR  &= ~RCC_AHBENR_CRCEN;  
+   
+   return res;
+}
+
+unsigned char isCorrectApp() 
+{
+  
+  uint32_t* read_crc;
+  uint32_t calculated_crc; 
+  
+  // Flash_Read(MAIN_PROGRAM_STOP_ADDRESS-3,&read_crc,4);
+  read_crc =(uint32_t*)(MAIN_PROGRAM_STOP_ADDRESS-3); 
+  
+  __NOP();
+  
+  calculated_crc = calcCrc32((uint8_t*)MAIN_PROGRAM_START_ADDRESS,(MAIN_PROGRAM_STOP_ADDRESS - MAIN_PROGRAM_START_ADDRESS - 3)); //
+  
+  return (calculated_crc == *read_crc);
+  
+
+  //////return 1;
+}
+
+
+
+
+
 
 
 
@@ -302,10 +352,14 @@ void Process_Bootloader(void)
     if ( bootloader_mode == MODE_NORMAL)
     if (GetTickCount()>TIME_TO_START)
     {
-      uint32_t *pMem = (uint32_t *)MAIN_PROGRAM_START_ADDRESS;
-      if (*pMem != 0xFFFFFFFF)
+      // старая проверка - если на месте ПО было FFFFFFFF - не стартуем
+      //uint32_t *pMem = (uint32_t *)MAIN_PROGRAM_START_ADDRESS;
+      //if (*pMem != 0xFFFFFFFF)
+      // сейчас проверяем CRC 
+      
+      if (isCorrectApp()) 
       Jump_To_App();
-      else need_jump_to_app = 0;
+      else {need_jump_to_app = 0;g_bootloader_error = BOOTLOADER_ERROR_CRC;}
     }// TIME_TO_START
   } // need_jump_to_app
   // ---------------------------------------------------------------------------
@@ -349,7 +403,9 @@ void Process_Bootloader(void)
            UART_Send(TxBuf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
+           if (isCorrectApp())
            Jump_To_App();
+           else {g_bootloader_error = BOOTLOADER_ERROR_CRC;}
            break;
          }    
     // -----------------------------------------  
@@ -391,6 +447,9 @@ void Process_Bootloader(void)
            UART_Send(TxBuf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
+           
+           g_bootloader_error = BOOTLOADER_ERROR_NONE;
+           
            //Flash_Unlock(); 
            //Flash_Mass_Erase();
            //Flash_Lock(); 
@@ -411,8 +470,8 @@ void Process_Bootloader(void)
            UART_Send(TxBuf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
-          Flash_Unlock(); 
-           for (unsigned char iii=0; iii<(PAGES_COUNT-BOOTLOADER_PAGES_COUNT); iii++)
+           Flash_Unlock(); 
+           for (unsigned char iii=0; iii<(ALLOW_PAGES_COUNT-BOOTLOADER_PAGES_COUNT); iii++)
            {
              
              ///// test Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS+(unsigned long)PAGE_SIZE*2UL);
@@ -421,6 +480,8 @@ void Process_Bootloader(void)
            }
            
            Flash_Lock();
+           
+           g_bootloader_error = BOOTLOADER_ERROR_NONE;
            //Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS);
            
            
@@ -446,8 +507,10 @@ void Process_Bootloader(void)
 
            Flash_Unlock(); 
            for (unsigned char iii=0; iii<count; iii++)
-             if ((buf[iii]>(BOOTLOADER_PAGES_COUNT-1))&&(buf[iii]<PAGES_COUNT)) Flash_Erase_Page(BOOTLOADER_START_ADDRESS+PAGE_SIZE*buf[iii]); // проверка, чтобы не затерли бутлодер
+             if ((buf[iii]>(BOOTLOADER_PAGES_COUNT-1))&&(buf[iii]<ALLOW_PAGES_COUNT)) Flash_Erase_Page(BOOTLOADER_START_ADDRESS+PAGE_SIZE*buf[iii]); // проверка, чтобы не затерли бутлодер
            Flash_Lock(); 
+           
+           g_bootloader_error = BOOTLOADER_ERROR_NONE;
            
            break;
          }    

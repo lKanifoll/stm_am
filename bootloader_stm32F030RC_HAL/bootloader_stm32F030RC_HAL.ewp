@@ -1152,6 +1152,9 @@
             <name>$PROJ_DIR$\src\crc16.c</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\src\crc32.c</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\src\flash.c</name>
         </file>
         <file>

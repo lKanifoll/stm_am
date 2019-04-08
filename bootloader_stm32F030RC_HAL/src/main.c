@@ -6,7 +6,8 @@
 #include "serial.h"    
 
 
-#define TIME_USER_DELAY 500UL
+#define TIME_LED_DELAY 500UL
+#define TIME_LED_ERROR_DELAY 200UL
 
   unsigned char user_state_fase = 0;
   unsigned long TimeLedChange = 0;
@@ -79,23 +80,32 @@ void Process_User_Button_Action(void)
 void Process_LED(void)
 {
      
+  
+  
      switch (user_state_fase)
      {
+       
      case 0:
-            if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
+            if ((GetTickCount()-TimeLedChange)>TIME_LED_DELAY)
             {
               LED_ERROR_ON();
               LED_LINK_OFF();
               user_state_fase++;
+              if (g_bootloader_error) user_state_fase+=10;
+              
               TimeLedChange = GetTickCount();
             } break;
      case 1:
-            if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
+            if ((GetTickCount()-TimeLedChange)>TIME_LED_DELAY)
             {
               LED_ERROR_OFF();
               LED_LINK_ON();
               user_state_fase=0;
               TimeLedChange = GetTickCount();
+              if (g_bootloader_error) user_state_fase+=10;
+              
+              
+                  
               
               /*
               UART3_TX_ON();
@@ -107,7 +117,28 @@ void Process_LED(void)
               
               
             } break;  
-     
+     // ÂÅÒÊÀ ÄËß ÎØÈÁÎÊ
+     case 10:
+            if ((GetTickCount()-TimeLedChange)>TIME_LED_ERROR_DELAY)
+            {
+              LED_ERROR_ON();
+              LED_LINK_ON();
+              user_state_fase++;
+              if (!g_bootloader_error) user_state_fase = 0;
+              
+              TimeLedChange = GetTickCount();
+            } break;
+     case 11:
+            if ((GetTickCount()-TimeLedChange)>TIME_LED_ERROR_DELAY)
+            {
+              LED_ERROR_OFF();
+              LED_LINK_OFF();
+              user_state_fase = 10;
+              if (!g_bootloader_error) user_state_fase = 0;
+              
+              TimeLedChange = GetTickCount();
+            } break;
+            
      }//switch  
 
 }
@@ -135,7 +166,7 @@ void main(void)
   
   Start_LED_Indication();
   
-  Start_Configuration();
+  ///////////////////////////////////////////////////////////////////////////////Start_Configuration();
   
   GetAddress();
   
