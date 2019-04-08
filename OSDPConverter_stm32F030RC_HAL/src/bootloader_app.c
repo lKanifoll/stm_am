@@ -12,13 +12,21 @@
 
 // -----------------------------------------------------------------------------
 #define BOOTLOADER_START_ADDRESS   0x08000000
-#define MAIN_PROGRAM_START_ADDRESS BOOTLOADER_START_ADDRESS
+//#define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS + 0x00003000)
+#define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS)
 
 // -----------------------------------------------------------------------------
 #define RAM_START_ADDR 0x20000000
 // -----------------------------------------------------------------------------
 #define COUNT_INTERRUPTS 48
 // -----------------------------------------------------------------------------
+
+
+////////////////////////////////// CHECKSUM ////////////////////////////////////
+
+
+
+
 
 
 
@@ -29,13 +37,7 @@ unsigned long Flash_Addr_Offset = 0UL; // Глобальный оффсет
 unsigned char bootloader_mode = 0;// режим работы бутлодера 
 
 
-
-
-// -----------------------------------------------------------------------------
-// На ядре M0 нет специального регистра для указания смещения таблицы векторов прерывания.
-// типа такого:
-// SCB->VTOR = ((unsigned long)MAIN_PROGRAM_START_ADDRESS); 
-void Remap_Table_For_Bootloader(void)
+void Remap_Table(void)
 {
   
   // Copy interrupt vector table to the RAM.
@@ -49,8 +51,8 @@ void Remap_Table_For_Bootloader(void)
   RCC->APB2ENR |= RCC_APB2ENR_SYSCFGCOMPEN;
   __disable_irq();
   */ 
-
-  __enable_irq();
+  /*
+ __enable_irq();
   __HAL_RCC_AHB_FORCE_RESET();
 
   //  Enable SYSCFG peripheral clock
@@ -61,7 +63,7 @@ void Remap_Table_For_Bootloader(void)
   
   __HAL_SYSCFG_REMAPMEMORY_SRAM();
   __disable_irq();
-  
+  */
 }// void Remap_Table(void)
 // -----------------------------------------------------------------------------
 
@@ -70,6 +72,8 @@ void Remap_Table_For_Bootloader(void)
 // Переход из бутлодера в пользовательское приложение
 void Jump_To_Bootloader(void)
 {
+  
+  /*
   unsigned long Jump_Address;
   typedef void (*pFunction)(void);
   pFunction pJump_To_Application;// определим функцию
@@ -85,15 +89,20 @@ void Jump_To_Bootloader(void)
   // выключил все прерывания  
   __disable_irq();
   NVIC_DisableIRQ(SysTick_IRQn);
-  NVIC_DisableIRQ(USART1_IRQn);
+  NVIC_DisableIRQ(USART3_6_IRQn);
   NVIC_DisableIRQ(FLASH_IRQn);
+  NVIC_DisableIRQ(ADC1_IRQn);
+  NVIC_DisableIRQ(TIM15_IRQn);
+  NVIC_DisableIRQ(TIM1_CC_IRQn);
  
   
+  
+  
   // важно ! ---------------------------------
-  SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk;
+   SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk;
   // -----------------------------------------
   
-  Remap_Table_For_Bootloader();
+  Remap_Table();
   
   
   
@@ -102,12 +111,35 @@ void Jump_To_Bootloader(void)
   
   pJump_To_Application = (pFunction) Jump_Address;
   
-  /* Initialize user application's Stack Pointer */
+  // Initialize user application's Stack Pointer 
   __set_MSP(*(__IO unsigned long*) MAIN_PROGRAM_START_ADDRESS);
   
   pJump_To_Application();// Yahhooo мы свободны!
   
+*/
+    typedef void (*pFunction)(void);
+  
+    uint32_t  JumpAddress = *(__IO uint32_t*)(MAIN_PROGRAM_START_ADDRESS + 4);
+    pFunction Jump = (pFunction)JumpAddress;
+    
+    HAL_RCC_DeInit();
+    HAL_DeInit();
+    
+    SysTick->CTRL = 0;
+    SysTick->LOAD = 0;
+    SysTick->VAL  = 0;
+    
+    Remap_Table();
+    
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    __HAL_SYSCFG_REMAPMEMORY_SRAM();
+    
+    __set_MSP(*(__IO uint32_t*)MAIN_PROGRAM_START_ADDRESS);
+    Jump();
+  
+
 }
 // -----------------------------------------------------------------------------
+  
 
 

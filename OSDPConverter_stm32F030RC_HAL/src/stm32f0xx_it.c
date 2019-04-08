@@ -55,16 +55,31 @@
 /**
 * @brief This function handles System tick timer.
 */      
+
+unsigned char time100us = 0;
+
+
 void SysTick_Handler(void)
 {
   /* USER CODE BEGIN SysTick_IRQn 0 */
   // счетчик времени
+  //time100us++;
+  //if (time100us>=10)
+  //{
+  //  GlobalTime++; 
+  //  time100us = 0;
+  //}  
+  
   GlobalTime++; 
+  
+  //GlobalTime100us++;
+  
   
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
   if(packet_rx_started)
   if ((GlobalTime-packet_rx_last_time)>=TIME_BETWEEN_OSDP_FRAMES)
+  //if ((GlobalTime100us-packet_rx_last_time)>=TIME_BETWEEN_OSDP_FRAMES_100us)  
     	{
           g_OSDPBufCNT = RxBufptr;
           RxBufptr = 0;

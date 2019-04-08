@@ -84,9 +84,13 @@ extern TOUTSettings OUTSettings[READER_CHANNELS];
    
    
    
-   
-#define TIME_BETWEEN_OSDP_FRAMES 5  
-   
+// ms   
+#define TIME_BETWEEN_OSDP_FRAMES 2  
+
+// 100us
+//#define TIME_BETWEEN_OSDP_FRAMES_100us 5     
+
+
 void Process_OSDP(void);
 
 
@@ -97,7 +101,8 @@ extern WORD  g_OSDPBufCNT;
 
 
 extern BYTE need_out;
-extern BYTE need_led;
+//extern BYTE need_led;
+extern BYTE need_led_temp[2];
 extern BYTE need_buzzer;
 extern BYTE need_datetime;
 extern BYTE need_baudrate;

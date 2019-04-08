@@ -4,6 +4,7 @@
 
 
 volatile unsigned long GlobalTime = 0UL;
+volatile unsigned long long GlobalTime100us = 0UL;
 
 unsigned long Time_Error_LED = 0UL;
 unsigned long Time_RS485_LED = 0UL;
@@ -17,6 +18,14 @@ unsigned long GetTickCount()
   return GlobalTime;
 }
 // -----------------------------------------------------------------------------
+
+
+void Delay(unsigned long ms)
+{
+  unsigned long dw = GetTickCount();
+  while ((GetTickCount()-dw) < ms);
+
+}
 
 
 

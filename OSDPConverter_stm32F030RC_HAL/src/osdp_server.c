@@ -70,7 +70,8 @@ BYTE buf_ptr = 0;
 
 // ------------------ FOR EXECUTOR -------------------------------
 BYTE need_out = 0;
-BYTE need_led = 0;
+//BYTE need_led = 0;
+BYTE need_led_temp[2] = {0,0};
 BYTE need_buzzer = 0;
 BYTE need_datetime = 0;
 BYTE need_baudrate = 0;
@@ -104,6 +105,9 @@ typedef struct
 	BYTE cmd;
 } THeaderRX;
 THeaderRX HeaderRX;
+
+
+
 
 
 //------------------------------------------------------------------------------
@@ -527,7 +531,7 @@ void server_osdp_OSTATR(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_RSTATR(BYTE* buf, WORD* lng)
 {
-
+ /*
 	*lng = 0x09;	
 	
 	buf[0] = SOM;
@@ -541,8 +545,8 @@ void server_osdp_RSTATR(BYTE* buf, WORD* lng)
         if (TAMPER()) buf[5] = 0x00;
         else          buf[5] = 0x02;
 
-
-  //server_osdp_ACK(buf,lng);	
+  */
+  server_osdp_ACK(buf,lng);	
 	
 }
 // ----------------------------------
@@ -613,6 +617,17 @@ void osdp_Executor(BYTE* buf, WORD lng)
 			     LEDSettings[rnum].Temp_Color_ON = buf[11];
 			     LEDSettings[rnum].Temp_Color_OFF = buf[12];
 			     LEDSettings[rnum].Temp_Timer = (WORD)buf[13] +((WORD)buf[14] << 8);
+                             if (LEDSettings[rnum].Temp_Control_Code == TEMP_CONTROL_CODE_ONLY_PERM)   need_led_temp[rnum] = 0;
+                             if (LEDSettings[rnum].Temp_Control_Code == TEMP_CONTROL_CODE_TEMP_TIMER) 
+                             {
+                               need_led_temp[rnum] = 1;
+                               led_temp_time[rnum] = GetTickCount();
+                               led_time[rnum] = GetTickCount();
+                               led_fase[rnum] = 0;
+                               led_time_limit[rnum] = 1;
+                               
+                             }
+                             
                            }
 			   LEDSettings[rnum].Perm_Control_Code = buf[15];
                            if (LEDSettings[rnum].Perm_Control_Code)// если не NOP то меняем
@@ -628,7 +643,7 @@ void osdp_Executor(BYTE* buf, WORD lng)
                              
                            }
                            
-                           need_led = rnum + 1;
+                           //need_led = rnum + 1;
                            
                            
                            

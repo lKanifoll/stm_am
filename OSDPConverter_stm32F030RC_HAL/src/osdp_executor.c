@@ -8,6 +8,7 @@
 
 
 unsigned long led_time[READER_CHANNELS] = {0,0}; 
+unsigned long led_temp_time[READER_CHANNELS] = {0,0}; 
 unsigned long led_time_limit[READER_CHANNELS] = {0,0}; 
 unsigned long led_fase[READER_CHANNELS] = {0,0}; 
 
@@ -63,36 +64,98 @@ void Process_Executor(void)
 
   
   // ---------------------------------------------------------------------------
-  for (unsigned char iii = 0; iii < READER_CHANNELS; iii++)  
-  if (led_time[iii])
-  if ((GetTickCount()-led_time[iii])>led_time_limit[iii])
+  for (unsigned char iii = 0; iii < READER_CHANNELS; iii++) // дл€ каждого канала из READER_CHANNELS
+  //////////////////////////////////////// TEMP ////////////////////////////////  
+  if (need_led_temp[iii])// проверка на отработку или TEMP- или PERM-секции 
   {
-    if (0 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL1;
-    if (1 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL2;
     
-    switch (led_fase[iii])
-    {  
-    case 0:// ON
-      if (LED_COLOR_RED == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
-      if (LED_COLOR_GREEN == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
-      if (LED_COLOR_OFF == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
+    // прин€тие решени€ о выходе из TEMP-секции
+    if ((GetTickCount()-led_temp_time[iii])>(LEDSettings[iii].Temp_Timer * 100UL))
+    {
+      // если не NOP 
+      if (LEDSettings[iii].Perm_Control_Code)
+      {
+        led_time[iii] = GetTickCount();
+        led_fase[iii] = 0;
+        led_time_limit[iii] = 1;     
         
-      led_time_limit[iii] = LEDSettings[iii].Perm_Time_ON * 100UL;
-      led_time[iii] = GetTickCount();
-      led_fase[iii]++;
-    break;
-    
-    case 1:// OFF
-      if (LED_COLOR_RED == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
-      if (LED_COLOR_GREEN == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
-      if (LED_COLOR_OFF == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
-
-      led_time_limit[iii] = LEDSettings[iii].Perm_Time_OFF * 100UL;
-      led_time[iii] = GetTickCount();
-      led_fase[iii] = 0;
-    break;
+        need_led_temp[iii] = 0;
+        
+        continue;
+      }  
     }
-  }  
+    // ---  
+      
+      
+    if (led_time[iii])
+    if ((GetTickCount()-led_time[iii])>led_time_limit[iii])
+    {
+      
+      if (0 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL1;
+      if (1 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL2;
+      
+      switch (led_fase[iii])
+      {  
+      case 0:// ON
+        if (LED_COLOR_RED   == LEDSettings[iii].Temp_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_GREEN == LEDSettings[iii].Temp_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_OFF   == LEDSettings[iii].Temp_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
+        
+        led_time_limit[iii] = LEDSettings[iii].Temp_Time_ON * 100UL;
+        led_time[iii] = GetTickCount();
+        led_fase[iii]++;
+      break;
+    
+      case 1:// OFF
+        if (LED_COLOR_RED   == LEDSettings[iii].Temp_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_GREEN == LEDSettings[iii].Temp_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_OFF   == LEDSettings[iii].Temp_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
+
+        led_time_limit[iii] = LEDSettings[iii].Temp_Time_OFF * 100UL;
+        led_time[iii] = GetTickCount();
+        led_fase[iii] = 0;
+      break;
+  
+    }// switch    
+    }// if  
+    
+  }// if  
+  //////////////////////////////////////////////////////////////////////////////
+  
+  /////////////////////////////// PERM /////////////////////////////////////////
+  else // perm   
+  {  
+    if (led_time[iii])
+    if ((GetTickCount()-led_time[iii])>led_time_limit[iii])
+    {
+      if (0 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL1;
+      if (1 == LEDSettings[iii].Reader_Number) ch = SYSTEM_LED_CHANNEL2;
+    
+      switch (led_fase[iii])
+      {  
+      case 0:// ON
+        if (LED_COLOR_RED   == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_GREEN == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_OFF   == LEDSettings[iii].Perm_Color_ON){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
+        
+        led_time_limit[iii] = LEDSettings[iii].Perm_Time_ON * 100UL;
+        led_time[iii] = GetTickCount();
+        led_fase[iii]++;
+      break;
+    
+      case 1:// OFF
+        if (LED_COLOR_RED   == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_GREEN == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);}
+        if (LED_COLOR_OFF   == LEDSettings[iii].Perm_Color_OFF){LED_CONTROL(SYSTEM_LED_COLOR_RED, ch, SYSTEM_LED_OFF);LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_OFF);}
+
+        led_time_limit[iii] = LEDSettings[iii].Perm_Time_OFF * 100UL;
+        led_time[iii] = GetTickCount();
+        led_fase[iii] = 0;
+      break;
+      }
+    }  
+  }// else  
+  //////////////////////////////////////////////////////////////////////////////
   // ---------------------------------------------------------------------------
   
   
@@ -134,7 +197,7 @@ void Process_Executor(void)
       buz_time[iii] = GetTickCount();
       buz_fase[iii] = 0;
     break;
-    }
+    }// switch
   }  
   // ---------------------------------------------------------------------------
   
@@ -145,10 +208,10 @@ void Process_Executor(void)
   
   
   // ------------ LED ----------------------------------------------------------
-  if (need_led)  
-  {
-    need_led = 0;
-  }
+//  if (need_led)  
+//  {
+//    need_led = 0;
+//  }
   // ---------------------------------------------------------------------------
   
   

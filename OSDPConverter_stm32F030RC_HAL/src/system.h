@@ -133,7 +133,7 @@
    
    
 extern volatile unsigned long GlobalTime;   
-   
+extern volatile unsigned long long GlobalTime100us;   
    
 
 extern unsigned long Time_Error_LED;
@@ -158,6 +158,11 @@ void SwitchOffLEDs();
 
 void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff);
 void BEEP_CONTROL(unsigned char num, unsigned char onoff);
+
+
+
+
+void Delay(unsigned long ms);
 
 #ifdef __cplusplus
 }

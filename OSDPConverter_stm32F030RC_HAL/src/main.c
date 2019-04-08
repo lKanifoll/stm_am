@@ -27,11 +27,11 @@
 
 void Start_LED_Indication(void)
 {
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200); SwitchOffLEDs();
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200); SwitchOffLEDs();
 }
 
 /*
@@ -158,7 +158,7 @@ void main(void)
   Init_Timers();
   
   
-  ///Init_ADC();
+  Init_ADC();
   
   //////////////////// SwitchOnLEDs(); // on debug
 

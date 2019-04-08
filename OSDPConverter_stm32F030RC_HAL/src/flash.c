@@ -160,39 +160,36 @@ void Flash_Write(unsigned long addr, unsigned long* data, unsigned short dataLen
 void Flash_Read(unsigned long addr, unsigned long* data, unsigned short dataLen) 
 {
   
-    Flash_Wait_Busy();
+    ////Flash_Wait_Busy();
 
     for(unsigned short iii = 0; iii < dataLen; iii++) 
     {
-        //unsigned long v = *data;
-        //*(volatile unsigned short*)addr = (unsigned short)v;
         
         data[iii] = *(volatile unsigned short*)addr ;
 
-        Flash_Wait_Busy();
+        ////Flash_Wait_Busy();
 
-        if (FLASH->SR & FLASH_SR_EOP)
-        {
-          FLASH->SR = FLASH_SR_EOP;
-        }
+        ////if (FLASH->SR & FLASH_SR_EOP)
+        ////{
+        ////  FLASH->SR = FLASH_SR_EOP;
+        ////}
       
         addr += 2;
         
-        //v >>= 16;
 
         
         data[iii] = data[iii] + ((*(volatile unsigned short*)addr)<<16) ;
-        Flash_Wait_Busy();
+        
+        ////Flash_Wait_Busy();
 
-        if (FLASH->SR & FLASH_SR_EOP)
-        {
-          FLASH->SR = FLASH_SR_EOP;
-        }
+        ////if (FLASH->SR & FLASH_SR_EOP)
+        ////{
+        ////  FLASH->SR = FLASH_SR_EOP;
+        ////}
 
-        //data++; 
         addr += 2;
     }
 
-   // FLASH->CR &= ~FLASH_CR_PG;
+
 }
 // -----------------------------------------------------------------------------

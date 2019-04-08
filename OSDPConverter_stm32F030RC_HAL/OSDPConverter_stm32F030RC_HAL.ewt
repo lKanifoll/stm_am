@@ -2376,6 +2376,9 @@
             <file>
                 <name>$PROJ_DIR$\config\linker\stm32f030xc_flash.icf</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\config\linker\stm32f030xc_flash_0x08003000.icf</name>
+            </file>
         </group>
         <file>
             <name>$PROJ_DIR$\config\startup_stm32f030xc.s</name>
