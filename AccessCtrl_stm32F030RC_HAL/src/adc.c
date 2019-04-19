@@ -27,7 +27,7 @@ void DisableADC(void);
 
 void Init_ADC(void)
 {
-
+ 
 
   __HAL_RCC_ADC1_CLK_ENABLE();
   __HAL_RCC_DMA1_CLK_ENABLE();

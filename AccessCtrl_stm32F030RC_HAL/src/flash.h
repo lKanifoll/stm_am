@@ -12,6 +12,14 @@
 // -----------------------------------------------------------------------------
 
 
+
+#define ALLOW_PAGES_COUNT              (64UL)
+
+
+#define PAGE_SETTINGS             ALLOW_PAGES_COUNT
+#define ADR_SETTINGS              (0x08000000+PAGE_SIZE*PAGE_SETTINGS)
+
+
 /*
 // ----------------- stm32F072 -----------------------------------------------
 #define PAGES_COUNT              (64UL)
@@ -26,13 +34,16 @@ extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
 
 
 
+  void Save_Settings(void);
+  void Load_Settings(void);
+
   void Flash_Wait_Busy(void); 
   void Flash_Unlock(void);
   void Flash_Lock(void);
   void Flash_Erase_Page(unsigned long addr);
   void Flash_Mass_Erase(void); 
-  void Flash_Write(unsigned long addr, unsigned long* data, unsigned short dataLen);
-  void Flash_Read(unsigned long addr, unsigned long* data, unsigned short dataLen);
+  void Flash_Write(unsigned long addr, unsigned char* data, unsigned short dataLen);
+  void Flash_Read(unsigned long addr, unsigned char* data, unsigned short dataLen);
     
   
 #endif

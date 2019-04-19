@@ -9,14 +9,10 @@
 #include "user_types.h"
 
 
+extern BYTE need_baudrate[2]; 
    
-#define TIME_BETWEEN_OSDP_FRAMES 2  
+   
 
-#define TIME_BETWEEN_OSDP_FRAMES_RPi_100us 5
-#define TIME_BETWEEN_OSDP_FRAMES_RS485_100us 20
-   
-   
-void Process_OSDP(void);
 
 
 extern BYTE OSDP_LOCAL_ADDR;  
@@ -39,6 +35,9 @@ extern WORD  g_OSDPBufCNT3;
 extern BYTE* g_OSDPBuf4;
 extern WORD  g_OSDPBufCNT4;
 
+
+void Process_OSDP(unsigned char* buf, unsigned short* buflng, unsigned char* nonZeroAdr);
+void Init_Process_OSDP(void);
 
 #ifdef __cplusplus
 }

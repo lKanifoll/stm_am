@@ -1,5 +1,4 @@
 #include "serial.h"
-#include "bootloader_app.h"
 #include <string.h>
 #include "osdp_crc16.h"
 #include "uart.h"
@@ -118,7 +117,7 @@ void Process_Serial(void)
      */
     
     
-     Process_OSDP();
+     ///Process_OSDP();
      
 
      gCompletePacket1=0;

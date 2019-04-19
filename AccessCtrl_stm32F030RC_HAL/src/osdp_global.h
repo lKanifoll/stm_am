@@ -6,6 +6,12 @@
  extern "C" {
 #endif /* __cplusplus */
 
+   
+
+   
+   
+
+   
 #define SOM 0x53 // Start of Message
 
 #define REPLY_ADDICTION  0x80 
@@ -89,7 +95,8 @@
 // User Defined Commands
 #define osdp_BOOTLOADER     0xEE
 
-
+   
+   
 
 #ifdef __cplusplus
 }

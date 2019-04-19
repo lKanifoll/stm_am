@@ -8,22 +8,37 @@
 
 #define BUF_SIZE 0xFF
 
-#define BAUDRATE115200 115200
 
-#define BAUDRATE230400 230400
 
-#define BAUDRATE460800 460800
+//#define TIME_BETWEEN_OSDP_FRAMES 2  
 
-#define BAUDRATE921600 921600
+#define TIME_BETWEEN_OSDP_FRAMES_RPi_100us 5
+
+#define TIME_BETWEEN_OSDP_FRAMES_9600_100us   50  
+#define TIME_BETWEEN_OSDP_FRAMES_19200_100us  50  
+#define TIME_BETWEEN_OSDP_FRAMES_38400_100us  50  
+#define TIME_BETWEEN_OSDP_FRAMES_57600_100us  50  
+#define TIME_BETWEEN_OSDP_FRAMES_115200_100us 20 
+
 
 #define BAUDRATE_UART1 BAUDRATE921600
-#define BAUDRATE_UART2 BAUDRATE115200
-#define BAUDRATE_UART3 BAUDRATE115200 
+//#define BAUDRATE_UART2 BAUDRATE115200
+//#define BAUDRATE_UART3 BAUDRATE115200 
 #define BAUDRATE_UART4 BAUDRATE921600 
 
 
+
+unsigned long Time_Between_OSDP_Frames_UART1 = TIME_BETWEEN_OSDP_FRAMES_RPi_100us;
+unsigned long Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_115200_100us;
+unsigned long Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200_100us;
+unsigned long Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_RPi_100us;
+
 volatile unsigned char Responce = 0;
 
+
+
+unsigned long Baudrate_UART2 = DEFAULT_BAUDRATE_RS485;
+unsigned long Baudrate_UART3 = DEFAULT_BAUDRATE_RS485;
 
 void Init_UART1_To_Console(void)
 { 
@@ -124,7 +139,7 @@ void Init_UART2(void)
 
     
     
-    
+    /*
     // или указываем BRR или выставляем USART_CR2_ABREN
     USART2->BRR = CPU_F / BAUDRATE_UART2;
     
@@ -140,7 +155,10 @@ void Init_UART2(void)
     //USART1->CR2 |= USART_CR2_ABREN;
     
     USART2->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
-
+    */ 
+    
+    ReInit_UART2(DEFAULT_BAUDRATE_RS485);
+    
     NVIC_EnableIRQ(USART2_IRQn);
 }
 
@@ -175,7 +193,7 @@ void Init_UART3(void)
 
     
     
-    
+   /*
     // или указываем BRR или выставляем USART_CR2_ABREN
     USART3->BRR = CPU_F / BAUDRATE_UART3;
     
@@ -191,7 +209,9 @@ void Init_UART3(void)
     //USART1->CR2 |= USART_CR2_ABREN;
     
     USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
-
+   */
+    ReInit_UART3(DEFAULT_BAUDRATE_RS485);
+    
     NVIC_EnableIRQ(USART3_6_IRQn);
 }
 
@@ -243,6 +263,63 @@ void Init_UART4(void)
     USART4->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
 
     NVIC_EnableIRQ(USART3_6_IRQn);
+}
+
+
+
+void ReInit_UART2(unsigned long br)
+{
+  if (!(
+       (BAUDRATE9600 == br)  ||
+       (BAUDRATE19200 == br) ||
+       (BAUDRATE38400 == br) ||
+       (BAUDRATE57600 == br) ||
+       (BAUDRATE115200 == br)
+      ))
+    return;
+
+   switch (br)
+   {
+    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600_100us ;   break;
+    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200_100us ;  break;
+    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400_100us ;  break;
+    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600_100us ;  break;
+    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200_100us ; break;
+    default: break;
+   }  
+  
+   USART2->CR1 = 0;
+   USART2->BRR = CPU_F / br;
+   USART2->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
+
+}
+
+
+void ReInit_UART3(unsigned long br)
+{
+  if (!(
+       (BAUDRATE9600 == br)  ||
+       (BAUDRATE19200 == br) ||
+       (BAUDRATE38400 == br) ||
+       (BAUDRATE57600 == br) ||
+       (BAUDRATE115200 == br)
+      ))
+    return;
+
+   switch (br)
+   {
+    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600_100us ;   break;
+    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200_100us ;  break;
+    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400_100us ;  break;
+    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600_100us ;  break;
+    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200_100us ; break;
+    default: break;
+   }  
+  
+   USART3->CR1 = 0;
+   USART3->BRR = CPU_F / br;
+   USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
+
 }
 
 

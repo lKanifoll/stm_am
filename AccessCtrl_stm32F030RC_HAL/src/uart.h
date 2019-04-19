@@ -5,6 +5,28 @@
 #define __UART_H__
 
 
+#define BAUDRATE9600   9600
+#define BAUDRATE19200  19200
+#define BAUDRATE38400  38400
+#define BAUDRATE57600  57600
+#define BAUDRATE115200 115200
+
+#define BAUDRATE921600 921600
+
+#define DEFAULT_BAUDRATE_Rpi   BAUDRATE921600
+#define DEFAULT_BAUDRATE_RS485 BAUDRATE115200
+
+
+extern unsigned long Time_Between_OSDP_Frames_UART1;
+extern unsigned long Time_Between_OSDP_Frames_UART2;
+extern unsigned long Time_Between_OSDP_Frames_UART3;
+extern unsigned long Time_Between_OSDP_Frames_UART4;
+
+
+extern unsigned long Baudrate_UART2;
+extern unsigned long Baudrate_UART3;
+
+
 extern volatile unsigned char Responce;
 
 void Init_UART1_To_Console(void);
@@ -48,5 +70,18 @@ void Init_UART1_To_Console(void);
 #define UART4_TX_ON()  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_7, GPIO_PIN_SET)
 #define UART4_TX_OFF() HAL_GPIO_WritePin(GPIOB, GPIO_PIN_7, GPIO_PIN_RESET)  
 
+  
+  
+  
+  //void ReInit_UART1(unsigned long br);
+  void ReInit_UART2(unsigned long br);
+  void ReInit_UART3(unsigned long br);
+  //void ReInit_UART4(unsigned long br);
+
+  
+  
+  
+  
+  
   
 #endif

@@ -2,10 +2,10 @@
 #include "system.h"
 #include "uart.h"
 #include "flash.h"
-#include "bootloader_app.h"
 #include "serial.h"    
 #include "osdp_server.h"    
 #include "adc.h"   
+#include "osdp_executor.h"
 
 #define TIME_USER_DELAY 500UL
 
@@ -112,6 +112,11 @@ void main(void)
   UART3_TX_OFF();
   
   
+  Load_Settings();
+  
+  ReInit_UART2(Baudrate_UART2);
+  ReInit_UART3(Baudrate_UART3);
+  
   //////////////////////////Init_ADC();  
   
   //////////////////// SwitchOnLEDs(); // on debug
@@ -122,6 +127,8 @@ void main(void)
   g_OSDPBuf3 = RxBuf3;
   g_OSDPBuf4 = RxBuf4;
   
+  
+  Init_Process_OSDP();
   
   __enable_irq();
   
@@ -151,23 +158,31 @@ void main(void)
     
    //Process_Serial();
 
+   Process_Executor();
+
    
    
   if (gCompletePacket1) // пакет из UART1
   {
     gCompletePacket1 = 0;
-    UART2_Send(g_OSDPBuf1,g_OSDPBufCNT1);
+   
+    unsigned char retranslator = 1;
+    
+    // если OSDP-пакет и адрес 0 то
+    Process_OSDP(g_OSDPBuf1,&g_OSDPBufCNT1,&retranslator);
+    // иначе
+    if (retranslator) UART2_Send(g_OSDPBuf1,g_OSDPBufCNT1);
     
   } 
 
-  if (gCompletePacket2) // пакет из UART1
+  if (gCompletePacket2) // пакет из UART2
   {
     gCompletePacket2 = 0;
     UART1_Send(g_OSDPBuf2,g_OSDPBufCNT2);
     
   } 
 
-  if (gCompletePacket3) // пакет из UART1
+  if (gCompletePacket3) // пакет из UART3
   {
     gCompletePacket3 = 0;
     UART4_Send(g_OSDPBuf3,g_OSDPBufCNT3);
@@ -179,7 +194,13 @@ void main(void)
   if (gCompletePacket4) // пакет из UART4
   {
     gCompletePacket4 = 0;
-    UART3_Send(g_OSDPBuf4,g_OSDPBufCNT4);
+
+    unsigned char retranslator = 1;
+    
+    // если OSDP-пакет и адрес 0 то
+    Process_OSDP(g_OSDPBuf4,&g_OSDPBufCNT4,&retranslator);
+    // иначе
+    if (retranslator) UART3_Send(g_OSDPBuf4,g_OSDPBufCNT4);
     
   } 
   
