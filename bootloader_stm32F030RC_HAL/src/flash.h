@@ -34,8 +34,8 @@ extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
   void Flash_Lock(void);
   void Flash_Erase_Page(unsigned long addr);
   void Flash_Mass_Erase(void); 
-  void Flash_Write(unsigned long addr, unsigned long* data, unsigned short dataLen);
-  void Flash_Read(unsigned long addr, unsigned long* data, unsigned short dataLen);
+  void Flash_Write(unsigned long addr, unsigned char* data, unsigned short dataLen);
+  void Flash_Read(unsigned long addr, unsigned char* data, unsigned short dataLen);
     
   
 #endif

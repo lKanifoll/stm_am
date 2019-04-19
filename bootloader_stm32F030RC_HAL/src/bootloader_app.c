@@ -42,6 +42,8 @@
 // -----------------------------------------------------------------------------
 #define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS + BOOTLOADER_MAX_SIZE)
 
+//#define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS)
+
 // до какого адреса считаем CRC 
 #define MAIN_PROGRAM_STOP_ADDRESS 0x0801FFFF
 
@@ -80,16 +82,51 @@ void Remap_Table(void)
   
   // Copy interrupt vector table to the RAM.
   // копируем таблицу векторов прерываний в начало оперативной памяти 
-  memcpy((void*)RAM_START_ADDR, (const void*)MAIN_PROGRAM_START_ADDRESS, (COUNT_INTERRUPTS*4UL));
+   memcpy((void*)RAM_START_ADDR, (const void*)MAIN_PROGRAM_START_ADDRESS, (COUNT_INTERRUPTS*4UL));
+
   
   
-  /* // работает и без HAL 
+  
+
+    // Copy interrupt vector table to the RAM.
+    //volatile uint32_t *VectorTable = (volatile uint32_t *)0x20000000;
+    //uint32_t ui32_VectorIndex = 0;
+ 
+    //for(ui32_VectorIndex = 0; ui32_VectorIndex < 48; ui32_VectorIndex++)
+    {
+    //    VectorTable[ui32_VectorIndex] = *(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS + (ui32_VectorIndex << 2));
+    }
+ 
+   // __HAL_RCC_AHB_FORCE_RESET();
+ 
+    //  Enable SYSCFG peripheral clock
+    //__HAL_RCC_SYSCFG_CLK_ENABLE();
+    //__HAL_SYSCFG_REMAPMEMORY_SRAM();  
+    //__HAL_RCC_AHB_RELEASE_RESET();
+     
+   __HAL_RCC_SYSCFG_CLK_ENABLE();
+   __HAL_SYSCFG_REMAPMEMORY_SRAM();
+    
+    
+    
+    // Remap RAM into 0x0000 0000  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+/*  
+  
+   // работает и без HAL 
   __enable_irq();
   SYSCFG->CFGR1 |= SYSCFG_CFGR1_MEM_MODE;  
   RCC->APB2ENR |= RCC_APB2ENR_SYSCFGCOMPEN;
   __disable_irq();
-  */ 
-  /*
   __enable_irq();
   __HAL_RCC_AHB_FORCE_RESET();
 
@@ -110,8 +147,8 @@ void Remap_Table(void)
 // Переход из бутлодера в пользовательское приложение
 void Jump_To_App(void)
 {
-  
   /*
+  
   unsigned long Jump_Address;
   typedef void (*pFunction)(void);
   pFunction pJump_To_Application;// определим функцию
@@ -149,28 +186,98 @@ void Jump_To_App(void)
   
   pJump_To_Application();// Yahhooo мы свободны!
   */
+    __disable_irq();
+    /*
+//отключаем все прерывания в NVIC
+NVIC->ICER[0] = 0xFFFFFFFF;
+NVIC->ICER[1] = 0xFFFFFFFF;
+NVIC->ICER[2] = 0xFFFFFFFF;
+
+//очищаем все pending bit
+NVIC->ICPR[0] = 0xFFFFFFFF;
+NVIC->ICPR[1] = 0xFFFFFFFF;
+NVIC->ICPR[2] = 0xFFFFFFFF;
+
+//Peripheral risit enable (не трогаем reserved bits)
+RCC->APB1RSTR = 0x3E7EC83F;
+RCC->APB2RSTR = 0x00005E7D;
+//Peripheral  risit disable
+RCC->APB1RSTR = 0;
+RCC->APB2RSTR = 0;
+//Peripheral  disable clock
+RCC->APB1ENR = 0;
+RCC->APB2ENR = 0;
+*/
+//вырубаем Systick
+SysTick->CTRL = 0;
+SysTick->LOAD = 0;
+SysTick->VAL  = 0;
+
+
+    HAL_RCC_DeInit();
+    HAL_DeInit();
   
-  
+    
     typedef void (*pFunction)(void);
   
     uint32_t  JumpAddress = *(__IO uint32_t*)(MAIN_PROGRAM_START_ADDRESS + 4);
-    pFunction Jump = (pFunction)JumpAddress;
+    pFunction pJump_To_Application = (pFunction)JumpAddress;
     
-    HAL_RCC_DeInit();
-    HAL_DeInit();
+  
     
-    SysTick->CTRL = 0;
-    SysTick->LOAD = 0;
-    SysTick->VAL  = 0;
+    //
+    __disable_irq();
+    /*
+    NVIC_DisableIRQ(SysTick_IRQn);
+    NVIC_DisableIRQ(USART3_6_IRQn);
+
+    NVIC_DisableIRQ(SysTick_IRQn);
+    NVIC_DisableIRQ(USART2_IRQn);
+ 
+    NVIC_DisableIRQ(WWDG_IRQn);
+    NVIC_DisableIRQ(RTC_IRQn);
+    NVIC_DisableIRQ(FLASH_IRQn);
+    NVIC_DisableIRQ(RCC_IRQn);
+    NVIC_DisableIRQ(EXTI0_1_IRQn);
+    NVIC_DisableIRQ(EXTI2_3_IRQn);
+    NVIC_DisableIRQ(EXTI4_15_IRQn);
+    NVIC_DisableIRQ(DMA1_Channel1_IRQn);
+    NVIC_DisableIRQ(DMA1_Channel2_3_IRQn);
+    NVIC_DisableIRQ(DMA1_Channel4_5_IRQn);
+    NVIC_DisableIRQ(ADC1_IRQn);
+    NVIC_DisableIRQ(TIM1_BRK_UP_TRG_COM_IRQn);
+    NVIC_DisableIRQ(TIM1_CC_IRQn);
+    NVIC_DisableIRQ(TIM3_IRQn);
+    NVIC_DisableIRQ(TIM6_IRQn);
+    NVIC_DisableIRQ(TIM7_IRQn);
+    NVIC_DisableIRQ(TIM14_IRQn);
+    NVIC_DisableIRQ(TIM15_IRQn);
+    NVIC_DisableIRQ(TIM16_IRQn);
+    NVIC_DisableIRQ(TIM17_IRQn);
+    NVIC_DisableIRQ(I2C1_IRQn);
+    NVIC_DisableIRQ(I2C2_IRQn);
+    NVIC_DisableIRQ(SPI1_IRQn);
+    NVIC_DisableIRQ(SPI2_IRQn);
+    NVIC_DisableIRQ(USART1_IRQn);
+    NVIC_DisableIRQ(USART2_IRQn);
+    NVIC_DisableIRQ(USART3_6_IRQn);  
     
+    */
+    
+   //__set_PRIMASK(1);
     Remap_Table();
-    
-    __HAL_RCC_SYSCFG_CLK_ENABLE();
-    //__HAL_SYSCFG_REMAPMEMORY_SYSTEMFLASH();
-    __HAL_SYSCFG_REMAPMEMORY_SRAM();
+  //__set_PRIMASK(0);
+
+    //__enable_irq();
+    //__HAL_RCC_SYSCFG_CLK_ENABLE();
+  
     
     __set_MSP(*(__IO uint32_t*)MAIN_PROGRAM_START_ADDRESS);
-    Jump();
+    
+
+    
+    
+    pJump_To_Application();
  
   
 }
@@ -596,7 +703,7 @@ void Process_Bootloader(void)
            if (!((Flash_Addr_Offset+adr)<MAIN_PROGRAM_START_ADDRESS))
            {  
              Flash_Unlock(); 
-             Flash_Write(Flash_Addr_Offset+adr,(unsigned long*)FlashBuf,lng/(sizeof(unsigned long)));
+             Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
              Flash_Lock();
            }   
            //Flash_Addr_Offset +=lng;

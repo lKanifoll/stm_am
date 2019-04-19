@@ -4,8 +4,8 @@
 
 #define CPU_F               48000000
 
-
-#define VENDOR 0x00000000
+// RUBEZH https://regauth.standards.ieee.org/standards-ra-web/pub/view.html
+#define VENDOR 0x0040F413 
 
 #define MODEL_NUMBER 0x0001
 

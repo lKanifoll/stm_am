@@ -113,8 +113,36 @@ void Flash_Mass_Erase(void)
 
 
 // -----------------------------------------------------------------------------
-//
+//  количество записываемых байт, должно быть кратно 2
 // -----------------------------------------------------------------------------
+void Flash_Write(unsigned long addr, unsigned char* data, unsigned short dataLen) 
+{
+    Flash_Wait_Busy();
+    FLASH->CR |= FLASH_CR_PG; // programming
+    Flash_Wait_Busy();
+
+    for(unsigned short iii = 0; iii < dataLen; iii +=2) 
+    {
+        
+        *(volatile unsigned short*)(addr + iii) = (((unsigned short)data[iii + 1]) << 8) + data[iii];        
+        
+        Flash_Wait_Busy();
+
+        
+        if (FLASH->SR & FLASH_SR_EOP)
+        {
+          FLASH->SR = FLASH_SR_EOP;
+        }
+      
+
+    }
+
+    FLASH->CR &= ~FLASH_CR_PG;
+}
+// -----------------------------------------------------------------------------
+
+
+/*
 void Flash_Write(unsigned long addr, unsigned long* data, unsigned short dataLen) 
 {
     Flash_Wait_Busy();
@@ -150,7 +178,8 @@ void Flash_Write(unsigned long addr, unsigned long* data, unsigned short dataLen
     FLASH->CR &= ~FLASH_CR_PG;
 }
 // -----------------------------------------------------------------------------
-
+*/
+    
     
     
 
@@ -158,41 +187,13 @@ void Flash_Write(unsigned long addr, unsigned long* data, unsigned short dataLen
 // -----------------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------------
-void Flash_Read(unsigned long addr, unsigned long* data, unsigned short dataLen) 
+void Flash_Read(unsigned long addr, unsigned char* data, unsigned short dataLen) 
 {
   
-    Flash_Wait_Busy();
-
-    for(unsigned short iii = 0; iii < dataLen; iii++) 
+    for(unsigned short iii = 0; iii < dataLen; iii+=2) 
     {
-        
-        data[iii] = *(volatile unsigned short*)addr ;
-
-        ////Flash_Wait_Busy();
-
-        ////if (FLASH->SR & FLASH_SR_EOP)
-        ////{
-        ////  FLASH->SR = FLASH_SR_EOP;
-        ////}
-      
-        addr += 2;
-        
-        
-        
-        data[iii] = data[iii] + ((*(volatile unsigned short*)addr)<<16) ;
-        
-        ////Flash_Wait_Busy();
-
-        ////if (FLASH->SR & FLASH_SR_EOP)
-        ////{
-        ////  FLASH->SR = FLASH_SR_EOP;
-        ////}
-
-        
-        addr += 2;
+        *((unsigned short*)&data[iii]) = *(volatile unsigned short*)(addr+iii) ;
     }
-
-   
+    
 }
-
 // -----------------------------------------------------------------------------
