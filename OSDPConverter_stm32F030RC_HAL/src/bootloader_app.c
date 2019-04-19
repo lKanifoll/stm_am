@@ -11,7 +11,7 @@
 
 
 // -----------------------------------------------------------------------------
-#define BOOTLOADER_START_ADDRESS   0x08000000
+
 //#define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS + 0x00003000)
 #define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS)
 

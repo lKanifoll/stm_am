@@ -12,7 +12,7 @@
    
 #include "wiegand.h"   
    
-   
+#include "uart.h"   
    
    
 typedef struct 
@@ -84,15 +84,10 @@ extern TOUTSettings OUTSettings[READER_CHANNELS];
    
    
    
-// ms   
-#define TIME_BETWEEN_OSDP_FRAMES 2  
-
-// 100us
-//#define TIME_BETWEEN_OSDP_FRAMES_100us 5     
 
 
-void Process_OSDP(void);
-
+void Process_OSDP(BYTE* buf, WORD* buflng);
+void Init_Process_OSDP(void);
 
 extern BYTE OSDP_LOCAL_ADDR;  
   
@@ -100,12 +95,12 @@ extern BYTE* g_OSDPBuf;
 extern WORD  g_OSDPBufCNT;
 
 
-extern BYTE need_out;
+extern BYTE need_out[READER_CHANNELS];
 //extern BYTE need_led;
-extern BYTE need_led_temp[2];
-extern BYTE need_buzzer;
+extern BYTE need_led_temp[READER_CHANNELS];
+extern BYTE need_buzzer[READER_CHANNELS];
 extern BYTE need_datetime;
-extern BYTE need_baudrate;
+extern BYTE need_baudrate[RS485CHANNELS];
 extern BYTE need_bootloader;
 
 

@@ -8,13 +8,11 @@
 
 #define BUF_SIZE 0xFF
 
-#define BAUDRATE 115200
-
-//#define BAUDRATE 256000
-//#define BAUDRATE 921600
+unsigned long Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200;
 
 
-UART_HandleTypeDef huart1;
+
+unsigned long New_BaudRate[RS485CHANNELS] = {DEFAULT_BAUDRATE,DEFAULT_BAUDRATE};;
 
 
 volatile unsigned char Responce = 0;
@@ -25,8 +23,6 @@ volatile unsigned char Responce = 0;
 void Init_UART3(void) 
 {
  
-  
-
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_USART3_CLK_ENABLE();
     // UART1 on PA9/PA10
@@ -51,9 +47,9 @@ void Init_UART3(void)
 
     
     
-    
+    /*
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART3->BRR = CPU_F / BAUDRATE;
+    USART3->BRR = CPU_F / DEFAULT_BAUDRATE;
     
     
     // проблемы с автободрейтом: 
@@ -67,8 +63,43 @@ void Init_UART3(void)
     //USART1->CR2 |= USART_CR2_ABREN;
     
     USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
+    */
+    
+    ReInit_UART3(DEFAULT_BAUDRATE);
+    
+    
 
     NVIC_EnableIRQ(USART3_6_IRQn);
+
+}
+
+
+void ReInit_UART3(unsigned long br)
+{
+
+  if (!(
+       (BAUDRATE9600 == br)  ||
+       (BAUDRATE19200 == br) ||
+       (BAUDRATE38400 == br) ||
+       (BAUDRATE57600 == br) ||
+       (BAUDRATE115200 == br)
+      ))
+    return;
+
+   switch (br)
+   {
+    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600;   break;
+    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200;  break;
+    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400;  break;
+    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600;  break;
+    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
+    default: break;
+   }  
+  
+   USART3->CR1 = 0;
+   USART3->BRR = CPU_F / br;
+   USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
+
 }
 
 

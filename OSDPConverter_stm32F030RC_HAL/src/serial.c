@@ -94,7 +94,7 @@ void Process_Serial(void)
      */
     
     
-     Process_OSDP();
+     Process_OSDP(g_OSDPBuf,&g_OSDPBufCNT);
      
 
      gCompletePacket=0;

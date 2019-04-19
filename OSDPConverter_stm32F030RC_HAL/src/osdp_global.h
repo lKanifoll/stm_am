@@ -7,6 +7,8 @@
 #endif /* __cplusplus */
 
    
+#include "user_types.h"   
+
    
 #define READER_CHANNELS 2
    
@@ -136,6 +138,14 @@
 #define BUZ_DEFAULT_TONE 2
    
    
+typedef struct
+{
+  BYTE card[READER_CHANNELS];
+  BYTE tamper;
+
+}TPolling_Reason;  
+
+extern TPolling_Reason Polling_Reason;
    
    
    

@@ -40,6 +40,7 @@
 
 #include "system.h"    
 #include "serial.h"    
+#include "uart.h"
 #include "osdp_server.h"
 #include "wiegand.h"
 
@@ -78,7 +79,7 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
   if(packet_rx_started)
-  if ((GlobalTime-packet_rx_last_time)>=TIME_BETWEEN_OSDP_FRAMES)
+  if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
   //if ((GlobalTime100us-packet_rx_last_time)>=TIME_BETWEEN_OSDP_FRAMES_100us)  
     	{
           g_OSDPBufCNT = RxBufptr;

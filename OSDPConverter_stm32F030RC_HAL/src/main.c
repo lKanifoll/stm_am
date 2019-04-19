@@ -9,7 +9,7 @@
 #include "timers.h"
 #include "wiegand.h"
 #include "osdp_executor.h"
-
+//#include <string.h>
 
 #define TIME_USER_DELAY 500UL
 
@@ -144,7 +144,10 @@ void Process_OFF_LEDS(void)
 
 void main(void)
 {
-   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+
+  // memcpy((void*)0x20000000, (const void*)0x08003000, (48UL*4UL)); 
+
+/* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
   /* Configure the system clock */
@@ -153,18 +156,25 @@ void main(void)
   /* Initialize all configured peripherals */
   GPIO_Init();
 
+  Load_Settings();
+  
   Init_UART3();
   
   Init_Timers();
   
   
   Init_ADC();
+
   
+  //ReInit_UART3(New_BaudRate[0]);
+  //ReInit_UART4(New_BaudRate[1]);
   //////////////////// SwitchOnLEDs(); // on debug
 
   
   g_OSDPBuf = RxBuf;
   
+  
+  Init_Process_OSDP();
   
   __enable_irq();
   

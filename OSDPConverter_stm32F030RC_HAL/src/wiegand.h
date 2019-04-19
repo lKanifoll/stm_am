@@ -38,7 +38,7 @@ extern unsigned char Card_Error[READER_CHANNELS];// ошибка бита четности/нечетно
 
 extern unsigned char Be_Raw[READER_CHANNELS]; // пусть хоть RAW-дата отдаст
 
-extern unsigned char Card_present[READER_CHANNELS];
+
 
 
 

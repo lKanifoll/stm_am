@@ -29,7 +29,6 @@ unsigned char Card_Error[READER_CHANNELS] = {0,0};// ошибка бита четности/нечетн
 
 unsigned char Be_Raw[READER_CHANNELS] = {0,0}; // пусть хоть RAW-дата отдаст
 
-unsigned char Card_present[READER_CHANNELS] = {0,0};
 
 
 void Wiegand_26_Converting(unsigned char* buf, unsigned char len, unsigned char* outbuf, unsigned char* error)
@@ -338,7 +337,9 @@ void Process_Wiegand(void)
     
     
     
-    Card_present[idx] = 1;
+  
+    Polling_Reason.card[idx] = 1;
+  
     time_card_present[idx] = GetTickCount();
     
     
@@ -355,7 +356,8 @@ void Process_Wiegand(void)
      if ((GetTickCount()-time_card_present[idx])>TTL_CARD)// карта просрочена, а ее еще не опросили
      {
        time_card_present[idx] = 0;
-       Card_present[idx] = 0;
+       
+       Polling_Reason.card[idx] = 0;
        
        //for (unsigned char iii = 0; iii<back_card_array_length[idx]; iii++)
        //  back_card_array_channel[idx][iii] = 0;    

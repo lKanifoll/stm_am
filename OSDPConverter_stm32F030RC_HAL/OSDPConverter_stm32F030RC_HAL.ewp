@@ -2183,6 +2183,9 @@
     <group>
         <name>src</name>
         <file>
+            <name>$PROJ_DIR$\src\25LC1024.c</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\src\adc.c</name>
         </file>
         <file>
@@ -2208,6 +2211,9 @@
         </file>
         <file>
             <name>$PROJ_DIR$\src\serial.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\spi.c</name>
         </file>
         <file>
             <name>$PROJ_DIR$\src\stm32f0xx_hal_conf.h</name>

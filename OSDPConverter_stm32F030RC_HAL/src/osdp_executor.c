@@ -7,6 +7,12 @@
 #include "bootloader_app.h"
 
 
+#include "uart.h"
+
+
+#include "flash.h"
+
+
 unsigned long led_time[READER_CHANNELS] = {0,0}; 
 unsigned long led_temp_time[READER_CHANNELS] = {0,0}; 
 unsigned long led_time_limit[READER_CHANNELS] = {0,0}; 
@@ -17,6 +23,9 @@ unsigned long buz_time[READER_CHANNELS] = {0,0};
 unsigned long buz_time_limit[READER_CHANNELS] = {0,0}; 
 unsigned long buz_fase[READER_CHANNELS] = {0,0}; 
 
+
+
+unsigned long out_temp_time[READER_CHANNELS] = {0,0}; 
 
 
 //TBuzzerSettings BuzzerSettings[2];
@@ -216,44 +225,33 @@ void Process_Executor(void)
   
   
   // ------------ BUZ ----------------------------------------------------------
-  if (need_buzzer)
-  { 
-    
-    
-    need_buzzer = 0;
-  }  
+  if (need_buzzer[0]){ need_buzzer[0] = 0;}
+  if (need_buzzer[1]){ need_buzzer[1] = 0;}
+  
   // --------------------------------------------------------------------------- 
 
     
   // ------------ OUT ----------------------------------------------------------
-  if (need_out)
+  if (need_out[0])
   {
-    switch (need_out) 
-    {
-      case 1:
-             if (OUTSettings[0].Control_Code == CTRL_CODE_PERM_OFF_TIME_ABORT)
-             {RELAY1_OFF();}  
-             if (OUTSettings[0].Control_Code == CTRL_CODE_PERM_ON_TIME_ABORT)
-             {RELAY1_ON();}  
-
-             break;
-      case 2:
-        
-             if (OUTSettings[1].Control_Code == CTRL_CODE_PERM_OFF_TIME_ABORT)
-             {RELAY2_OFF();}  
-             if (OUTSettings[1].Control_Code == CTRL_CODE_PERM_ON_TIME_ABORT)
-             {RELAY2_ON();}  
-             
-             break;
-             
-        
-    }// switch
+    need_out[0] = 0;
     
+    if (OUTSettings[0].Control_Code == CTRL_CODE_PERM_OFF_TIME_ABORT)
+    {RELAY1_OFF();}  
+    if (OUTSettings[0].Control_Code == CTRL_CODE_PERM_ON_TIME_ABORT)
+    {RELAY1_ON();}  
+  }    
     
+  if (need_out[1])
+  {
+    need_out[1] = 0;
     
-    
-    need_out = 0;
+    if (OUTSettings[1].Control_Code == CTRL_CODE_PERM_OFF_TIME_ABORT)
+    {RELAY2_OFF();}  
+    if (OUTSettings[1].Control_Code == CTRL_CODE_PERM_ON_TIME_ABORT)
+    {RELAY2_ON();}  
   }  
+    
   // --------------------------------------------------------------------------- 
  
   
@@ -265,4 +263,24 @@ void Process_Executor(void)
   }    
   // --------------------------------------------------------------------------- 
  
+  
+  if (need_baudrate[0])
+  {
+    need_baudrate[0] = 0;
+    
+    ReInit_UART3(New_BaudRate[0]); 
+    Save_Settings();   
+    
+  }  
+
+  if (need_baudrate[1])
+  {
+    need_baudrate[1] = 0;
+    
+    //ReInit_UART4(New_BaudRate[1]); 
+    //Save_Settings();   
+    
+  }  
+
+  
 }
