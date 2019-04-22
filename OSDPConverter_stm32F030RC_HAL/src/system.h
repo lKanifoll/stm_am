@@ -125,6 +125,13 @@
 #define SYSTEM_BEEP_ON          1   
 
 
+   
+#define SYSTEM_RELAY_CHANNEL1    0   
+#define SYSTEM_RELAY_CHANNEL2    1   
+
+#define SYSTEM_RELAY_OFF         0   
+#define SYSTEM_RELAY_ON          1   
+   
 
    
 #define LOBYTE(x) ((x&0x00FF))
@@ -159,7 +166,7 @@ void SwitchOffLEDs();
 void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff);
 void BEEP_CONTROL(unsigned char num, unsigned char onoff);
 
-
+void RELAY_CONTROL(unsigned char num, unsigned char onoff);
 
 
 void Delay(unsigned long ms);

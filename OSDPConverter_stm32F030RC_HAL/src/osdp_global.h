@@ -110,12 +110,21 @@
 // -----------------------------------------------------------------------------
 // osdp_OUT   
 #define CTRL_CODE_NOP                    0x00
+// сценарий 1   
 #define CTRL_CODE_PERM_OFF_TIME_ABORT    0x01
 #define CTRL_CODE_PERM_ON_TIME_ABORT     0x02
+// сценарий 2   
 #define CTRL_CODE_PERM_OFF_TIME_ALLOW    0x03
 #define CTRL_CODE_PERM_ON_TIME_ALLOW     0x04
+// сценарий 3   
 #define CTRL_CODE_TEMP_ON_RESUME_PERM    0x05
 #define CTRL_CODE_TEMP_OFF_RESUME_PERM   0x06   
+   
+// -------   
+   
+#define PERM_SETTINGS_OFF  0   
+#define PERM_SETTINGS_ON   1   
+
    
    
 // osdp_LED

@@ -64,8 +64,11 @@ typedef struct
 	WORD Timer;
 } TOUTSettings;
    
-   
-   
+typedef struct
+{
+	BYTE State;
+} TOUTPERMSettings;
+
    
    
 extern TDateTime DateTime;
@@ -76,7 +79,7 @@ extern TLEDSettings LEDSettings[READER_CHANNELS];
 
 extern TOUTSettings OUTSettings[READER_CHANNELS];
    
-
+extern TOUTPERMSettings OUTPERMSettings[READER_CHANNELS];
 
 
    

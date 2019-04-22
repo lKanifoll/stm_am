@@ -69,10 +69,10 @@ BYTE buf_ptr = 0;
 
 
 // ------------------ FOR EXECUTOR -------------------------------
-BYTE need_out[READER_CHANNELS] = {0,0};
+BYTE need_out[READER_CHANNELS] = {0,0}; // не используем по сути
 //BYTE need_led = 0;
 BYTE need_led_temp[READER_CHANNELS] = {0,0};
-BYTE need_buzzer[READER_CHANNELS] = {0,0};
+BYTE need_buzzer[READER_CHANNELS] = {0,0};// не используем по сути
 BYTE need_datetime = 0;
 BYTE need_baudrate[RS485CHANNELS] = {0,0};
 BYTE need_bootloader = 0;
@@ -90,6 +90,9 @@ TBuzzerSettings BuzzerSettings[READER_CHANNELS];
 TLEDSettings LEDSettings[READER_CHANNELS];
 
 TOUTSettings OUTSettings[READER_CHANNELS];
+
+
+TOUTPERMSettings OUTPERMSettings[READER_CHANNELS] = {PERM_SETTINGS_OFF, PERM_SETTINGS_OFF};
 
 
 
@@ -603,31 +606,63 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
 void osdp_Executor(BYTE* buf, WORD lng)
 {
   unsigned char rnum=0;
-  
+  unsigned char mode = 0;
+  unsigned short timer = 0;
+    
   switch (HeaderRX.cmd)
   {
 	case osdp_OUT:   
+          
                          rnum = buf[6];
                          if (rnum < READER_CHANNELS)
                          {  
-                           OUTSettings[rnum].Output_Number = buf[6];
-                           OUTSettings[rnum].Control_Code  = buf[7];
-                           OUTSettings[rnum].Timer = (WORD)buf[8] +((WORD)buf[9] << 8);
+                           OUTSettings[rnum].Output_Number = rnum;
+                           mode  = buf[7];
+                           timer = (WORD)buf[8] +((WORD)buf[9] << 8);
+                           
+                                                    
+                           
+                           //сценарий 1 (включаем постоянное управление выходами)
+                           // время обнуляем
+                           if (CTRL_CODE_PERM_OFF_TIME_ABORT  == mode) 
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF);out_temp_time[rnum] = 0;} 
+                           if (CTRL_CODE_PERM_ON_TIME_ABORT   == mode) 
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; RELAY_CONTROL(rnum,SYSTEM_RELAY_ON); out_temp_time[rnum] = 0;}
+                           
+                           // сценарий 2 (Изменяем PERM состояние в памяти, но РЕЛЕ включаем/отключаем только если timer не 0 , иначе ждем - скорее всего отрабатывает сценарий 3)            
+                           // время не трогаем
+                           if (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF);}} 
+                           if (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)  
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_ON);}}
+
+                           // сценарий 3 (включаем временное управление выходами, после переходим в EXECUTOR на запомненное состояние PERM)
+                           // время устанавливаем
+                           if (CTRL_CODE_TEMP_ON_RESUME_PERM  == mode)  
+                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_ON); out_temp_time[rnum] = GetTickCount();}
+                           if (CTRL_CODE_TEMP_OFF_RESUME_PERM == mode)  
+                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF);out_temp_time[rnum] = GetTickCount();}
+
                            
                            
-                           
-                           
-                           if (
-                               (CTRL_CODE_TEMP_ON_RESUME_PERM  == OUTSettings[rnum].Control_Code) ||
-                               (CTRL_CODE_TEMP_OFF_RESUME_PERM == OUTSettings[rnum].Control_Code)
-                               )  
-                           {
-                             out_temp_time[rnum] = GetTickCount();
+                           // кроме второго сценария все 
+                           if (!(
+                                 (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)||     
+                                 (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)
+                              ) )  
+                           {  
+                             OUTSettings[rnum].Control_Code = mode;
+                             OUTSettings[rnum].Timer = timer;
                            }  
-                             
+                           
+                           
+                           
+                          
+                           
                              
                            need_out[rnum] = 1;
-                         }  
+                           
+                         }// READER_CHANNELS  
         
                          
                          break;

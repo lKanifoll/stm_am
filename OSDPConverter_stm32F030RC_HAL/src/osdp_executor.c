@@ -230,28 +230,40 @@ void Process_Executor(void)
   
   // --------------------------------------------------------------------------- 
 
-    
+  
+  
+  
+  
+  // ---------------- OUT ------------------------------------------------------  
+  if (need_out[0]){ need_out[0] = 0;}
+  if (need_out[1]){ need_out[1] = 0;}
+  
+  
+// osdp_OUT   
+//#define CTRL_CODE_NOP                    0x00
+// сценарий 1  
+//#define CTRL_CODE_PERM_OFF_TIME_ABORT    0x01
+//#define CTRL_CODE_PERM_ON_TIME_ABORT     0x02
+// сценарий 2  
+//#define CTRL_CODE_PERM_OFF_TIME_ALLOW    0x03
+//#define CTRL_CODE_PERM_ON_TIME_ALLOW     0x04
+// сценарий 3  
+//#define CTRL_CODE_TEMP_ON_RESUME_PERM    0x05
+//#define CTRL_CODE_TEMP_OFF_RESUME_PERM   0x06    
   // ------------ OUT ----------------------------------------------------------
-  if (need_out[0])
+  // по сути обрабатываем тут только 3-й сценарий
+  for (unsigned char iii = 0; iii < READER_CHANNELS; iii++)
+  if (out_temp_time[iii])
+  if ((GetTickCount()-out_temp_time[iii])>(OUTSettings[iii].Timer*100UL))
   {
-    need_out[0] = 0;
+    out_temp_time[iii] = 0;
     
-    if (OUTSettings[0].Control_Code == CTRL_CODE_PERM_OFF_TIME_ABORT)
-    {RELAY1_OFF();}  
-    if (OUTSettings[0].Control_Code == CTRL_CODE_PERM_ON_TIME_ABORT)
-    {RELAY1_ON();}  
-  }    
+    if (PERM_SETTINGS_ON  == OUTPERMSettings[iii].State) RELAY_CONTROL(iii,SYSTEM_RELAY_ON);  
+    if (PERM_SETTINGS_OFF == OUTPERMSettings[iii].State) RELAY_CONTROL(iii,SYSTEM_RELAY_OFF);
     
-  if (need_out[1])
-  {
-    need_out[1] = 0;
-    
-    if (OUTSettings[1].Control_Code == CTRL_CODE_PERM_OFF_TIME_ABORT)
-    {RELAY2_OFF();}  
-    if (OUTSettings[1].Control_Code == CTRL_CODE_PERM_ON_TIME_ABORT)
-    {RELAY2_ON();}  
   }  
-    
+  
+  
   // --------------------------------------------------------------------------- 
  
   

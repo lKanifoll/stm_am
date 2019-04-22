@@ -203,11 +203,11 @@ void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff)
   {
     case SYSTEM_LED_COLOR_RED:
          if (SYSTEM_LED_CHANNEL1 == num){   if (SYSTEM_LED_ON == onoff) RED_LED1_ON(); else RED_LED1_OFF(); } 
-         else                           {   if (SYSTEM_LED_ON == onoff) RED_LED2_ON(); else RED_LED2_OFF(); } 
+         if (SYSTEM_LED_CHANNEL2 == num){   if (SYSTEM_LED_ON == onoff) RED_LED2_ON(); else RED_LED2_OFF(); } 
     break;  
     case SYSTEM_LED_COLOR_GREEN:
          if (SYSTEM_LED_CHANNEL1 == num){   if (SYSTEM_LED_ON == onoff) GREEN_LED1_ON(); else GREEN_LED1_OFF(); } 
-         else                           {   if (SYSTEM_LED_ON == onoff) GREEN_LED2_ON(); else GREEN_LED2_OFF(); } 
+         if (SYSTEM_LED_CHANNEL2 == num){   if (SYSTEM_LED_ON == onoff) GREEN_LED2_ON(); else GREEN_LED2_OFF(); } 
       break;  
     default:break;  
   }  
@@ -224,8 +224,19 @@ void BEEP_CONTROL(unsigned char num, unsigned char onoff)
   if (!ACT_BEEP()) {if (SYSTEM_BEEP_ON == onoff) onoff = SYSTEM_BEEP_OFF; else onoff = SYSTEM_BEEP_ON;}
     
   if (SYSTEM_BEEP_CHANNEL1 == num){   if (SYSTEM_BEEP_ON == onoff) BEEP1_ON(); else BEEP1_OFF(); } 
-  else                            {   if (SYSTEM_BEEP_ON == onoff) BEEP2_ON(); else BEEP2_OFF(); } 
+  if (SYSTEM_BEEP_CHANNEL2 == num){   if (SYSTEM_BEEP_ON == onoff) BEEP2_ON(); else BEEP2_OFF(); } 
 
 
 }// 
 
+
+
+
+void RELAY_CONTROL(unsigned char num, unsigned char onoff)
+{
+
+  if (SYSTEM_RELAY_CHANNEL1 == num){   if (SYSTEM_RELAY_ON == onoff) RELAY1_ON(); else RELAY1_OFF(); } 
+  if (SYSTEM_RELAY_CHANNEL2 == num){   if (SYSTEM_RELAY_ON == onoff) RELAY2_ON(); else RELAY2_OFF(); } 
+
+
+}
