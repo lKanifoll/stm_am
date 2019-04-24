@@ -39,6 +39,7 @@
 
 #include "system.h"    
 #include "serial.h"    
+#include "uart.h"
 
 /* USER CODE END 0 */
 
@@ -60,7 +61,7 @@ void SysTick_Handler(void)
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
   if(packet_rx_started)
-  if ((GlobalTime-packet_rx_last_time)>=40)
+  if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
     	{
           RxBufptr = 0;
       	  packet_rx_started=0;

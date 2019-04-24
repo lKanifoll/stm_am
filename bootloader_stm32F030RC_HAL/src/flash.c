@@ -1,9 +1,78 @@
 #include "flash.h"
 #include "stm32f0xx.h"
-
-
+#include "crc16.h"
+#include "uart.h"
 
 unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
+
+
+
+
+#pragma pack(push,1) 
+typedef struct 
+{
+  unsigned long baudrate;
+  unsigned short crc16;
+}TSettings;
+#pragma pack(pop)
+
+
+
+
+TSettings Settings;
+
+// -----------------------------------------------------------------------------
+void Save_Settings(void)
+{
+
+   Settings.baudrate = New_BaudRate;
+   Settings.crc16 = Calc_CRC16((unsigned char*)&Settings,sizeof(TSettings)-sizeof(unsigned short));
+   
+   Flash_Unlock();
+   
+   Flash_Erase_Page(ADR_SETTINGS);
+   
+   Flash_Wait_Busy();
+   
+   Flash_Write(ADR_SETTINGS,(unsigned char*)&Settings,sizeof(TSettings));
+   
+   Flash_Lock(); 
+}
+
+void Load_Settings(void)
+{
+  unsigned short crc;
+  Flash_Read(ADR_SETTINGS,(unsigned char*)&Settings,sizeof(TSettings));
+  crc =Calc_CRC16((unsigned char*)&Settings,sizeof(TSettings)-sizeof(unsigned short)); 
+  if (crc == Settings.crc16)
+  {
+     if (!(
+       (BAUDRATE9600   == Settings.baudrate) ||
+       (BAUDRATE19200  == Settings.baudrate) ||
+       (BAUDRATE38400  == Settings.baudrate) ||
+       (BAUDRATE57600  == Settings.baudrate) ||
+       (BAUDRATE115200 == Settings.baudrate)
+      ))
+     New_BaudRate = DEFAULT_BAUDRATE; 
+     else
+     New_BaudRate = Settings.baudrate;
+
+     
+  }  
+  else {
+         New_BaudRate = DEFAULT_BAUDRATE;
+       } 
+  
+}// func
+
+
+
+
+
+
+
+
+
 
 
 // -----------------------------------------------------------------------------

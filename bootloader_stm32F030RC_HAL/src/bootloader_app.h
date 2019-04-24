@@ -18,6 +18,9 @@
 #define NACK_REASON_CRC                 0x01
 #define NACK_REASON_UNKNOWN_CMD         0x03
 
+
+#define BOOTLOADER_START_ADDRESS   0x08000000
+
 extern unsigned char bootloader_mode;
 
 extern unsigned char g_bootloader_error;

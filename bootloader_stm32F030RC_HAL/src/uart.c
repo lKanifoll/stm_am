@@ -15,9 +15,12 @@
 UART_HandleTypeDef huart1;
 
 
+unsigned long Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200;
+
+
 volatile unsigned char Responce = 0;
 
-
+unsigned long New_BaudRate = DEFAULT_BAUDRATE;
 
 
 void Init_UART3(void) 
@@ -48,10 +51,10 @@ void Init_UART3(void)
 
 
     
-    
+    ReInit_UART3(New_BaudRate); 
     
     // или указываем BRR или выставляем USART_CR2_ABREN
-    USART3->BRR = CPU_F / BAUDRATE;
+    ///USART3->BRR = CPU_F / BAUDRATE;
     
     
     // проблемы с автободрейтом: 
@@ -64,11 +67,43 @@ void Init_UART3(void)
     
     //USART1->CR2 |= USART_CR2_ABREN;
     
-    USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
-
+    ///USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
+   
     NVIC_EnableIRQ(USART3_6_IRQn);
 }
 
+    
+void ReInit_UART3(unsigned long br)
+{
+
+  if (!(
+       (BAUDRATE9600 == br)  ||
+       (BAUDRATE19200 == br) ||
+       (BAUDRATE38400 == br) ||
+       (BAUDRATE57600 == br) ||
+       (BAUDRATE115200 == br)
+      ))
+    return;
+
+   switch (br)
+   {
+    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600;   break;
+    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200;  break;
+    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400;  break;
+    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600;  break;
+    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
+    default: break;
+   }  
+  
+   USART3->CR1 = 0;
+   USART3->BRR = CPU_F / br;
+   USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
+
+}
+
+    
+    
+    
 
 //void DeInit_UART(void) 
 //{
@@ -110,7 +145,8 @@ void UART3_Send(const unsigned char* d, unsigned short l)
     for(; l > 0; ++d, --l)
         UART3_Send_Byte(*d);
     
-    HAL_Delay(1);
+    while (!UART3_Transmission_Complete());
+    
     UART3_TX_OFF();
     
 }

@@ -157,6 +157,8 @@ void main(void)
   /* Initialize all configured peripherals */
   GPIO_Init();
 
+  Load_Settings();  
+  
   Init_UART3();
   
   //////////////////// SwitchOnLEDs(); // on debug

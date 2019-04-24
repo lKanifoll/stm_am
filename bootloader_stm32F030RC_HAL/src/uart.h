@@ -5,6 +5,29 @@
 #define __UART_H__
 
 
+#define BAUDRATE9600   9600
+#define BAUDRATE19200  19200
+#define BAUDRATE38400  38400
+#define BAUDRATE57600  57600
+#define BAUDRATE115200 115200
+
+
+#define DEFAULT_BAUDRATE BAUDRATE115200
+
+#define TIME_BETWEEN_OSDP_FRAMES_9600   5  
+#define TIME_BETWEEN_OSDP_FRAMES_19200  5  
+#define TIME_BETWEEN_OSDP_FRAMES_38400  5  
+#define TIME_BETWEEN_OSDP_FRAMES_57600  5  
+#define TIME_BETWEEN_OSDP_FRAMES_115200 2  
+
+
+#define RS485CHANNELS 2
+
+extern unsigned long New_BaudRate;
+
+
+extern unsigned long Time_Between_OSDP_Frames_UART3;
+
 extern volatile unsigned char Responce;
 
 
@@ -15,6 +38,8 @@ extern volatile unsigned char Responce;
   void UART3_Send_Byte(unsigned char b);
   void UART3_Send(const unsigned char* d, unsigned short l); 
 
+  
+  void ReInit_UART3(unsigned long br);
   
 #define UART_Transmission_Complete() UART3_Transmission_Complete()
 #define UART_Send(d,l) UART3_Send(d,l)    

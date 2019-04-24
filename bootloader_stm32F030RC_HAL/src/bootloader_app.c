@@ -36,7 +36,7 @@
 
 
 // -----------------------------------------------------------------------------
-#define BOOTLOADER_START_ADDRESS   0x08000000
+
 #define BOOTLOADER_MAX_SIZE        0x00003000
 #define BOOTLOADER_PAGES_COUNT     (BOOTLOADER_MAX_SIZE/PAGE_SIZE)
 // -----------------------------------------------------------------------------
