@@ -12,7 +12,7 @@ unsigned long Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200;
 
 
 
-unsigned long New_BaudRate[RS485CHANNELS] = {DEFAULT_BAUDRATE,DEFAULT_BAUDRATE};;
+unsigned long New_BaudRate = DEFAULT_BAUDRATE;
 
 
 volatile unsigned char Responce = 0;
@@ -65,7 +65,7 @@ void Init_UART3(void)
     USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
     */
     
-    ReInit_UART3(DEFAULT_BAUDRATE);
+    ReInit_UART3(New_BaudRate);
     
     
 

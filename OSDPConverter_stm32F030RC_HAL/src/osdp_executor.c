@@ -280,7 +280,7 @@ void Process_Executor(void)
   {
     need_baudrate[0] = 0;
     
-    ReInit_UART3(New_BaudRate[0]); 
+    ReInit_UART3(New_BaudRate); 
     Save_Settings();   
     
   }  

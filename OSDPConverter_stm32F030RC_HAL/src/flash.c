@@ -14,8 +14,7 @@ unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
 #pragma pack(push,1) 
 typedef struct 
 {
-  unsigned long baudrate1;
-  unsigned long baudrate2;
+  unsigned long baudrate;
   unsigned short crc16;
 }TSettings;
 #pragma pack(pop)
@@ -29,8 +28,8 @@ TSettings Settings;
 void Save_Settings(void)
 {
 
-   Settings.baudrate1 = New_BaudRate[0];
-   Settings.baudrate2 = New_BaudRate[1];
+   Settings.baudrate = New_BaudRate;
+   
    Settings.crc16 = Calc_CRC16_OSDP((uint08*)&Settings,sizeof(TSettings)-sizeof(unsigned short));
    
    Flash_Unlock();
@@ -52,32 +51,19 @@ void Load_Settings(void)
   if (crc == Settings.crc16)
   {
      if (!(
-       (BAUDRATE9600   == Settings.baudrate1) ||
-       (BAUDRATE19200  == Settings.baudrate1) ||
-       (BAUDRATE38400  == Settings.baudrate1) ||
-       (BAUDRATE57600  == Settings.baudrate1) ||
-       (BAUDRATE115200 == Settings.baudrate1)
+       (BAUDRATE9600   == Settings.baudrate) ||
+       (BAUDRATE19200  == Settings.baudrate) ||
+       (BAUDRATE38400  == Settings.baudrate) ||
+       (BAUDRATE57600  == Settings.baudrate) ||
+       (BAUDRATE115200 == Settings.baudrate)
       ))
-     New_BaudRate[0] = DEFAULT_BAUDRATE; 
+     New_BaudRate = DEFAULT_BAUDRATE; 
      else
-     New_BaudRate[0] = Settings.baudrate1;
+     New_BaudRate = Settings.baudrate;
 
-     
-     if (!(
-       (BAUDRATE9600   == Settings.baudrate2) ||
-       (BAUDRATE19200  == Settings.baudrate2) ||
-       (BAUDRATE38400  == Settings.baudrate2) ||
-       (BAUDRATE57600  == Settings.baudrate2) ||
-       (BAUDRATE115200 == Settings.baudrate2)
-      ))
-     New_BaudRate[1] = DEFAULT_BAUDRATE; 
-     else
-     New_BaudRate[1] = Settings.baudrate2;
-     
   }  
   else {
-         New_BaudRate[0] = DEFAULT_BAUDRATE;
-         New_BaudRate[1] = DEFAULT_BAUDRATE;
+         New_BaudRate = DEFAULT_BAUDRATE;
        } 
 }
 

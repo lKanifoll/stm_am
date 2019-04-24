@@ -42,7 +42,7 @@ extern unsigned long Time_Between_OSDP_Frames_UART3;
 
 extern volatile unsigned char Responce;
 
-extern unsigned long New_BaudRate[RS485CHANNELS];
+extern unsigned long New_BaudRate;
 
   void Init_UART3(void);
   //void DeInit_UART(void);

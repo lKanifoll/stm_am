@@ -573,8 +573,8 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
   unsigned long tmpBr;
   unsigned char tmpAdr;
    
-        if (need_baudrate[0]) {tmpBr = New_BaudRate[0]; tmpAdr =0;}
-        else                  {tmpBr = New_BaudRate[1]; tmpAdr =1;}  
+        tmpBr = New_BaudRate; tmpAdr =OSDP_LOCAL_ADDR;
+        
   
   
 	*lng = 0x08 + 0x05;	
@@ -758,7 +758,7 @@ void osdp_Executor(BYTE* buf, WORD lng)
                      if (ch<RS485CHANNELS)
                      {
                        need_baudrate[ch] = 1;	                    
-		       New_BaudRate[ch]  = br;
+		       New_BaudRate  = br;
                      }
 		     break;
         }
