@@ -12,6 +12,11 @@ unsigned long Time_RS485_LED = 0UL;
 unsigned char Need_Stop_Error_LED = 0;
 unsigned char Need_Stop_RS485_LED = 0;
 
+
+// Серийный номер
+unsigned long serial_number = 0;
+
+
 // -----------------------------------------------------------------------------
 unsigned long GetTickCount()
 {

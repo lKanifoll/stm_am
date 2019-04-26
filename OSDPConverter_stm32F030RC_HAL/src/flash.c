@@ -20,9 +20,18 @@ typedef struct
 #pragma pack(pop)
 
 
+#pragma pack(push,1) 
+typedef struct 
+{
+  unsigned long num;
+  unsigned short crc16;
+}TSerialNumberFlash;
+#pragma pack(pop)
+
 
 
 TSettings Settings;
+TSerialNumberFlash SerialNumberFlash;
 
 // -----------------------------------------------------------------------------
 void Save_Settings(void)
@@ -67,10 +76,45 @@ void Load_Settings(void)
        } 
 }
 
+// -----------------------------------------------------------------------------
 
 
 
+// -----------------------------------------------------------------------------
+void Save_Serial(unsigned long sn)
+{
 
+   SerialNumberFlash.num = sn;
+   
+   SerialNumberFlash.crc16 = Calc_CRC16_OSDP((uint08*)&SerialNumberFlash,sizeof(TSerialNumberFlash)-sizeof(unsigned short));
+   
+   Flash_Unlock();
+   
+   Flash_Erase_Page(ADR_SERIAL);
+   
+   Flash_Wait_Busy();
+   
+   Flash_Write(ADR_SERIAL,(unsigned char*)&SerialNumberFlash,sizeof(TSerialNumberFlash));
+   
+   Flash_Lock(); 
+}
+
+unsigned long Load_Serial(void)
+{
+  unsigned short crc;
+  unsigned long res = 0;
+    
+  Flash_Read(ADR_SERIAL,(unsigned char*)&SerialNumberFlash,sizeof(TSerialNumberFlash));
+  crc =Calc_CRC16_OSDP((uint08*)&SerialNumberFlash,sizeof(TSerialNumberFlash)-sizeof(unsigned short)); 
+  if (crc == SerialNumberFlash.crc16)
+  {
+    res = SerialNumberFlash.num; 
+  }  
+  
+  return res;
+}
+
+// -----------------------------------------------------------------------------
 
 
 

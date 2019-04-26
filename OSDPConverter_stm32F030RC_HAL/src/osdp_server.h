@@ -105,7 +105,7 @@ extern BYTE need_buzzer[READER_CHANNELS];
 extern BYTE need_datetime;
 extern BYTE need_baudrate[RS485CHANNELS];
 extern BYTE need_bootloader;
-
+extern BYTE need_serial;
 
 
 #ifdef __cplusplus

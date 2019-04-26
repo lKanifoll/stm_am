@@ -19,6 +19,9 @@
 #define PAGE_SETTINGS             ALLOW_PAGES_COUNT
 #define ADR_SETTINGS              (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_SETTINGS)
 
+#define PAGE_SERIAL             (PAGE_SETTINGS+1)
+#define ADR_SERIAL             (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_SERIAL)
+
 
 
 /*
@@ -49,4 +52,8 @@ extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
   void Save_Settings(void);
   void Load_Settings(void);
   
+  void Save_Serial(unsigned long sn);
+  unsigned long Load_Serial(void);
+    
+    
 #endif

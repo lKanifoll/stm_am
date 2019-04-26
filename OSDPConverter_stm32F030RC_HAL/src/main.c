@@ -171,10 +171,15 @@ void main(void)
   //////////////////// SwitchOnLEDs(); // on debug
 
   
+  
+  
   g_OSDPBuf = RxBuf;
   
   
   Init_Process_OSDP();
+  
+  
+  SERIAL_NUMBER = Load_Serial();
   
   __enable_irq();
   

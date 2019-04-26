@@ -12,6 +12,8 @@
 #include "system.h"
 #include "osdp_executor.h"
 
+#include <string.h>
+
 
 
 
@@ -76,6 +78,7 @@ BYTE need_buzzer[READER_CHANNELS] = {0,0};// не используем по су
 BYTE need_datetime = 0;
 BYTE need_baudrate[RS485CHANNELS] = {0,0};
 BYTE need_bootloader = 0;
+BYTE need_serial = 0; 
 // -----------------------
 
 
@@ -285,8 +288,15 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
         break;
     case osdp_COMSET: osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_COM(buf, buflng);
         break;
-    case osdp_BOOTLOADER:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
+    case CUSTOM_osdp_BOOTLOADER:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
 	    break;
+            
+    case CUSTOM_osdp_SERIAL:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
+	    break;
+            
+    //case osdp_MFG:break;        
+            
+            
   default: server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
 		break;
   }
@@ -596,6 +606,13 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
 // ----------------------------------
 
 
+// ----------------------------------
+//            MFGREP
+// ----------------------------------
+void server_osdp_MFGREP(BYTE* buf, WORD* lng)
+{
+
+}
 
 
 
@@ -762,10 +779,25 @@ void osdp_Executor(BYTE* buf, WORD lng)
                      }
 		     break;
         }
-        case osdp_BOOTLOADER:
+        case CUSTOM_osdp_BOOTLOADER:
 	                 need_bootloader = 1; 
                          
 	                 break;
+
+                         
+        case CUSTOM_osdp_SERIAL:
+	                 need_serial = 1; 
+                         
+                         unsigned long tmp;
+                         
+                         memcpy((void*)&tmp,(void*)&buf[6],sizeof(unsigned long));
+                         
+                         SERIAL_NUMBER = tmp;
+                         
+	                 break;
+                         
+                         
+                         
 					 
   }  
 	

@@ -11,6 +11,9 @@
 #include "stm32f0xx_hal.h"
 
 
+   
+   
+   
 
 #define LED_LINK_PORT  GPIOC
 #define LED_LINK_PIN   GPIO_PIN_6  
@@ -137,6 +140,13 @@
 #define LOBYTE(x) ((x&0x00FF))
 #define HIBYTE(x) ((x&0xFF00) >> 8)
    
+
+extern unsigned long serial_number;   
+   
+   
+#define SERIAL_NUMBER serial_number
+   
+
    
    
 extern volatile unsigned long GlobalTime;   

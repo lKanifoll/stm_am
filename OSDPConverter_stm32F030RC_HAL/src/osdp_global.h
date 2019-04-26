@@ -97,7 +97,8 @@
 
 
 // User Defined Commands
-#define osdp_BOOTLOADER     0xEE
+#define CUSTOM_osdp_BOOTLOADER     0xEE
+#define CUSTOM_osdp_SERIAL         0xED
 
 
    

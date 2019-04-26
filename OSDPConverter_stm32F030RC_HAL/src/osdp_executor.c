@@ -28,6 +28,9 @@ unsigned long buz_fase[READER_CHANNELS] = {0,0};
 unsigned long out_temp_time[READER_CHANNELS] = {0,0}; 
 
 
+
+
+
 //TBuzzerSettings BuzzerSettings[2];
 
 //TLEDSettings LEDSettings[2];
@@ -294,5 +297,13 @@ void Process_Executor(void)
     
   }  
 
+  // ---------------------------------------------------------------------------
+  if (need_serial)
+  {
+    need_serial = 0;
+    Save_Serial(SERIAL_NUMBER);
+  }  
+  
+  
   
 }
