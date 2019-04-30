@@ -170,8 +170,8 @@ void USART3_6_IRQHandler(void)
         RxBuf[RxBufptr++] = c;
         
         
-        packet_rx_last_time=GlobalTime;
-        //packet_rx_last_time=GlobalTime100us;
+        //packet_rx_last_time=GlobalTime;
+        packet_rx_last_time=GlobalTime10us;
         packet_rx_started=1;        
         
     }// if ISR

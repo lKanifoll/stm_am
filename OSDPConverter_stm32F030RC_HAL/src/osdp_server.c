@@ -182,8 +182,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
       }
       else                                                        // не прошло проверку
       {
-          LED_ERROR_ON(); Time_Error_LED = GetTickCount();
-          server_osdp_err++;                                          // статистика
+
           *buflng = 0;
 		  // ответим osdp_NAK а возможно и не нак, а просто не ответим
 		  
@@ -216,20 +215,40 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 //  }
 }
 //------------------------------------------------------------------------------
-
+          
+          
 //------------------------------------------------------------------------------
 BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
 {
 	WORD crc;
-	if (*buflng<7) {return 0;}	//STAT недостаточная длина для нормального пакета
-	if (buf[buf_ptr] != SOM) {return 0;} // не OSDP-посылка
+	if (*buflng<7)//STAT недостаточная длина для нормального пакета
+        {             
+          LED_ERROR_ON();                 // включим ОШИБКУ  
+          Time_Error_LED = GetTickCount();// время зафиксируем
+          server_osdp_err++;              // статистика
+          return 0;
+        }  
+          
+	if (buf[buf_ptr] != SOM) // не OSDP-посылка
+        {             
+          LED_ERROR_ON();                 // включим ОШИБКУ  
+          Time_Error_LED = GetTickCount();// время зафиксируем
+          server_osdp_err++;              // статистика
+          return 0;
+        }  
 	
 	crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng-2-buf_ptr));
-	
-	if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1]))
-	{
-            return 0; //плохая CRC
-	}
+        
+	if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1])) // плохая CRC
+        {       
+          if (buf[buf_ptr+1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
+          {  
+            LED_ERROR_ON();                 // включим ОШИБКУ  
+            Time_Error_LED = GetTickCount();// время зафиксируем
+            server_osdp_err++;              // статистика
+          }
+          return 0;
+        }  
 	
 	HeaderRX.som  = buf[buf_ptr];
 	HeaderRX.addr = buf[buf_ptr + 1];

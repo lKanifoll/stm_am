@@ -150,7 +150,7 @@ extern unsigned long serial_number;
    
    
 extern volatile unsigned long GlobalTime;   
-extern volatile unsigned long long GlobalTime100us;   
+extern volatile unsigned long long GlobalTime10us;   
    
 
 extern unsigned long Time_Error_LED;

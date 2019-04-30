@@ -4,7 +4,7 @@
 
 
 volatile unsigned long GlobalTime = 0UL;
-volatile unsigned long long GlobalTime100us = 0UL;
+volatile unsigned long long GlobalTime10us = 0UL;
 
 unsigned long Time_Error_LED = 0UL;
 unsigned long Time_RS485_LED = 0UL;
@@ -149,7 +149,8 @@ void SystemClock_Config(void)
 
     /**Configure the Systick interrupt time 
     */
-  HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
+  //HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
+  HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/100000);
 
     /**Configure the Systick 
     */
