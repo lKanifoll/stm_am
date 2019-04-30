@@ -61,7 +61,7 @@
    
    
 extern volatile unsigned long GlobalTime;   
-   
+extern volatile unsigned long long GlobalTime10us;  
    
 
 
