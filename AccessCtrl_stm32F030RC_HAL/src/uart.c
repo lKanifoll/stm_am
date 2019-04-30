@@ -12,14 +12,25 @@
 
 //#define TIME_BETWEEN_OSDP_FRAMES 2  
 
-#define TIME_BETWEEN_OSDP_FRAMES_RPi_100us 5
-
+//#define TIME_BETWEEN_OSDP_FRAMES_RPi_100us 50
+/*
 #define TIME_BETWEEN_OSDP_FRAMES_9600_100us   50  
 #define TIME_BETWEEN_OSDP_FRAMES_19200_100us  50  
 #define TIME_BETWEEN_OSDP_FRAMES_38400_100us  50  
 #define TIME_BETWEEN_OSDP_FRAMES_57600_100us  50  
 #define TIME_BETWEEN_OSDP_FRAMES_115200_100us 20 
+*/
 
+// 2 SYMBOLS  =>  115200 /(8+STOP+START) = 11520 / 1000 = 11.52 => 86.8us / 1 symbol
+// 10us
+#define TIME_BETWEEN_OSDP_FRAMES_9600   209  
+#define TIME_BETWEEN_OSDP_FRAMES_19200  105  
+#define TIME_BETWEEN_OSDP_FRAMES_38400  53  
+#define TIME_BETWEEN_OSDP_FRAMES_57600  35  
+#define TIME_BETWEEN_OSDP_FRAMES_115200 18  
+// 10us * 
+//#define TIME_BETWEEN_OSDP_FRAMES_RPi 2
+#define TIME_BETWEEN_OSDP_FRAMES_RPi 50
 
 #define BAUDRATE_UART1 BAUDRATE921600
 //#define BAUDRATE_UART2 BAUDRATE115200
@@ -28,10 +39,10 @@
 
 
 
-unsigned long Time_Between_OSDP_Frames_UART1 = TIME_BETWEEN_OSDP_FRAMES_RPi_100us;
-unsigned long Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_115200_100us;
-unsigned long Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200_100us;
-unsigned long Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_RPi_100us;
+unsigned long Time_Between_OSDP_Frames_UART1 = TIME_BETWEEN_OSDP_FRAMES_RPi;
+unsigned long Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_115200;
+unsigned long Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200;
+unsigned long Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_RPi;
 
 volatile unsigned char Responce = 0;
 
@@ -280,11 +291,11 @@ void ReInit_UART2(unsigned long br)
 
    switch (br)
    {
-    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600_100us ;   break;
-    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200_100us ;  break;
-    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400_100us ;  break;
-    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600_100us ;  break;
-    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200_100us ; break;
+    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_9600  ; break;
+    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_19200 ; break;
+    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_38400 ; break;
+    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_57600 ; break;
+    case BAUDRATE115200: Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
     default: break;
    }  
   
@@ -308,11 +319,11 @@ void ReInit_UART3(unsigned long br)
 
    switch (br)
    {
-    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600_100us ;   break;
-    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200_100us ;  break;
-    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400_100us ;  break;
-    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600_100us ;  break;
-    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200_100us ; break;
+    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600  ; break;
+    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200 ; break;
+    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400 ; break;
+    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600 ; break;
+    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
     default: break;
    }  
   
@@ -464,7 +475,7 @@ void USART1_IRQHandler(void)
         
         
         //packet_rx_last_time1=GlobalTime;
-        packet_rx_last_time1=GlobalTime100us;
+        packet_rx_last_time1=GlobalTime10us;
         
         packet_rx_started1=1;        
         
@@ -490,7 +501,7 @@ void USART2_IRQHandler(void)
         
         
         //packet_rx_last_time2=GlobalTime;
-        packet_rx_last_time2=GlobalTime100us;
+        packet_rx_last_time2=GlobalTime10us;
         packet_rx_started2=1;        
 
     }// if ISR
@@ -515,7 +526,7 @@ void USART3_6_IRQHandler(void)
         
         
         //packet_rx_last_time3=GlobalTime;
-        packet_rx_last_time3=GlobalTime100us;
+        packet_rx_last_time3=GlobalTime10us;
         packet_rx_started3=1;        
 
 
@@ -538,7 +549,7 @@ void USART3_6_IRQHandler(void)
         
         
         //packet_rx_last_time4=GlobalTime;
-        packet_rx_last_time4=GlobalTime100us;
+        packet_rx_last_time4=GlobalTime10us;
         packet_rx_started4=1;        
         
         
