@@ -75,19 +75,35 @@ void SysTick_Handler(void)
   
   GlobalTime10us++;
   
-  
+  // ------------------ UART3 --------------------------------------------------   
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
-  if(packet_rx_started)
+  if(packet_rx3_started)
   //if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
-  if ((GlobalTime10us-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)  
+  if ((GlobalTime10us-packet_rx3_last_time_us)>=Time_Between_OSDP_Frames_UART3)  
     	{
-          g_OSDPBufCNT = RxBufptr;
-          RxBufptr = 0;
-      	  packet_rx_started=0;
-      	  gCompletePacket=1;
+          g_OSDPBufCNT3 = Rx3Bufptr;
+          Rx3Bufptr = 0;
+      	  packet_rx3_started=0;
+      	  gCompletePacket3=1;
     	}    
   // ---------------------------------------------------------------------------
+
+  // ------------------ UART4 --------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // механизм serial-обмена
+  if(packet_rx4_started)
+  //if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
+  if ((GlobalTime10us-packet_rx4_last_time_us)>=Time_Between_OSDP_Frames_UART4)  
+    	{
+          g_OSDPBufCNT4 = Rx4Bufptr;
+          Rx4Bufptr = 0;
+      	  packet_rx4_started=0;
+      	  gCompletePacket4=1;
+    	}    
+  // ---------------------------------------------------------------------------
+
+
   
   // ---------------------------------------------------------------------------
    /*

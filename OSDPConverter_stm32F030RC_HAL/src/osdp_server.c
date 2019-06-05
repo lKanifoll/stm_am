@@ -21,9 +21,9 @@
 
 
 // stat
-DWORD server_osdp_tx = 0;
-DWORD server_osdp_rx = 0;
-DWORD server_osdp_err  = 0;
+//DWORD server_osdp_tx = 0;
+//DWORD server_osdp_rx = 0;
+//DWORD server_osdp_err  = 0;
 
 
 		
@@ -61,9 +61,13 @@ BYTE SERVER_SQN=0;
 #define OSDP_BUF_SIZE 256
 
 //BYTE   g_OSDPBuf[OSDP_BUF_SIZE];
-BYTE*   g_OSDPBuf;
+BYTE*   g_OSDPBuf3;
+BYTE*   g_OSDPBuf4;
 
-WORD  g_OSDPBufCNT;
+
+WORD  g_OSDPBufCNT3;
+WORD  g_OSDPBufCNT4;
+
 BYTE buf_ptr = 0;
 //------------------------------------------------------------------------------
 
@@ -120,6 +124,7 @@ void Init_Process_OSDP(void)
     Polling_Reason.card[iii] = 0;
 
   Polling_Reason.tamper = 0;
+  Polling_Reason.tamper_state = TAMPER_STATE_OFF;
 }
 
 
@@ -171,7 +176,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
           else
           {
             LED_LINK_ON(); Time_RS485_LED = GetTickCount();
-            server_osdp_rx++;                                         // получили пакет
+            ////server_osdp_rx++;                                         // получили пакет
             
 	    *buflng = HeaderRX.lng;
 			
@@ -192,7 +197,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
       
       if (*buflng)     
       {
-        server_osdp_tx++;                                             // статистика    
+        ////server_osdp_tx++;                                             // статистика    
         
         crc16 = Calc_CRC16_OSDP(buf, *buflng-2);
 	    buf[*buflng-2] = LOBYTE(crc16);
@@ -201,9 +206,13 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         // *********************************************************************
         // ЖЕЛЕЗЯЧНАЯ ЧАСТЬ - не протокольная    
         //Send_TX_packet(g_OSDPBuf, g_OSDPBufCNT); // ответить клиенту
-        RxBufptr = 0;    
-        UART3_Send(buf,*buflng);
-            
+        
+        ///RxBufptr = 0;    
+        ///UART3_Send(buf,*buflng);
+       
+        if (buf == Rx3Buf){Rx3Bufptr = 0;UART3_Send(buf,*buflng);}           
+        if (buf == Rx4Buf){Rx4Bufptr = 0;UART4_Send(buf,*buflng);}           
+   
         // *********************************************************************    
       }
   }// если пришло
@@ -225,7 +234,7 @@ BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
         {             
           LED_ERROR_ON();                 // включим ОШИБКУ  
           Time_Error_LED = GetTickCount();// время зафиксируем
-          server_osdp_err++;              // статистика
+          ////server_osdp_err++;              // статистика
           return 0;
         }  
           
@@ -233,7 +242,7 @@ BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
         {             
           LED_ERROR_ON();                 // включим ОШИБКУ  
           Time_Error_LED = GetTickCount();// время зафиксируем
-          server_osdp_err++;              // статистика
+          ////server_osdp_err++;              // статистика
           return 0;
         }  
 	
@@ -245,7 +254,7 @@ BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
           {  
             LED_ERROR_ON();                 // включим ОШИБКУ  
             Time_Error_LED = GetTickCount();// время зафиксируем
-            server_osdp_err++;              // статистика
+            ////server_osdp_err++;              // статистика
           }
           return 0;
         }  
@@ -501,6 +510,17 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 void server_osdp_LSTATR(BYTE* buf, WORD* lng)
 {
 
+        unsigned char tmp_tamper_state;
+        // если вошли по условию, что tamper включился
+        if (Polling_Reason.tamper)
+        {
+          tmp_tamper_state = Polling_Reason.tamper_state; 
+          Polling_Reason.tamper = 0; // если была 1 - то правильно , что сбросили
+        }  
+        else tmp_tamper_state = TAMPER();// иначе просто тампер прочитаем оперативно
+  
+        
+  
 	*lng = 0x08 + 2;	
 	
 	buf[0] = SOM;
@@ -510,8 +530,8 @@ void server_osdp_LSTATR(BYTE* buf, WORD* lng)
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_LSTATR;
 
-        if (TAMPER()) buf[6] = 0x01;
-        else          buf[6] = 0x00;    
+        if (tmp_tamper_state) buf[6] = 0x01;
+        else                  buf[6] = 0x00;    
         
         if (LowPower()) buf[7] = 0x01;  
         else            buf[7] = 0x00; 
@@ -574,8 +594,9 @@ void server_osdp_OSTATR(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_RSTATR(BYTE* buf, WORD* lng)
 {
- /*
-	*lng = 0x09;	
+#define READER_TAMPER_NOT_CONNECTED 0x01
+  
+	*lng = 0x0A;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
@@ -583,13 +604,11 @@ void server_osdp_RSTATR(BYTE* buf, WORD* lng)
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
         buf[5] = osdp_RSTATR;
-        
-        
-        if (TAMPER()) buf[5] = 0x00;
-        else          buf[5] = 0x02;
+        buf[6] = READER_TAMPER_NOT_CONNECTED;
+        buf[7] = READER_TAMPER_NOT_CONNECTED;
 
-  */
-  server_osdp_ACK(buf,lng);	
+ 
+  ////server_osdp_ACK(buf,lng);	
 	
 }
 // ----------------------------------

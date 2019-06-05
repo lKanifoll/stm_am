@@ -34,8 +34,15 @@
 #define TAMPER_PORT GPIOB   
 #define TAMPER_PIN  GPIO_PIN_2
    
-#define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_SET)
+// ג RESET = מעזאע    
+#define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_RESET)
 
+#define TAMPER_STATE_OFF 0
+#define TAMPER_STATE_ON  1   
+   
+   
+   
+   
 #define LowPower() 0
 
 #define A0_PIN GPIO_PIN_3
@@ -57,6 +64,14 @@
 #define RELAY_PORT GPIOA
 #define RELAY1_PIN GPIO_PIN_0  
 #define RELAY2_PIN GPIO_PIN_1  
+
+   
+/* //new   
+#define RELAY_PORT GPIOB
+#define RELAY1_PIN GPIO_PIN_12  
+#define RELAY2_PIN GPIO_PIN_13  
+*/
+
    
 #define RED_LED_PORT GPIOA
 #define RED_LED1_PIN GPIO_PIN_8  
@@ -180,6 +195,9 @@ void RELAY_CONTROL(unsigned char num, unsigned char onoff);
 
 
 void Delay(unsigned long ms);
+
+
+void Process_Tamper(void);
 
 #ifdef __cplusplus
 }

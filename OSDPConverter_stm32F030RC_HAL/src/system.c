@@ -1,6 +1,8 @@
 #include "system.h"
-#include "stm32f0xx_hal.h"
+///#include "stm32f0xx_hal.h"
 #include "stm32f0xx_it.h"
+
+#include "osdp_global.h"
 
 
 volatile unsigned long GlobalTime = 0UL;
@@ -244,5 +246,45 @@ void RELAY_CONTROL(unsigned char num, unsigned char onoff)
   if (SYSTEM_RELAY_CHANNEL1 == num){   if (SYSTEM_RELAY_ON == onoff) RELAY1_ON(); else RELAY1_OFF(); } 
   if (SYSTEM_RELAY_CHANNEL2 == num){   if (SYSTEM_RELAY_ON == onoff) RELAY2_ON(); else RELAY2_OFF(); } 
 
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned char tamper_state = 0;
+
+void Process_Tamper(void)
+{
+  unsigned char tmp_tamper;
+  
+  
+  tmp_tamper = TAMPER();
+  ////if (tmp_tamper)// сработала защита
+  ////{
+    
+    if (tmp_tamper != tamper_state)
+    {
+      Polling_Reason.tamper = 1;
+      
+      if (tmp_tamper)
+             Polling_Reason.tamper_state = TAMPER_STATE_ON;
+      else   Polling_Reason.tamper_state = TAMPER_STATE_OFF;
+      
+    }  
+  
+  ////}  
+
+  tamper_state = tmp_tamper;// актуализируем состояние защелки
 
 }

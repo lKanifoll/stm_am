@@ -1,5 +1,38 @@
-
 #include "spi.h"
+#include "stm32f0xx_hal.h"
+
+
+#define SPI_PORT GPIOA
+#define SPI_PIN_SCK  GPIO_PIN_5
+#define SPI_PIN_MISO GPIO_PIN_6
+#define SPI_PIN_MOSI GPIO_PIN_7
+
+void Init_SPI(void)
+{
+
+  GPIO_InitTypeDef GPIO_InitStruct;
+
+  /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+
+  // CS
+  GPIO_InitStruct.Pin = CS_PIN;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(CS_PORT, &GPIO_InitStruct);    
+  
+  
+  // PA 5 6 7
+  GPIO_InitStruct.Pin = SPI_PIN_SCK | SPI_PIN_MISO | SPI_PIN_MOSI;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  GPIO_InitStruct.Alternate = GPIO_AF0_SPI1;
+  HAL_GPIO_Init(SPI_PORT, &GPIO_InitStruct);  
+    
+  
+}
 
 
 

@@ -152,6 +152,7 @@ typedef struct
 {
   BYTE card[READER_CHANNELS];
   BYTE tamper;
+  BYTE tamper_state;
 
 }TPolling_Reason;  
 

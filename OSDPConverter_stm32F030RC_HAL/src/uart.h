@@ -40,6 +40,7 @@
 
 
 extern unsigned long Time_Between_OSDP_Frames_UART3;
+extern unsigned long Time_Between_OSDP_Frames_UART4;
 
 // ms   
 //#define TIME_BETWEEN_OSDP_FRAMES_ 2  
@@ -55,6 +56,7 @@ extern volatile unsigned char Responce;
 extern unsigned long New_BaudRate;
 
   void Init_UART3(void);
+  void Init_UART4(void);
   //void DeInit_UART(void);
 
   unsigned char UART3_Transmission_Complete(void);
@@ -62,6 +64,12 @@ extern unsigned long New_BaudRate;
   void UART3_Send(const unsigned char* d, unsigned short l); 
 
   void ReInit_UART3(unsigned long br);
+  
+  unsigned char UART4_Transmission_Complete(void);
+  void UART4_Send_Byte(unsigned char b);
+  void UART4_Send(const unsigned char* d, unsigned short l); 
+
+  void ReInit_UART4(unsigned long br);
   
   
 #define UART_Transmission_Complete() UART3_Transmission_Complete()
@@ -71,6 +79,9 @@ extern unsigned long New_BaudRate;
   
 #define UART3_TX_ON() HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, GPIO_PIN_SET)
 #define UART3_TX_OFF() HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, GPIO_PIN_RESET)  
+
+#define UART4_TX_ON() HAL_GPIO_WritePin(GPIOA, GPIO_PIN_15, GPIO_PIN_SET)
+#define UART4_TX_OFF() HAL_GPIO_WritePin(GPIOA, GPIO_PIN_15, GPIO_PIN_RESET)  
   
   
 #endif

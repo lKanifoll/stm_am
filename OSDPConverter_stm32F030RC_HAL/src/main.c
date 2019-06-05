@@ -10,6 +10,11 @@
 #include "wiegand.h"
 #include "osdp_executor.h"
 //#include <string.h>
+#include "spi.h"  
+
+
+#define TIME_RESET_UART (10UL*60UL*1000UL)
+
 
 #define TIME_USER_DELAY 500UL
 
@@ -154,11 +159,15 @@ void main(void)
   SystemClock_Config();
 
   /* Initialize all configured peripherals */
+
   GPIO_Init();
 
+  CS_OFF();
+  
   Load_Settings();
   
   Init_UART3();
+  ////Init_UART4();
   
   Init_Timers();
   
@@ -173,7 +182,8 @@ void main(void)
   
   
   
-  g_OSDPBuf = RxBuf;
+  g_OSDPBuf3 = Rx3Buf;
+  g_OSDPBuf4 = Rx4Buf;
   
   
   Init_Process_OSDP();
@@ -213,6 +223,16 @@ void main(void)
     }  
     */
     
+    // -------------------------------------------------------------------------
+    // защита выживаемости
+    if ((GetTickCount() - (packet_rx3_last_time)) > TIME_RESET_UART)
+    {ReInit_UART3(New_BaudRate);}
+    
+ //   if ((GetTickCount() - (packet_rx4_last_time)) > TIME_RESET_UART)
+ //   {ReInit_UART4(New_BaudRate);}
+    // -------------------------------------------------------------------------
+   
+    
     
     
 ///////////////////////////////////////////////    Process_User_Button_Action();
@@ -229,12 +249,19 @@ void main(void)
     Process_Wiegand();
     // -------------------------------------------------------------------------
     
-    // -------- Работа с выполнением задач -------------------------------------------
+    // -------- Работа с выполнением задач -------------------------------------
     Process_Executor();
     // -------------------------------------------------------------------------
     
-
+    // -------------------------------------------------------------------------
     Process_OFF_LEDS();
+    // -------------------------------------------------------------------------
+    
+    
+    // -------------------------------------------------------------------------
+    Process_Tamper(); // наблюдение за тампером
+    // -------------------------------------------------------------------------
+    
     
 ///////////////////////////////////////////////////////    Process_Bootloader();
 

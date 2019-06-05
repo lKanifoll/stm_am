@@ -1,5 +1,5 @@
 // ************************************** ****************** //
-//             		Модуль для работы с NOR-памятью      //
+//             		Модуль для работы с EEPROM-памятью   //
 //                  		25LС1024                     //
 //                  	      Рубеж (Саратов)                //
 //                 	      kirillovalex             	     //
@@ -16,7 +16,7 @@
 
 
 
-#define CHIP_BUFFER_SIZE PAGE_SIZE
+///#define CHIP_BUFFER_SIZE PAGE_SIZE
 
 
 
@@ -27,17 +27,183 @@
 #define DELAYFM
 
 // OP-codes для работы с памятью 25LC1024
-#define READ  0x03
-#define WRITE 0x02
-#define WREN  0x06
-#define WRDI  0x04
-#define RDSR  0x05
-#define WRSR  0x01
-#define PE    0x42
-#define SE    0xD8
-#define CE    0xC7
-#define RDID  0xAB	// JEDEC
-#define DPD   0xB9
+#define EEPROM_READ  0x03
+#define EEPROM_WRITE 0x02
+#define EEPROM_WREN  0x06
+#define EEPROM_WRDI  0x04
+#define EEPROM_RDSR  0x05
+#define EEPROM_WRSR  0x01
+#define EEPROM_PE    0x42
+#define EEPROM_SE    0xD8
+#define EEPROM_CE    0xC7
+#define EEPROM_RDID  0xAB	// JEDEC
+#define EEPROM_DPD   0xB9
+
+
+
+#define WIP BIT0
+
+
+
+
+// ----------------- 25LC1024 functions ----------------------------------------
+
+void ReadData(unsigned long adr, unsigned char* buf, unsigned long lng); 
+void WriteData(unsigned long adr, unsigned char* buf, unsigned long lng);
+void WREN(void);
+void WRDIS(void);
+unsigned char ReadStatusReg(void);
+unsigned char Busy(void);
+void WriteStatusReg(unsigned char sr);
+void PageErase(unsigned long adr);
+void SectorErase(unsigned long adr);
+void ChipErase(void);
+
+
+// -----------------------------------------------------------------------------
+// Read data from memory array beginning at selected address
+// -----------------------------------------------------------------------------
+void ReadData(unsigned long adr, unsigned char* buf, unsigned long lng)
+{
+   // 0. CS on
+   // 1. send EEPROM_READ
+   // 2. send 24-bit adr
+   // 3. собственно сам read - бесконечно по кругу, если надо
+   // 4. CS off
+}
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// Write data to memory array beginning at selected address
+// -----------------------------------------------------------------------------
+void WriteData(unsigned long adr, unsigned char* buf, unsigned long lng)
+{
+  // 0. CS on
+  // 1. WREN();
+  // 2. send EEPROM_WRITE
+  // 3. send adr
+  // 4. write array
+  // 5. WRDIS();
+  // 6. CS off
+  
+}
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// Set the write enable latch (enable write operations)
+// -----------------------------------------------------------------------------
+void WREN(void)
+{// CS already on
+  // send EEPROM_WREN
+}
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// Reset the write enable latch (disable write operations)
+// -----------------------------------------------------------------------------
+void WRDIS(void)
+{ // CS already on
+  // send EEPROM_WRDI
+}
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// Read STATUS register
+// -----------------------------------------------------------------------------
+unsigned char ReadStatusReg(void)
+{
+  unsigned char res = 0;
+  // send EEPROM_RDSR
+  // read REGISTER
+  
+  return res;
+}
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// 25LC1024 is busy
+// -----------------------------------------------------------------------------
+unsigned char Busy(void)
+{
+
+  unsigned char res = 0;
+  
+  if (ReadStatusReg() & WIP) res = 1;
+  
+  return res;
+
+}
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// Write STATUS register 
+// -----------------------------------------------------------------------------
+void WriteStatusReg(unsigned char sr)
+{
+  // send EEPROM_WRSR
+  // send REGISTER
+  
+  return;
+}
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// Page Erase – erase one page in memory array
+// -----------------------------------------------------------------------------
+void PageErase(unsigned long adr)
+{
+  // CS on
+  // send EEPROM_PE
+  // send adr 24-bit
+  // wait 6 ms  
+  // CS off
+}
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// Sector Erase – erase one sector in memory array
+// -----------------------------------------------------------------------------
+void SectorErase(unsigned long adr)
+{
+  // CS on
+  // send EEPROM_SE
+  // send adr 24-bit
+  // wait 10 ms
+  // CS off
+
+}
+// -----------------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// Chip Erase – erase all sectors in memory array
+// -----------------------------------------------------------------------------
+void ChipErase(void)
+{
+  // CS on
+  // send EEPROM_CE
+  // send adr 24-bit
+  // wait 10 ms
+  // CS off
+
+}
+// -----------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
