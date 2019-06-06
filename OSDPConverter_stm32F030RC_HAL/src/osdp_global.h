@@ -150,10 +150,13 @@
    
 typedef struct
 {
-  BYTE card[READER_CHANNELS];
+  BYTE card[READER_CHANNELS];// появи
   BYTE tamper;
   BYTE tamper_state;
 
+  BYTE relay;
+  BYTE relay_onoff[READER_CHANNELS];
+  
 }TPolling_Reason;  
 
 extern TPolling_Reason Polling_Reason;

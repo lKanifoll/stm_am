@@ -121,10 +121,19 @@ THeaderRX HeaderRX;
 void Init_Process_OSDP(void)
 {
   for (unsigned char iii=0; iii<READER_CHANNELS; iii++)
+  { 
     Polling_Reason.card[iii] = 0;
+    
+    Polling_Reason.relay_onoff[iii] = 0;
+    
+  }
 
   Polling_Reason.tamper = 0;
   Polling_Reason.tamper_state = TAMPER_STATE_OFF;
+  
+  Polling_Reason.relay = 0;
+  
+  
 }
 
 
@@ -287,6 +296,11 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
               
               if (Polling_Reason.tamper) {server_osdp_LSTATR(buf, buflng);Polling_Reason.tamper=0;break;}
               
+              if (Polling_Reason.relay) {server_osdp_OSTATR(buf, buflng);Polling_Reason.relay=0;break;}
+
+              
+              // если до этого ничего не сделали - то отвечаем ACK 
+                             
               server_osdp_ACK(buf, buflng);
               
               
@@ -572,18 +586,21 @@ void server_osdp_ISTATR(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_OSTATR(BYTE* buf, WORD* lng)
 {
-/*
-	*lng = 0x;	
+
+	*lng = 0x0A;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
 	buf[2] = LOBYTE(*lng);	
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-	buf[5] = osdp_;
+	buf[5] = osdp_OSTATR;
+         
+        buf[6] = Polling_Reason.relay_onoff[0];
+        buf[7] = Polling_Reason.relay_onoff[1];
 	
-*/	
-  server_osdp_ACK(buf,lng);	
+  
+  ////server_osdp_ACK(buf,lng);	
 
 }
 // ----------------------------------
@@ -680,23 +697,23 @@ void osdp_Executor(BYTE* buf, WORD lng)
                            //сценарий 1 (включаем постоянное управление выходами)
                            // время обнуляем
                            if (CTRL_CODE_PERM_OFF_TIME_ABORT  == mode) 
-                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF);out_temp_time[rnum] = 0;} 
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);out_temp_time[rnum] = 0;} 
                            if (CTRL_CODE_PERM_ON_TIME_ABORT   == mode) 
-                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; RELAY_CONTROL(rnum,SYSTEM_RELAY_ON); out_temp_time[rnum] = 0;}
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); out_temp_time[rnum] = 0;}
                            
                            // сценарий 2 (Изменяем PERM состояние в памяти, но РЕЛЕ включаем/отключаем только если timer не 0 , иначе ждем - скорее всего отрабатывает сценарий 3)            
                            // время не трогаем
                            if (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)
-                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF);}} 
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);}} 
                            if (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)  
-                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_ON);}}
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1);}}
 
                            // сценарий 3 (включаем временное управление выходами, после переходим в EXECUTOR на запомненное состояние PERM)
                            // время устанавливаем
                            if (CTRL_CODE_TEMP_ON_RESUME_PERM  == mode)  
-                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_ON); out_temp_time[rnum] = GetTickCount();}
+                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); out_temp_time[rnum] = GetTickCount();}
                            if (CTRL_CODE_TEMP_OFF_RESUME_PERM == mode)  
-                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF);out_temp_time[rnum] = GetTickCount();}
+                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);out_temp_time[rnum] = GetTickCount();}
 
                            
                            

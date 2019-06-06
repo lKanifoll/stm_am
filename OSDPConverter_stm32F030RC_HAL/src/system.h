@@ -191,7 +191,7 @@ void SwitchOffLEDs();
 void LED_CONTROL(unsigned char color, unsigned char num, unsigned char onoff);
 void BEEP_CONTROL(unsigned char num, unsigned char onoff);
 
-void RELAY_CONTROL(unsigned char num, unsigned char onoff);
+void RELAY_CONTROL(unsigned char num, unsigned char onoff, unsigned char supress_reason);
 
 
 void Delay(unsigned long ms);

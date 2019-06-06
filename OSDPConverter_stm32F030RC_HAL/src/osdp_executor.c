@@ -261,8 +261,8 @@ void Process_Executor(void)
   {
     out_temp_time[iii] = 0;
     
-    if (PERM_SETTINGS_ON  == OUTPERMSettings[iii].State) RELAY_CONTROL(iii,SYSTEM_RELAY_ON);  
-    if (PERM_SETTINGS_OFF == OUTPERMSettings[iii].State) RELAY_CONTROL(iii,SYSTEM_RELAY_OFF);
+    if (PERM_SETTINGS_ON  == OUTPERMSettings[iii].State) RELAY_CONTROL(iii,SYSTEM_RELAY_ON, 0);  
+    if (PERM_SETTINGS_OFF == OUTPERMSettings[iii].State) RELAY_CONTROL(iii,SYSTEM_RELAY_OFF,0);
     
   }  
   

@@ -239,12 +239,17 @@ void BEEP_CONTROL(unsigned char num, unsigned char onoff)
 
 
 
-
-void RELAY_CONTROL(unsigned char num, unsigned char onoff)
+                                                           // все вызовы из osdp_server надо с 1 - остальные с 0
+void RELAY_CONTROL(unsigned char num, unsigned char onoff, unsigned char supress_reason)
 {
 
-  if (SYSTEM_RELAY_CHANNEL1 == num){   if (SYSTEM_RELAY_ON == onoff) RELAY1_ON(); else RELAY1_OFF(); } 
-  if (SYSTEM_RELAY_CHANNEL2 == num){   if (SYSTEM_RELAY_ON == onoff) RELAY2_ON(); else RELAY2_OFF(); } 
+  if (!supress_reason) Polling_Reason.relay = 1; 
+  
+  if (SYSTEM_RELAY_CHANNEL1 == num)
+  { Polling_Reason.relay_onoff[num] = onoff;  if (SYSTEM_RELAY_ON == onoff) RELAY1_ON(); else RELAY1_OFF(); } 
+  
+  if (SYSTEM_RELAY_CHANNEL2 == num)
+  { Polling_Reason.relay_onoff[num] = onoff;  if (SYSTEM_RELAY_ON == onoff) RELAY2_ON(); else RELAY2_OFF(); } 
 
 
 }
