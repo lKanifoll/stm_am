@@ -29,22 +29,22 @@ volatile unsigned char TxBufptr = 0;
 
 // -----------------------------------------------------------------------------
 volatile unsigned char gCompletePacket1 = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
-         unsigned long packet_rx_last_time1 = 0; // время последнего приема пакета
+         unsigned long long packet_rx_last_time1 = 0; // время последнего приема пакета
 volatile unsigned char packet_rx_started1 = 0;   // пакет принят 
 
 
 volatile unsigned char gCompletePacket2 = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
-         unsigned long packet_rx_last_time2 = 0; // время последнего приема пакета
+         unsigned long long packet_rx_last_time2 = 0; // время последнего приема пакета
 volatile unsigned char packet_rx_started2 = 0;   // пакет принят 
 
 
 volatile unsigned char gCompletePacket3 = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
-         unsigned long packet_rx_last_time3 = 0; // время последнего приема пакета
+         unsigned long long packet_rx_last_time3 = 0; // время последнего приема пакета
 volatile unsigned char packet_rx_started3 = 0;   // пакет принят 
 
 
 volatile unsigned char gCompletePacket4 = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
-         unsigned long packet_rx_last_time4 = 0; // время последнего приема пакета
+         unsigned long long packet_rx_last_time4 = 0; // время последнего приема пакета
 volatile unsigned char packet_rx_started4 = 0;   // пакет принят 
 
 

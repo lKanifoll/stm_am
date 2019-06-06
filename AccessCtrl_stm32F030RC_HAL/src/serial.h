@@ -38,19 +38,19 @@ extern volatile unsigned char TxBufptr;
 
 
 extern volatile unsigned char gCompletePacket1;   
-extern          unsigned long packet_rx_last_time1;
+extern          unsigned long long packet_rx_last_time1;
 extern volatile unsigned char packet_rx_started1;
 
 extern volatile unsigned char gCompletePacket2;   
-extern          unsigned long packet_rx_last_time2;
+extern          unsigned long long packet_rx_last_time2;
 extern volatile unsigned char packet_rx_started2;
 
 extern volatile unsigned char gCompletePacket3;   
-extern          unsigned long packet_rx_last_time3;
+extern          unsigned long long packet_rx_last_time3;
 extern volatile unsigned char packet_rx_started3;
 
 extern volatile unsigned char gCompletePacket4;   
-extern          unsigned long packet_rx_last_time4;
+extern          unsigned long long packet_rx_last_time4;
 extern volatile unsigned char packet_rx_started4;
 
 

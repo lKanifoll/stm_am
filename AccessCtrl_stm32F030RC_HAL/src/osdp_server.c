@@ -15,9 +15,9 @@
 
 
 // stat
-DWORD server_osdp_tx = 0;
-DWORD server_osdp_rx = 0;
-DWORD server_osdp_err  = 0;
+////DWORD server_osdp_tx = 0;
+////DWORD server_osdp_rx = 0;
+////DWORD server_osdp_err  = 0;
 
 
 		
@@ -137,6 +137,8 @@ void Init_Process_OSDP(void)
 }
 
 
+
+unsigned char detect_buf =0;
 // -----------------------------------------------------------------------------
 // -----------------------------------------------------------------------------
 void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
@@ -144,9 +146,14 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
   WORD crc16;
   unsigned short limitlng;
 
-           // разрешаем прерывание
+           
     *nonZeroAdr = 0;  
 	  
+    
+    
+        if (buf == RxBuf1){detect_buf = 0;}           
+        if (buf == RxBuf4){detect_buf = 0;}  
+    
 	  // по стандарту 
 	  //The transmitting device shall drive the line to a marking state for a minimum of 1 character time 
       // before starting to send the first character of a message. (This can be achieved by sending a character 
@@ -166,7 +173,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
              *nonZeroAdr = 1;                                     // ничего не отвечаем
           else
           {
-            server_osdp_rx++;                                         // получили пакет
+            ////server_osdp_rx++;                                         // получили пакет
             
 	    *buflng = HeaderRX.lng;
 			
@@ -177,7 +184,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
       }
       else                                                        // не прошло проверку
       {
-          server_osdp_err++;                                          // статистика
+          ////server_osdp_err++;                                          // статистика
           *buflng = 0;
 		  // ответим osdp_NAK а возможно и не нак, а просто не ответим
 		  
@@ -190,7 +197,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
       {
         
         
-        server_osdp_tx++;                                             // статистика    
+        ////server_osdp_tx++;                                             // статистика    
         
         crc16 = Calc_CRC16_OSDP(buf, *buflng-2);
 	    buf[*buflng-2] = LOBYTE(crc16);
@@ -220,14 +227,24 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
 BYTE server_OSDP_CheckPacket(BYTE* buf, WORD* buflng)
 {
 	WORD crc;
-	if (*buflng< 7) {server_osdp_err++;return 0;}	//STAT недостаточная длина для нормального пакета
-	if (buf[buf_ptr] != SOM) {server_osdp_err++;return 0;} // не OSDP-посылка
-	
+	if (*buflng< 7) 
+        {
+          ////server_osdp_err++;
+          return 0;	//STAT недостаточная длина для нормального пакета
+	}
+        
+        
+        if (buf[buf_ptr] != SOM) 
+        {
+          ////server_osdp_err++;
+          return 0; // не OSDP-посылка
+	}
+        
 	crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng-2-buf_ptr));
 	
 	if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1]))
 	{
-            server_osdp_err++;
+            ////server_osdp_err++;
             return 0; //плохая CRC
 	}
 	
@@ -547,7 +564,7 @@ void osdp_Executor(BYTE* buf, WORD lng)
 	             //OSDP_LOCAL_ADDR = buf[6]; // запрещаем редактировать адрес - у нас есть DIP-переключатели
                      port = buf[6];
                      br= (DWORD)buf[7] + ((DWORD)buf[8] << 8) + ((DWORD)buf[9] << 16) + ((DWORD)buf[10] << 24);
-                     
+                     New_BaudRate = br;
                      if (!(
                            (BAUDRATE9600   == br) ||
                            (BAUDRATE19200  == br) ||
@@ -557,11 +574,11 @@ void osdp_Executor(BYTE* buf, WORD lng)
                          ))
                          return;
                      
-                     if (!port) Baudrate_UART2 = New_BaudRate;
-                     else       Baudrate_UART3 = New_BaudRate;
+                     if (!detect_buf) Baudrate_UART2 = br;
+                     else             Baudrate_UART3 = br;
                      
-                     if (!port)     need_baudrate[port] = 1;
-                     if (1 == port) need_baudrate[port] = 1;	                    
+                     if (!detect_buf)     need_baudrate[detect_buf] = 1;
+                     if (1 == detect_buf) need_baudrate[detect_buf] = 1;	                    
 
 		     break;
         }
