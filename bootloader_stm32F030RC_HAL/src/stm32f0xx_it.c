@@ -76,7 +76,7 @@ void SysTick_Handler(void)
 //  if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
   if ((GlobalTime10us-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)  
     	{
-          RxBufptr = 0;
+          Rx3Bufptr = 0;
       	  packet_rx_started=0;
       	  gCompletePacket=1;
     	}    

@@ -21,11 +21,15 @@ typedef struct
 
 extern TRxHeader RxHeader;
 
-extern unsigned char RxBuf[BUFFER_SIZE_RX];
-extern unsigned char TxBuf[BUFFER_SIZE_TX];
+extern unsigned char Rx3Buf[BUFFER_SIZE_RX];
+extern unsigned char Tx3Buf[BUFFER_SIZE_TX];
 
-extern volatile unsigned char RxBufptr;
-extern volatile unsigned char TxBufptr;
+extern unsigned char Rx4Buf[BUFFER_SIZE_RX];
+extern unsigned char Tx4Buf[BUFFER_SIZE_TX];
+
+extern volatile unsigned char Rx3Bufptr;
+//extern volatile unsigned char TxBufptr;
+extern volatile unsigned char Rx4Bufptr;
 
 
 extern volatile unsigned char gCompletePacket;   

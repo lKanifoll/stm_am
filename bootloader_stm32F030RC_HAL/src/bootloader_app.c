@@ -64,6 +64,10 @@
 #define BOOTLOADER_ERROR_NONE 0x00
 #define BOOTLOADER_ERROR_CRC  0x01
 
+
+#define REPLY_ADDICTION  0x80 
+
+
 unsigned char g_bootloader_error = BOOTLOADER_ERROR_NONE;// глобальные ошибки бутлодера [отдаем при запросе] 
 
 unsigned long Flash_Addr_Offset = 0UL; // Глобальный оффсет
@@ -299,17 +303,17 @@ void Ack(unsigned char addr)
 
   g_pcktcnt = 0x08;
   
-  TxBuf[0] = START_OF_MESSAGE;
-  TxBuf[1] = addr;
-  TxBuf[2] = g_pcktcnt;
-  TxBuf[3] = 0x00;
-  TxBuf[4] = 0x04;
-  TxBuf[5] = CMD_ACK;
+  Tx3Buf[0] = START_OF_MESSAGE;
+  Tx3Buf[1] = addr + REPLY_ADDICTION;
+  Tx3Buf[2] = g_pcktcnt;
+  Tx3Buf[3] = 0x00;
+  Tx3Buf[4] = 0x04;
+  Tx3Buf[5] = CMD_ACK;
   
-  crc16 = Calc_CRC16(TxBuf,g_pcktcnt-2); 
+  crc16 = Calc_CRC16(Tx3Buf,g_pcktcnt-2); 
 
-  TxBuf[6] = LOBYTE(crc16);
-  TxBuf[7] = HIBYTE(crc16);
+  Tx3Buf[6] = LOBYTE(crc16);
+  Tx3Buf[7] = HIBYTE(crc16);
     
 }
 // -----------------------------------------------------------------------------
@@ -324,18 +328,18 @@ void Nack(unsigned char addr, unsigned char reason)
     
   g_pcktcnt = 0x09;
   
-  TxBuf[0] = START_OF_MESSAGE;
-  TxBuf[1] = addr;
-  TxBuf[2] = g_pcktcnt;
-  TxBuf[3] = 0x00;
-  TxBuf[4] = 0x04;
-  TxBuf[5] = CMD_NACK;
-  TxBuf[6] = reason;//
+  Tx3Buf[0] = START_OF_MESSAGE;
+  Tx3Buf[1] = addr + REPLY_ADDICTION;
+  Tx3Buf[2] = g_pcktcnt;
+  Tx3Buf[3] = 0x00;
+  Tx3Buf[4] = 0x04;
+  Tx3Buf[5] = CMD_NACK;
+  Tx3Buf[6] = reason;//
   
-  crc16 = Calc_CRC16(TxBuf,g_pcktcnt-2); 
+  crc16 = Calc_CRC16(Tx3Buf,g_pcktcnt-2); 
 
-  TxBuf[7] = LOBYTE(crc16);
-  TxBuf[8] = HIBYTE(crc16);
+  Tx3Buf[7] = LOBYTE(crc16);
+  Tx3Buf[8] = HIBYTE(crc16);
   
 }
 // -----------------------------------------------------------------------------
@@ -349,18 +353,18 @@ void Poll_Err_Reply(unsigned char addr, unsigned char err)
     
   g_pcktcnt = 0x09;
   
-  TxBuf[0] = START_OF_MESSAGE;
-  TxBuf[1] = addr;
-  TxBuf[2] = g_pcktcnt;
-  TxBuf[3] = 0x00;
-  TxBuf[4] = 0x04;
-  TxBuf[5] = CMD_POLL_ERR;
-  TxBuf[6] = err;//
+  Tx3Buf[0] = START_OF_MESSAGE;
+  Tx3Buf[1] = addr + REPLY_ADDICTION;
+  Tx3Buf[2] = g_pcktcnt;
+  Tx3Buf[3] = 0x00;
+  Tx3Buf[4] = 0x04;
+  Tx3Buf[5] = CMD_POLL_ERR;
+  Tx3Buf[6] = err;//
   
-  crc16 = Calc_CRC16(TxBuf,g_pcktcnt-2); 
+  crc16 = Calc_CRC16(Tx3Buf,g_pcktcnt-2); 
 
-  TxBuf[7] = LOBYTE(crc16);
-  TxBuf[8] = HIBYTE(crc16);
+  Tx3Buf[7] = LOBYTE(crc16);
+  Tx3Buf[8] = HIBYTE(crc16);
   
 }
 // -----------------------------------------------------------------------------
@@ -374,22 +378,22 @@ void GetVersion(unsigned char addr)
     
   g_pcktcnt = 0x0C;
   
-  TxBuf[0] = START_OF_MESSAGE;
-  TxBuf[1] = addr;
-  TxBuf[2] = g_pcktcnt;
-  TxBuf[3] = 0x00;
-  TxBuf[4] = 0x04;
-  TxBuf[5] = CMD_GET_VERSION;
+  Tx3Buf[0] = START_OF_MESSAGE;
+  Tx3Buf[1] = addr + REPLY_ADDICTION;
+  Tx3Buf[2] = g_pcktcnt;
+  Tx3Buf[3] = 0x00;
+  Tx3Buf[4] = 0x04;
+  Tx3Buf[5] = CMD_GET_VERSION;
   
-  TxBuf[6] = PROGRAM_VERSION_MAJOR;
-  TxBuf[7] = PROGRAM_VERSION_MINOR;
-  TxBuf[8] = PROGRAM_VERSION_BUILD;
-  TxBuf[9] = MODEL_NUMBER;
+  Tx3Buf[6] = PROGRAM_VERSION_MAJOR;
+  Tx3Buf[7] = PROGRAM_VERSION_MINOR;
+  Tx3Buf[8] = PROGRAM_VERSION_BUILD;
+  Tx3Buf[9] = MODEL_NUMBER;
   
-  crc16 = Calc_CRC16(TxBuf,g_pcktcnt-2); 
+  crc16 = Calc_CRC16(Tx3Buf,g_pcktcnt-2); 
 
-  TxBuf[10] = LOBYTE(crc16);
-  TxBuf[11] = HIBYTE(crc16);
+  Tx3Buf[10] = LOBYTE(crc16);
+  Tx3Buf[11] = HIBYTE(crc16);
   
 
 }
@@ -495,8 +499,8 @@ void Process_Bootloader(void)
          {
            bootloader_mode = MODE_BOOTLOADER_WORK;
            // отправить пакет
-           GetVersion(RxHeader.addr + 0x80);
-           UART_Send(TxBuf,g_pcktcnt);
+           GetVersion(RxHeader.addr);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
            break;
@@ -506,8 +510,8 @@ void Process_Bootloader(void)
     case CMD_GOTO_APP:
          {
            bootloader_mode = MODE_BOOTLOADER_WORK;
-           Ack(RxHeader.addr + 0x80);
-           UART_Send(TxBuf,g_pcktcnt);
+           Ack(RxHeader.addr);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
            if (isCorrectApp())
@@ -521,8 +525,8 @@ void Process_Bootloader(void)
          {
            bootloader_mode = MODE_BOOTLOADER_WORK;
            
-           Ack(RxHeader.addr + 0x80);
-           UART_Send(TxBuf,g_pcktcnt);
+           Ack(RxHeader.addr);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
            NVIC_SystemReset();
@@ -534,8 +538,8 @@ void Process_Bootloader(void)
          {
            bootloader_mode = MODE_BOOTLOADER_WORK;
            
-           Poll_Err_Reply(RxHeader.addr + 0x80, g_bootloader_error);
-           UART_Send(TxBuf,g_pcktcnt);
+           Poll_Err_Reply(RxHeader.addr, g_bootloader_error);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
            
@@ -550,8 +554,8 @@ void Process_Bootloader(void)
            
            //Ack(RxHeader.addr + 0x80);
            
-           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
-           UART_Send(TxBuf,g_pcktcnt);
+           Nack(RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
            
@@ -573,10 +577,16 @@ void Process_Bootloader(void)
 
            memcpy((void*)&size,(void*)&p_data[0],4);
            
-           Ack(RxHeader.addr + 0x80);
-           UART_Send(TxBuf,g_pcktcnt);
+           Ack(RxHeader.addr);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
+           
+           // ------------------------------------------------------------------
+           Stop_UARTS();
+           // ------------------------------------------------------------------
+           
+           
            Flash_Unlock(); 
            for (unsigned char iii=0; iii<(ALLOW_PAGES_COUNT-BOOTLOADER_PAGES_COUNT); iii++)
            {
@@ -587,6 +597,11 @@ void Process_Bootloader(void)
            }
            
            Flash_Lock();
+           
+           // ------------------------------------------------------------------
+           ReInit_UARTS(); 
+           // ------------------------------------------------------------------
+           
            
            g_bootloader_error = BOOTLOADER_ERROR_NONE;
            //Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS);
@@ -608,14 +623,26 @@ void Process_Bootloader(void)
            count = p_data[0];
            memcpy((void*)buf,(void*)&p_data[1],count);
            
-           Ack(RxHeader.addr + 0x80);
-           UART_Send(TxBuf,g_pcktcnt);
+           Ack(RxHeader.addr);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
+           
+           // ------------------------------------------------------------------
+           Stop_UARTS();
+           // ------------------------------------------------------------------
+           
+           
            Flash_Unlock(); 
            for (unsigned char iii=0; iii<count; iii++)
              if ((buf[iii]>(BOOTLOADER_PAGES_COUNT-1))&&(buf[iii]<ALLOW_PAGES_COUNT)) Flash_Erase_Page(BOOTLOADER_START_ADDRESS+PAGE_SIZE*buf[iii]); // проверка, чтобы не затерли бутлодер
            Flash_Lock(); 
+
+           // ------------------------------------------------------------------
+           ReInit_UARTS(); 
+           // ------------------------------------------------------------------
+
+
            
            g_bootloader_error = BOOTLOADER_ERROR_NONE;
            
@@ -633,11 +660,17 @@ void Process_Bootloader(void)
            //memcpy((void*)&size,(void*)&p_data[0],4);
 
            
-           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
-           UART_Send(TxBuf,g_pcktcnt);
+           Nack(RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
            /*
+
+           // ------------------------------------------------------------------
+           Stop_UARTS();
+           // ------------------------------------------------------------------
+           
+ 
            Ack(RxHeader.addr + 0x80);
            UART_Send(TxBuf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
@@ -654,6 +687,11 @@ void Process_Bootloader(void)
                Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS+PAGE_SIZE*iii);
              
              Flash_Lock();
+
+           // ------------------------------------------------------------------
+           ReInit_UARTS(); 
+           // ------------------------------------------------------------------
+
            }
            */
            break;
@@ -672,8 +710,8 @@ void Process_Bootloader(void)
            {Flash_Addr_Offset = BOOTLOADER_START_ADDRESS; }  
              
              
-           Ack(RxHeader.addr + 0x80);
-           UART_Send(TxBuf,g_pcktcnt);
+           Ack(RxHeader.addr);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
            
            
@@ -694,8 +732,8 @@ void Process_Bootloader(void)
            
            __NOP();
            
-           Ack(RxHeader.addr + 0x80);
-           UART_Send(TxBuf,g_pcktcnt);
+           Ack(RxHeader.addr);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 
            
@@ -715,8 +753,8 @@ void Process_Bootloader(void)
          {
            bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
 
-           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
-           UART_Send(TxBuf,g_pcktcnt);
+           Nack(RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
            
            break;
@@ -727,8 +765,8 @@ void Process_Bootloader(void)
          {
            bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
            
-           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
-           UART_Send(TxBuf,g_pcktcnt);
+           Nack(RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
            
            break;
@@ -739,8 +777,8 @@ void Process_Bootloader(void)
          {
            bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
 
-           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
-           UART_Send(TxBuf,g_pcktcnt);
+           Nack(RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
            
            break;
@@ -748,8 +786,8 @@ void Process_Bootloader(void)
     // -----------------------------------------
     default:
          {
-           Nack(RxHeader.addr + 0x80, NACK_REASON_UNKNOWN_CMD);
-           UART_Send(TxBuf,g_pcktcnt);
+           Nack(RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
            break;
          }

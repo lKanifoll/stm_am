@@ -10,12 +10,22 @@ unsigned char Address = 1;
 
 // -----------------------------------------------------------------------------
 // буфера для приема/отправки пакета
-unsigned char RxBuf[BUFFER_SIZE_RX];
-unsigned char TxBuf[BUFFER_SIZE_TX];
+unsigned char Rx3Buf[BUFFER_SIZE_RX];
+unsigned char Tx3Buf[BUFFER_SIZE_TX];
+
+unsigned char Rx4Buf[BUFFER_SIZE_RX];
+unsigned char Tx4Buf[BUFFER_SIZE_TX];
+
 // -----------------------------------------------------------------------------
+
 // указатели на след.байт в пакете
-volatile unsigned char RxBufptr = 0;
-volatile unsigned char TxBufptr = 0;
+volatile unsigned char Rx3Bufptr = 0;
+volatile unsigned char Tx3Bufptr = 0;
+
+// указатели на след.байт в пакете
+volatile unsigned char Rx4Bufptr = 0;
+volatile unsigned char Tx4Bufptr = 0;
+
 // -----------------------------------------------------------------------------
 
 // -----------------------------------------------------------------------------
@@ -49,7 +59,7 @@ void Process_Serial(void)
      // ----- тут 0xFF - не учитываем, только значимую часть пакета ------------
      buf_ptr = 0;
      
-     while (RxBuf[buf_ptr] == 0xFF)
+     while (Rx3Buf[buf_ptr] == 0xFF)
      {
         if (buf_ptr == 0xFF) break;
 	buf_ptr++;
@@ -57,29 +67,29 @@ void Process_Serial(void)
      // ------------------------------------------------------------------------   
        
     
-     if (   (RxBuf[buf_ptr] == START_OF_MESSAGE)
-         && (RxBuf[buf_ptr+1] == ADDR) 
+     if (   (Rx3Buf[buf_ptr] == START_OF_MESSAGE)
+         && (Rx3Buf[buf_ptr+1] == ADDR) 
         )
      {
        unsigned short lng;
        unsigned short crc16;
        
-       memcpy((void*)&lng,(void*)&RxBuf[buf_ptr+2],2);
-       memcpy((void*)&crc16,(void*)&RxBuf[lng-2],2);
+       memcpy((void*)&lng,(void*)&Rx3Buf[buf_ptr+2],2);
+       memcpy((void*)&crc16,(void*)&Rx3Buf[lng-2+buf_ptr],2);
        
     
        /////////////// RxBufptr = 0; // уже в прерывании
          
-       if (crc16 == Calc_CRC16(RxBuf,lng-2))
+       if (crc16 == Calc_CRC16(&Rx3Buf[buf_ptr],lng-2))
        {  
-         memcpy((void*)&RxHeader,(void*)&RxBuf[buf_ptr],sizeof(TRxHeader));
-         p_data = &RxBuf[buf_ptr+sizeof(TRxHeader)];
+         memcpy((void*)&RxHeader,(void*)&Rx3Buf[buf_ptr],sizeof(TRxHeader));
+         p_data = &Rx3Buf[buf_ptr+sizeof(TRxHeader)];
          g_pcktcnt = RxHeader.length;
        }
        else
        {  
-         Nack(RxHeader.addr + 0x80, NACK_REASON_CRC);
-         UART_Send(RxBuf,g_pcktcnt);
+         Nack(ADDR, NACK_REASON_CRC);
+         UART_Send(Tx3Buf,g_pcktcnt);
          while(!UART_Transmission_Complete()) {}  
        }
      } 

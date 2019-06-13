@@ -160,6 +160,7 @@ void main(void)
   Load_Settings();  
   
   Init_UART3();
+////  Init_UART4();
   
   //////////////////// SwitchOnLEDs(); // on debug
   
