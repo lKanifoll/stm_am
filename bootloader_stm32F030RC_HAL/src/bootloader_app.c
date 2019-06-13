@@ -35,6 +35,9 @@
 #define CMD_NACK 0x41
 
 
+#define CTRL_MASK_SQN   0x03
+#define CTRL_MASK_CRC16 0x04
+
 // -----------------------------------------------------------------------------
 
 #define BOOTLOADER_MAX_SIZE        0x00003000
@@ -307,7 +310,7 @@ void Ack(unsigned char addr)
   Tx3Buf[1] = addr + REPLY_ADDICTION;
   Tx3Buf[2] = g_pcktcnt;
   Tx3Buf[3] = 0x00;
-  Tx3Buf[4] = 0x04;
+  Tx3Buf[4] = (RxHeader.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;//0x04;
   Tx3Buf[5] = CMD_ACK;
   
   crc16 = Calc_CRC16(Tx3Buf,g_pcktcnt-2); 
@@ -332,7 +335,7 @@ void Nack(unsigned char addr, unsigned char reason)
   Tx3Buf[1] = addr + REPLY_ADDICTION;
   Tx3Buf[2] = g_pcktcnt;
   Tx3Buf[3] = 0x00;
-  Tx3Buf[4] = 0x04;
+  Tx3Buf[4] = (RxHeader.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;//0x04;
   Tx3Buf[5] = CMD_NACK;
   Tx3Buf[6] = reason;//
   
@@ -357,7 +360,7 @@ void Poll_Err_Reply(unsigned char addr, unsigned char err)
   Tx3Buf[1] = addr + REPLY_ADDICTION;
   Tx3Buf[2] = g_pcktcnt;
   Tx3Buf[3] = 0x00;
-  Tx3Buf[4] = 0x04;
+  Tx3Buf[4] = (RxHeader.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;//0x04;
   Tx3Buf[5] = CMD_POLL_ERR;
   Tx3Buf[6] = err;//
   
@@ -382,7 +385,7 @@ void GetVersion(unsigned char addr)
   Tx3Buf[1] = addr + REPLY_ADDICTION;
   Tx3Buf[2] = g_pcktcnt;
   Tx3Buf[3] = 0x00;
-  Tx3Buf[4] = 0x04;
+  Tx3Buf[4] = (RxHeader.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;//0x04;
   Tx3Buf[5] = CMD_GET_VERSION;
   
   Tx3Buf[6] = PROGRAM_VERSION_MAJOR;
@@ -554,7 +557,7 @@ void Process_Bootloader(void)
            
            //Ack(RxHeader.addr + 0x80);
            
-           Nack(RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           Nack(ADDR, NACK_REASON_UNKNOWN_CMD);
            UART_Send(Tx3Buf,g_pcktcnt);
            while(!UART_Transmission_Complete()) {}
 

@@ -80,9 +80,11 @@ void Process_Serial(void)
     
        /////////////// RxBufptr = 0; // уже в прерывании
          
+       memcpy((void*)&RxHeader,(void*)&Rx3Buf[buf_ptr],sizeof(TRxHeader));
+       
        if (crc16 == Calc_CRC16(&Rx3Buf[buf_ptr],lng-2))
        {  
-         memcpy((void*)&RxHeader,(void*)&Rx3Buf[buf_ptr],sizeof(TRxHeader));
+         //memcpy((void*)&RxHeader,(void*)&Rx3Buf[buf_ptr],sizeof(TRxHeader));
          p_data = &Rx3Buf[buf_ptr+sizeof(TRxHeader)];
          g_pcktcnt = RxHeader.length;
        }
