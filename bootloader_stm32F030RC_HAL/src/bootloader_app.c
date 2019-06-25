@@ -34,9 +34,15 @@
 #define CMD_ACK  0x40
 #define CMD_NACK 0x41
 
+#define osdp_ID       0x61
+#define osdp_PDID     0x45
+
 
 #define CTRL_MASK_SQN   0x03
 #define CTRL_MASK_CRC16 0x04
+
+
+#define SOM START_OF_MESSAGE // Start of Message
 
 // -----------------------------------------------------------------------------
 
@@ -442,6 +448,37 @@ unsigned char isCorrectApp()
   //////return 1;
 }
 
+// ----------------------------------
+//              PDID
+// ----------------------------------
+void server_osdp_PDID(unsigned char* buf, unsigned short* lng)
+{
+
+	*lng = 0x14;	
+	
+	buf[0]  = SOM;
+	buf[1]  = RxHeader.addr + REPLY_ADDICTION;
+	buf[2]  = LOBYTE(*lng);	
+	buf[3]  = HIBYTE(*lng);	
+	buf[4]  = (RxHeader.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5]  = osdp_PDID;
+	buf[6]  = VENDOR & 0x000000FF;
+	buf[7]  = (VENDOR & 0x0000FF00) >> 8;
+	buf[8]  = (VENDOR & 0x00FF0000) >> 16;
+	buf[9]  = MODEL_NUMBER;
+	buf[10] = MODEL_VERSION;
+	buf[11] = (SERIAL_NUMBER & 0x000000FF);
+	buf[12] = (SERIAL_NUMBER & 0x0000FF00) >> 8;
+	buf[13] = (SERIAL_NUMBER & 0x00FF0000) >> 16;
+	buf[14] = (SERIAL_NUMBER & 0xFF000000) >> 24;
+	buf[15] = PROGRAM_VERSION_MAJOR;
+	buf[16] = PROGRAM_VERSION_MINOR;
+	buf[17] = PROGRAM_VERSION_BUILD;
+	
+}
+// ----------------------------------
+
+
 
 
 
@@ -496,6 +533,11 @@ void Process_Bootloader(void)
     
     switch (RxHeader.cmd)
     {
+    // ----- 25.06.2019 добавим ID 
+    case osdp_ID:     server_osdp_PDID(Tx3Buf, &g_pcktcnt);
+  
+      
+      
     // -----------------------------------------  
     // получить версии бутлодера - все виды, что есть  
     case CMD_GET_VERSION:
