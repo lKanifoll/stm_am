@@ -153,11 +153,19 @@ void SysTick_Handler(void)
   }  
   // ---------------------------------------------------------------------------
 
-  if (Time_RS485_LED)
-  if ((GlobalTime - Time_RS485_LED)>TIME_ON_LED_LINK) 
+  if (Time_RS485_LED1)
+  if ((GlobalTime - Time_RS485_LED1)>TIME_ON_LED_LINK) 
   {
-    Time_RS485_LED = 0;
-    Need_Stop_RS485_LED = 1;
+    Time_RS485_LED1 = 0;
+    Need_Stop_RS485_LED1 = 1;
+  }  
+
+
+  if (Time_RS485_LED2)
+  if ((GlobalTime - Time_RS485_LED2)>TIME_ON_LED_LINK) 
+  {
+    Time_RS485_LED2 = 0;
+    Need_Stop_RS485_LED2 = 1;
   }  
   
   // ---------------------------------------------------------------------------
@@ -181,6 +189,21 @@ void SysTick_Handler(void)
 /******************************************************************************/
 
 /* USER CODE BEGIN 1 */
+
+void HardFault_Handler(void)
+{
+
+  __NOP();
+ 
+  SwitchOnLEDs();
+  
+  while (1)
+  {
+    __NOP();
+  }
+  
+}
+
 
 /* USER CODE END 1 */
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

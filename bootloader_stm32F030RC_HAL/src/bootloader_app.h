@@ -29,10 +29,10 @@ extern unsigned long Flash_Addr_Offset;
 
   void Jump_To_App(void);
 
-  void Process_Bootloader(void);
-
+  void Process_Bootloader(unsigned char* buf, unsigned short* buflng);
+  void Jump5sec(void);
   
-  void Ack(unsigned char addr);
-  void Nack(unsigned char addr, unsigned char reason);
+  void Ack(unsigned char* buf, unsigned short* buflng, unsigned char addr);
+  void Nack(unsigned char* buf, unsigned short* buflng, unsigned char addr, unsigned char reason);
 
 #endif

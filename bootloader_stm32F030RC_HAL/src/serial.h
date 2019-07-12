@@ -27,14 +27,26 @@ extern unsigned char Tx3Buf[BUFFER_SIZE_TX];
 extern unsigned char Rx4Buf[BUFFER_SIZE_RX];
 extern unsigned char Tx4Buf[BUFFER_SIZE_TX];
 
-extern volatile unsigned char Rx3Bufptr;
-//extern volatile unsigned char TxBufptr;
-extern volatile unsigned char Rx4Bufptr;
+extern volatile unsigned short Rx3Bufptr;
+extern volatile unsigned short Tx3Bufptr;
+
+extern volatile unsigned short Rx4Bufptr;
+extern volatile unsigned short Tx4Bufptr;
+
+extern unsigned short Rx3BufCnt;
+extern unsigned short Rx4BufCnt;
 
 
-extern volatile unsigned char gCompletePacket;   
-extern          unsigned long packet_rx_last_time;
-extern volatile unsigned char packet_rx_started;
+
+extern volatile unsigned char gCompletePacket3;   
+extern          unsigned long packet_rx3_last_time;
+extern volatile unsigned char packet_rx3_started;
+
+
+extern volatile unsigned char gCompletePacket4;   
+extern          unsigned long packet_rx4_last_time;
+extern volatile unsigned char packet_rx4_started;
+
 
 extern unsigned short g_pcktcnt; 
 extern unsigned char* p_data;
@@ -44,6 +56,8 @@ extern unsigned char Address;
 #define ADDR Address
 
 
-void Process_Serial(void);
+void Process_Serial(unsigned char* buf, unsigned short* buflng);
+
+
 
 #endif

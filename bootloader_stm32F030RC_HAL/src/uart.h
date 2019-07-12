@@ -39,6 +39,7 @@ extern unsigned long New_BaudRate;
 
 
 extern unsigned long Time_Between_OSDP_Frames_UART3;
+extern unsigned long Time_Between_OSDP_Frames_UART4;
 
 extern volatile unsigned char Responce;
 
@@ -63,9 +64,8 @@ extern volatile unsigned char Responce;
   void Stop_UARTS();
   
   
-#define UART_Transmission_Complete() UART3_Transmission_Complete()
-#define UART_Send(d,l) UART3_Send(d,l)    
-#define UART_Send_Byte(b) UART3_Send_Byte(b)
+//#define UART_Send_Byte(b) UART3_Send_Byte(b)
+  void UART_Send(unsigned char* buf, unsigned short buflng);  
   
   
 #define UART3_TX_ON() HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, GPIO_PIN_SET)

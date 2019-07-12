@@ -99,16 +99,16 @@ void Process_LED(void)
      case 0:
             if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
             {
-              LED_ERROR_ON();
-              LED_LINK_OFF();
+              LED_LINK1_ON();;
+              LED_LINK2_OFF();
               user_state_fase++;
               TimeLedChange = GetTickCount();
             } break;
      case 1:
             if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
             {
-              LED_ERROR_OFF();
-              LED_LINK_ON();
+              LED_LINK1_OFF();
+              LED_LINK2_ON();
               user_state_fase=0;
               TimeLedChange = GetTickCount();
               
@@ -137,11 +137,18 @@ void Process_OFF_LEDS(void)
     LED_ERROR_OFF();
   }  
   
-  if (Need_Stop_RS485_LED)
+  if (Need_Stop_RS485_LED1)
   {
-    Need_Stop_RS485_LED = 0;
-    LED_LINK_OFF();
+    Need_Stop_RS485_LED1 = 0;
+    LED_LINK1_OFF();
   }  
+  if (Need_Stop_RS485_LED2)
+  {
+    Need_Stop_RS485_LED2 = 0;
+    LED_LINK2_OFF();
+  }  
+
+
   
 }
 
@@ -167,7 +174,7 @@ void main(void)
   Load_Settings();
   
   Init_UART3();
-  ////Init_UART4();
+  Init_UART4();
   
   Init_Timers();
   
@@ -228,8 +235,8 @@ void main(void)
     if ((GetTickCount() - (packet_rx3_last_time)) > TIME_RESET_UART)
     {ReInit_UART3(New_BaudRate);}
     
- //   if ((GetTickCount() - (packet_rx4_last_time)) > TIME_RESET_UART)
- //   {ReInit_UART4(New_BaudRate);}
+    if ((GetTickCount() - (packet_rx4_last_time)) > TIME_RESET_UART)
+    {ReInit_UART4(New_BaudRate);}
     // -------------------------------------------------------------------------
    
     

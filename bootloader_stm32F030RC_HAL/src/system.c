@@ -30,7 +30,7 @@ void GPIO_Init(void)
   // --------------- OUT -------------------------------------------------------
   // LED
 
-  GPIO_InitStruct.Pin = LED_LINK_PIN + LED_ERROR_PIN;
+  GPIO_InitStruct.Pin = LED_LINK1_PIN + LED_LINK2_PIN + LED_ERROR_PIN;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -125,7 +125,8 @@ void _Error_Handler(char *file, int line)
 void SwitchOffLEDs()
 {
   LED_ERROR_OFF();
-  LED_LINK_OFF();
+  LED_LINK1_OFF();
+  LED_LINK2_OFF();
   
 
 }
@@ -136,8 +137,16 @@ void SwitchOffLEDs()
 void SwitchOnLEDs()
 {
   LED_ERROR_ON();
-  LED_LINK_ON();
+  LED_LINK1_ON();
+  LED_LINK2_ON();  
 }
 // -----------------------------------------------------------------------------
+
+
+
+
+
+
+
 
 

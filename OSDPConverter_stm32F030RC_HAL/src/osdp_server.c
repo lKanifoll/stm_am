@@ -184,7 +184,10 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
              *buflng = 0;                                     // ничего не отвечаем
           else
           {
-            LED_LINK_ON(); Time_RS485_LED = GetTickCount();
+                        
+            if (buf == Rx3Buf){LED_LINK1_ON(); Time_RS485_LED1 = GetTickCount();}
+            if (buf == Rx4Buf){LED_LINK2_ON(); Time_RS485_LED2 = GetTickCount();}
+            
             ////server_osdp_rx++;                                         // получили пакет
             
 	    *buflng = HeaderRX.lng;

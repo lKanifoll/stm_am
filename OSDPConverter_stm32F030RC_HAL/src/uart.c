@@ -300,7 +300,7 @@ void USART3_6_IRQHandler(void)
         packet_rx3_started=1;        
         
     }// if ISR
-/*
+
     if((USART4->ISR & USART_ISR_RXNE) == USART_ISR_RXNE) 
     {
         unsigned char c = USART4->RDR;
@@ -314,7 +314,7 @@ void USART3_6_IRQHandler(void)
         packet_rx4_started=1;        
         
     }// if ISR
-*/    
+    
     
 }//
 

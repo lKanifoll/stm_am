@@ -6,7 +6,7 @@
 #include "serial.h"    
 
 
-#define TIME_LED_DELAY 500UL
+#define TIME_LED_DELAY 333UL
 #define TIME_LED_ERROR_DELAY 200UL
 
   unsigned char user_state_fase = 0;
@@ -89,9 +89,10 @@ void Process_LED(void)
             if ((GetTickCount()-TimeLedChange)>TIME_LED_DELAY)
             {
               LED_ERROR_ON();
-              LED_LINK_OFF();
+              LED_LINK1_OFF();
+              LED_LINK2_OFF();
               user_state_fase++;
-              if (g_bootloader_error) user_state_fase+=10;
+              if (g_bootloader_error) user_state_fase=10;
               
               TimeLedChange = GetTickCount();
             } break;
@@ -99,10 +100,11 @@ void Process_LED(void)
             if ((GetTickCount()-TimeLedChange)>TIME_LED_DELAY)
             {
               LED_ERROR_OFF();
-              LED_LINK_ON();
-              user_state_fase=0;
+              LED_LINK1_ON();
+              LED_LINK2_OFF();
+              user_state_fase++;
               TimeLedChange = GetTickCount();
-              if (g_bootloader_error) user_state_fase+=10;
+              if (g_bootloader_error) user_state_fase=10;
               
               
                   
@@ -117,12 +119,32 @@ void Process_LED(void)
               
               
             } break;  
+     case 2:
+            if ((GetTickCount()-TimeLedChange)>TIME_LED_DELAY)
+            {
+              LED_ERROR_OFF();
+              LED_LINK1_OFF();
+              LED_LINK2_ON();
+              user_state_fase=0;
+              if (g_bootloader_error) user_state_fase=10;
+              
+              TimeLedChange = GetTickCount();
+            } break;
+            
+            
+            
+            
+            
+            
+            
+            
      // ÂÅÒÊÀ ÄËß ÎØÈÁÎÊ
      case 10:
             if ((GetTickCount()-TimeLedChange)>TIME_LED_ERROR_DELAY)
             {
               LED_ERROR_ON();
-              LED_LINK_ON();
+              LED_LINK1_ON();
+              LED_LINK2_ON();
               user_state_fase++;
               if (!g_bootloader_error) user_state_fase = 0;
               
@@ -132,7 +154,8 @@ void Process_LED(void)
             if ((GetTickCount()-TimeLedChange)>TIME_LED_ERROR_DELAY)
             {
               LED_ERROR_OFF();
-              LED_LINK_OFF();
+              LED_LINK1_OFF();
+              LED_LINK2_OFF();
               user_state_fase = 10;
               if (!g_bootloader_error) user_state_fase = 0;
               
@@ -160,7 +183,7 @@ void main(void)
   Load_Settings();  
   
   Init_UART3();
-////  Init_UART4();
+  Init_UART4();
   
   //////////////////// SwitchOnLEDs(); // on debug
   
@@ -192,9 +215,13 @@ void main(void)
     Process_LED();
     
     
-    Process_Serial();
     
-    Process_Bootloader();
+    if (gCompletePacket3) {gCompletePacket3 = 0; Process_Serial(Rx3Buf,&Rx3BufCnt); Process_Bootloader(Tx3Buf,(unsigned short*)&Tx3Bufptr);}
+    if (gCompletePacket4) {gCompletePacket4 = 0; Process_Serial(Rx4Buf,&Rx4BufCnt); Process_Bootloader(Tx4Buf,(unsigned short*)&Tx4Bufptr);}
+    
+    Jump5sec();
+    
+    
 
   }// while
 

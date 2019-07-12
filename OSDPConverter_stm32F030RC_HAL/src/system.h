@@ -16,7 +16,8 @@
    
 
 #define LED_LINK_PORT  GPIOC
-#define LED_LINK_PIN   GPIO_PIN_6  
+#define LED_LINK1_PIN   GPIO_PIN_6  
+#define LED_LINK2_PIN   GPIO_PIN_12  
    
 #define LED_ERROR_PORT GPIOC   
 #define LED_ERROR_PIN  GPIO_PIN_7
@@ -25,9 +26,11 @@
 #define LED_ERROR_ON() HAL_GPIO_WritePin(LED_ERROR_PORT, LED_ERROR_PIN, GPIO_PIN_SET) 
 #define LED_ERROR_OFF() HAL_GPIO_WritePin(LED_ERROR_PORT, LED_ERROR_PIN, GPIO_PIN_RESET)
 
-#define LED_LINK_ON() HAL_GPIO_WritePin(LED_LINK_PORT, LED_LINK_PIN, GPIO_PIN_SET)
-#define LED_LINK_OFF() HAL_GPIO_WritePin(LED_LINK_PORT, LED_LINK_PIN, GPIO_PIN_RESET)
+#define LED_LINK1_ON() HAL_GPIO_WritePin(LED_LINK_PORT, LED_LINK1_PIN, GPIO_PIN_SET)
+#define LED_LINK1_OFF() HAL_GPIO_WritePin(LED_LINK_PORT, LED_LINK1_PIN, GPIO_PIN_RESET)
 
+#define LED_LINK2_ON() HAL_GPIO_WritePin(LED_LINK_PORT, LED_LINK2_PIN, GPIO_PIN_SET)
+#define LED_LINK2_OFF() HAL_GPIO_WritePin(LED_LINK_PORT, LED_LINK2_PIN, GPIO_PIN_RESET)
    
    
    
@@ -61,9 +64,9 @@
 
 
    
-#define RELAY_PORT GPIOA
-#define RELAY1_PIN GPIO_PIN_0  
-#define RELAY2_PIN GPIO_PIN_1  
+#define RELAY_PORT GPIOB
+#define RELAY1_PIN GPIO_PIN_12  
+#define RELAY2_PIN GPIO_PIN_13  
 
    
 /* //new   
@@ -169,10 +172,12 @@ extern volatile unsigned long long GlobalTime10us;
    
 
 extern unsigned long Time_Error_LED;
-extern unsigned long Time_RS485_LED;
+extern unsigned long Time_RS485_LED1;
+extern unsigned long Time_RS485_LED2;
 
 extern unsigned char Need_Stop_Error_LED;
-extern unsigned char Need_Stop_RS485_LED;
+extern unsigned char Need_Stop_RS485_LED1;
+extern unsigned char Need_Stop_RS485_LED2;
 
 #define TIME_ON_LED_ERROR 50UL
 #define TIME_ON_LED_LINK  50UL

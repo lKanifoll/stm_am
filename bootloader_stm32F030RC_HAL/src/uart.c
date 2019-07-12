@@ -16,6 +16,7 @@ UART_HandleTypeDef huart1;
 
 
 unsigned long Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200;
+unsigned long Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_115200;
 
 
 volatile unsigned char Responce = 0;
@@ -189,7 +190,7 @@ void ReInit_UART4(unsigned long br)
 void Stop_UARTS()
 {
   USART3->CR1 = 0;
-  //USART4->CR1 = 0;
+  USART4->CR1 = 0;
 
 }
 
@@ -197,7 +198,7 @@ void Stop_UARTS()
 void ReInit_UARTS()
 {
   ReInit_UART3(New_BaudRate);
-  //ReInit_UART4(New_BaudRate);
+  ReInit_UART4(New_BaudRate);
 }   
 
 
@@ -285,6 +286,34 @@ void UART4_Send(const unsigned char* d, unsigned short l)
 
 
 
+// ----------------------- uni
+
+
+void UART_Send(unsigned char* buf, unsigned short buflng)
+{
+  if (buf == Tx3Buf){UART3_Send(buf, buflng);}
+
+  if (buf == Tx4Buf){UART4_Send(buf, buflng);} 
+
+}
+
+// ---------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void USART3_6_IRQHandler(void) 
 {
@@ -303,14 +332,14 @@ void USART3_6_IRQHandler(void)
         
         
         //packet_rx_last_time=GlobalTime;
-        packet_rx_last_time=GlobalTime10us;
-        packet_rx_started=1;        
+        packet_rx3_last_time=GlobalTime10us;
+        packet_rx3_started=1;        
         
     }// if ISR
 
     
     
-/*    
+    
 
     if((USART4->ISR & USART_ISR_RXNE) == USART_ISR_RXNE) 
     {
@@ -326,8 +355,28 @@ void USART3_6_IRQHandler(void)
         
     }// if ISR
 
-*/  
+  
     
 }//
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

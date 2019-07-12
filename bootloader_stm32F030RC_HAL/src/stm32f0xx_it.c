@@ -72,14 +72,28 @@ void SysTick_Handler(void)
   
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
-  if(packet_rx_started)
+  if(packet_rx3_started)
 //  if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
-  if ((GlobalTime10us-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)  
+  if ((GlobalTime10us-packet_rx3_last_time)>=Time_Between_OSDP_Frames_UART3)  
     	{
+          Rx3BufCnt = Rx3Bufptr;
           Rx3Bufptr = 0;
-      	  packet_rx_started=0;
-      	  gCompletePacket=1;
+      	  packet_rx3_started=0;
+      	  gCompletePacket3=1;
     	}    
+
+  if(packet_rx4_started)
+//  if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
+  if ((GlobalTime10us-packet_rx4_last_time)>=Time_Between_OSDP_Frames_UART4)  
+    	{
+          Rx4BufCnt = Rx4Bufptr;
+          Rx4Bufptr = 0;
+      	  packet_rx4_started=0;
+      	  gCompletePacket4=1;
+    	}    
+
+
+        
   // ---------------------------------------------------------------------------
   
   /* USER CODE END SysTick_IRQn 0 */
@@ -98,6 +112,22 @@ void SysTick_Handler(void)
 /******************************************************************************/
 
 /* USER CODE BEGIN 1 */
+
+void HardFault_Handler(void)
+{
+
+  __NOP();
+ 
+  SwitchOnLEDs();
+  
+  while (1)
+  {
+    __NOP();
+  }
+  
+}
+
+
 
 /* USER CODE END 1 */
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

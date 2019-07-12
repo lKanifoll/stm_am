@@ -12,25 +12,47 @@ void Init_SPI(void)
 
   GPIO_InitTypeDef GPIO_InitStruct;
 
-  /* GPIO Ports Clock Enable */
+  // GPIO Ports Clock Enable
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_SPI1_CLK_ENABLE();
 
+  
   // CS
   GPIO_InitStruct.Pin = CS_PIN;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(CS_PORT, &GPIO_InitStruct);    
   
   
   // PA 5 6 7
   GPIO_InitStruct.Pin = SPI_PIN_SCK | SPI_PIN_MISO | SPI_PIN_MOSI;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   GPIO_InitStruct.Alternate = GPIO_AF0_SPI1;
   HAL_GPIO_Init(SPI_PORT, &GPIO_InitStruct);  
     
+  
+  // --------------------------------------------  
+  
+  
+
+  // CPOL=0 CPHA=0 - не заботимся
+  
+  SPI1->CR1 = SPI_CR1_MSTR | SPI_CR1_BR; // Master  + Baudrate PCLK/4
+  SPI1->CR2 = SPI_CR2_DS_2 | SPI_CR2_DS_1 | SPI_CR2_DS_0; // Datasize 8 bits
+  
+  SPI1->CR1 |= SPI_CR1_LSBFIRST ;
+  SPI1->CR2 |= SPI_CR2_FRXTH ;
+  
+  
+  SPI1->CR2 |= SPI_CR2_SSOE; // no multi
+  
+  SPI1->CR1 |= SPI_CR1_SPE ; // SPI Enable
+
+  
+
   
 }
 
