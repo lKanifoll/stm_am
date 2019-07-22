@@ -453,7 +453,8 @@ unsigned char isCorrectApp()
 // ----------------------------------
 void server_osdp_PDID(unsigned char* buf, unsigned short* lng)
 {
-
+        unsigned short crc16;
+        
 	*lng = 0x14;	
 	
 	buf[0]  = SOM;
@@ -474,6 +475,13 @@ void server_osdp_PDID(unsigned char* buf, unsigned short* lng)
 	buf[15] = PROGRAM_VERSION_MAJOR;
 	buf[16] = PROGRAM_VERSION_MINOR;
 	buf[17] = PROGRAM_VERSION_BUILD;
+
+
+        crc16 = Calc_CRC16(buf,*lng-2); 
+
+        buf[18] = LOBYTE(crc16);
+        buf[19] = HIBYTE(crc16);
+
 	
 }
 // ----------------------------------
@@ -541,6 +549,8 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
     {
     // ----- 25.06.2019 добавим ID 
     case osdp_ID:     server_osdp_PDID(buf, buflng);
+                      UART_Send(buf, *buflng);
+            break;
   
       
       
