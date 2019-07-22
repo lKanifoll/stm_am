@@ -53,6 +53,10 @@ TPolling_Reason Polling_Reason;
 
 	   
 
+TIstatr Istatr;// буфер di  
+TIstatr back_Istatr;// back буфер di  
+
+TIstatr toOSDP_Istatr;// back буфер di  
 
 
 BYTE OSDP_LOCAL_ADDR=0;
@@ -83,6 +87,9 @@ BYTE need_datetime = 0;
 BYTE need_baudrate[RS485CHANNELS] = {0,0};
 BYTE need_bootloader = 0;
 BYTE need_serial = 0; 
+
+BYTE need_AI = 0;
+
 // -----------------------
 
 
@@ -127,6 +134,8 @@ void Init_Process_OSDP(void)
     Polling_Reason.relay_onoff[iii] = 0;
     
   }
+  
+  Polling_Reason.ai = 0;
 
   Polling_Reason.tamper = 0;
   Polling_Reason.tamper_state = TAMPER_STATE_OFF;
@@ -296,6 +305,8 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
               if (Polling_Reason.card[0]) {server_osdp_RAW(buf, buflng);Polling_Reason.card[0]=0;break;}
               
               if (Polling_Reason.card[1]) {server_osdp_RAW(buf, buflng);Polling_Reason.card[1]=0;break;}
+
+              if (Polling_Reason.ai) {server_osdp_ISTATR(buf, buflng);Polling_Reason.ai=0;break;}
               
               if (Polling_Reason.tamper) {server_osdp_LSTATR(buf, buflng);Polling_Reason.tamper=0;break;}
               
@@ -568,18 +579,29 @@ void server_osdp_LSTATR(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_ISTATR(BYTE* buf, WORD* lng)
 {
-/*
-	*lng = 0x;	
+        TIstatr* tmp;
+  
+        if (Polling_Reason.ai) {tmp = &toOSDP_Istatr;} else {tmp = &Istatr;}
+  
+  
+	*lng = 0x08 + COUNT_DI;		
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
 	buf[2] = LOBYTE(*lng);	
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-	buf[5] = osdp_;
-*/
+	buf[5] = osdp_ISTATR;
+        
+        
+        for (unsigned char iii = 0; iii<COUNT_DI; iii++)        
+        {
+          buf[6 + iii] = tmp->di[iii];
+        }  
+        
 
-  server_osdp_ACK(buf,lng);	
+
+  //server_osdp_ACK(buf,lng);	
 	
 }
 // ----------------------------------
@@ -800,6 +822,7 @@ void osdp_Executor(BYTE* buf, WORD lng)
 			   BuzzerSettings[rnum].Count 		= buf[10];
                          
                            need_buzzer[rnum] = 1;
+                           buz_time[rnum] = GetTickCount();
                          }
                          
                          break;

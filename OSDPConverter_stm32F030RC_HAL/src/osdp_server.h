@@ -70,7 +70,85 @@ typedef struct
 } TOUTPERMSettings;
 
    
-   
+#define COUNT_DI 6
+
+// -----------------------------------------------------------------------------
+// Таблица соответствия
+// Sens1 = 0 , Ext1 = 1, Door1 = 2  , Sens2 = 3 , Ext2 = 4,  Door2 = 5 
+//     PC0        PC4       PC2           PC1        PB0        PC5
+//     AI10       AI14      AI12          AI11       AI8        AI15
+// -----------------------------------------------------------------------------
+
+
+// так договорились
+#define ISTATR_BUF_IND_SENS1 0
+#define ISTATR_BUF_IND_EXIT1 1
+#define ISTATR_BUF_IND_DOOR1 2
+#define ISTATR_BUF_IND_SENS2 3
+#define ISTATR_BUF_IND_EXIT2 4
+#define ISTATR_BUF_IND_DOOR2 5
+
+
+#define ISTATR_BUF_IND_AI10 ISTATR_BUF_IND_SENS1
+#define ISTATR_BUF_IND_AI14 ISTATR_BUF_IND_EXIT1
+#define ISTATR_BUF_IND_AI12 ISTATR_BUF_IND_DOOR1
+#define ISTATR_BUF_IND_AI11 ISTATR_BUF_IND_SENS2
+#define ISTATR_BUF_IND_AI8  ISTATR_BUF_IND_EXIT2
+#define ISTATR_BUF_IND_AI15 ISTATR_BUF_IND_DOOR2
+
+
+ // --------------- в ед ацп ----------------------------
+
+// обрыв
+#define ADC_SENS_BREAK     ((0*4096)/3.3)
+#define VAL_SENS_BREAK 3
+// все норм 
+#define ADC_SENS_GOOD      ((1.95*4096)/3.3)
+#define VAL_SENS_GOOD 0
+// КЗ
+#define ADC_SENS_SHORTCUT  ((3.3*4096)/3.3)
+#define VAL_SENS_SHORTCUT 2
+
+// КЗ
+#define ADC_EXIT_SHORTCUT ((0*4096)/3.3)
+#define VAL_EXIT_SHORTCUT 2
+// нажато 
+#define ADC_EXIT_PRESS    ((1.66*4096)/3.3)
+#define VAL_EXIT_PRESS 1
+// отжато 
+#define ADC_EXIT_UNPRESS  ((2.5*4096)/3.3)
+#define VAL_EXIT_UNPRESS 0
+// обрыв
+#define ADC_EXIT_BREAK    ((3.3*4096)/3.3)
+#define VAL_EXIT_BREAK 3
+
+// КЗ
+#define ADC_DOOR_SHORTCUT ((0*4096)/3.3)
+#define VAL_DOOR_SHORTCUT 2
+// нажато 
+#define ADC_DOOR_CLOSE    ((1.66*4096)/3.3)
+#define VAL_DOOR_CLOSE 0
+// отжато 
+#define ADC_DOOR_OPEN     ((2.5*4096)/3.3)  
+#define VAL_DOOR_OPEN 1
+// обрыв
+#define ADC_DOOR_BREAK    ((3.3*4096)/3.3)
+#define VAL_DOOR_BREAK 3
+
+
+
+
+
+typedef struct
+{
+  BYTE di[COUNT_DI];
+
+}TIstatr;
+extern TIstatr Istatr;
+extern TIstatr back_Istatr;
+extern TIstatr toOSDP_Istatr;
+
+
 extern TDateTime DateTime;
 
 extern TBuzzerSettings BuzzerSettings[READER_CHANNELS];
@@ -110,6 +188,7 @@ extern BYTE need_baudrate[RS485CHANNELS];
 extern BYTE need_bootloader;
 extern BYTE need_serial;
 
+extern BYTE need_AI;
 
 #ifdef __cplusplus
 }

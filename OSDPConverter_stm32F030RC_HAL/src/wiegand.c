@@ -342,6 +342,14 @@ void Process_Wiegand(void)
   
     time_card_present[idx] = GetTickCount();
     
+    __NOP();// брейкпоинт ставить тут
+
+    count_ch1_0 = 0;
+    count_ch2_1 = 0;
+    count_ch3_1 = 0;
+    count_ch4_0 = 0;
+      
+    
     
     ////back_CCR1 = back_CCR2 = 0;
   }// if

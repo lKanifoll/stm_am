@@ -3,6 +3,7 @@
 #include "stm32f0xx_it.h"
 
 #include "osdp_global.h"
+#include "adc.h"
 
 
 volatile unsigned long GlobalTime = 0UL;
@@ -93,19 +94,19 @@ void GPIO_Init(void)
   // --------------- IN --------------------------------------------------------
   // Address
   GPIO_InitStruct.Pin = A0_PIN + A1_PIN + A2_PIN + A3_PIN + A4_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(A01234_PORT, &GPIO_InitStruct);
   
   // TAMPER
   GPIO_InitStruct.Pin = TAMPER_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(TAMPER_PORT, &GPIO_InitStruct);
   
   // ACT
   GPIO_InitStruct.Pin = ACT_LED_PIN + ACT_BEEP_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(ACT_PORT, &GPIO_InitStruct);
   
@@ -113,7 +114,7 @@ void GPIO_Init(void)
   
 /* // IN
   GPIO_InitStruct.Pin = B1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
+  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISGPIO_MODE_INPUTING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
 */
@@ -296,5 +297,27 @@ void Process_Tamper(void)
   ////}  
 
   tamper_state = tmp_tamper;// актуализируем состояние защелки
+
+}
+
+
+
+// 
+//    U_in = (U_adc *3.3)/4096     * (1/0.0996)
+//
+//    ERROR = U < 9 В
+
+//  в единицах АЦП =>    123.6247*U_in = U_adc
+//  1112 ед. АЦП соотв. 9 В
+
+#define CRITICAL_U_POWER_ADC 1112
+
+unsigned char LowPower(void)
+{
+  unsigned char res = 0;
+  
+  if (U_Power<(CRITICAL_U_POWER_ADC)) res = 1; 
+  
+  return res;
 
 }

@@ -11,6 +11,7 @@
 #include "osdp_executor.h"
 //#include <string.h>
 #include "spi.h"  
+#include "variables.h"  
 
 
 #define TIME_RESET_UART (10UL*60UL*1000UL)
@@ -153,6 +154,12 @@ void Process_OFF_LEDS(void)
 }
 
 
+  unsigned char need_b_1=0;
+  unsigned char need_b_0=0;
+
+
+  
+ ////// const char logo[] = PROGRAM_STRING;
 
 void main(void)
 {
@@ -181,6 +188,8 @@ void main(void)
   
   Init_ADC();
 
+  Init_SPI();
+  
   
   //ReInit_UART3(New_BaudRate[0]);
   //ReInit_UART4(New_BaudRate[1]);
@@ -208,7 +217,8 @@ void main(void)
   LED_CONTROL(SYSTEM_LED_COLOR_GREEN,SYSTEM_LED_CHANNEL2,SYSTEM_LED_OFF);
     
     
-  
+  BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_OFF);
+  BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_OFF);
   
   Start_LED_Indication();
   
@@ -216,11 +226,21 @@ void main(void)
   
   GetAddress();
   
-  
 
   while (1)
   {
     
+    if (need_b_1)
+    {
+    need_b_1 = 0;
+    BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_ON);
+    }  
+    
+    if (need_b_0)
+    {
+    need_b_0 = 0;
+    BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_OFF);
+    }  
     
     /*
     if (Responce)
@@ -267,6 +287,16 @@ void main(void)
     
     // -------------------------------------------------------------------------
     Process_Tamper(); // наблюдение за тампером
+    // -------------------------------------------------------------------------
+
+
+    // -------------------------------------------------------------------------
+    Process_SPI();
+    // -------------------------------------------------------------------------
+    
+    
+    // -------------------------------------------------------------------------
+    Process_ADC();
     // -------------------------------------------------------------------------
     
     

@@ -6,9 +6,11 @@
 // ********************************************************  //
 #include "25LC1024.h"
 #include "spi.h"
+#include "stm32f0xx_hal.h"
 
 #include "bits.h"
 
+#include "system.h"
 
 #define PAGE_SIZE (256L)
 #define SECTOR_SIZE (16L*PAGE_SIZE)		// 4096L
@@ -24,9 +26,13 @@
 
 //#define DELAYFM for(unsigned short i=0;i<0x0FFF;i++);
 //#define DELAYFM for(unsigned short i=0;i<0x0F;i++);
-#define DELAYFM
+#define DELAYFM Delay(6)
 
-// OP-codes для работы с памятью 25LC1024
+
+
+
+
+  // OP-codes для работы с памятью 25LC1024
 #define EEPROM_READ  0x03
 #define EEPROM_WRITE 0x02
 #define EEPROM_WREN  0x06
@@ -45,31 +51,26 @@
 
 
 
-
-// ----------------- 25LC1024 functions ----------------------------------------
-
-void ReadData(unsigned long adr, unsigned char* buf, unsigned long lng); 
-void WriteData(unsigned long adr, unsigned char* buf, unsigned long lng);
-void WREN(void);
-void WRDIS(void);
-unsigned char ReadStatusReg(void);
-unsigned char Busy(void);
-void WriteStatusReg(unsigned char sr);
-void PageErase(unsigned long adr);
-void SectorErase(unsigned long adr);
-void ChipErase(void);
-
-
 // -----------------------------------------------------------------------------
 // Read data from memory array beginning at selected address
 // -----------------------------------------------------------------------------
 void ReadData(unsigned long adr, unsigned char* buf, unsigned long lng)
 {
    // 0. CS on
+   CS_ON(); 
    // 1. send EEPROM_READ
+   SPI1_Write(EEPROM_READ);
    // 2. send 24-bit adr
+   SPI1_Write((adr&0x00FF0000)>>16);
+   SPI1_Write((adr&0x0000FF00)>>8);
+   SPI1_Write((adr&0x000000FF));
    // 3. собственно сам read - бесконечно по кругу, если надо
+   for (unsigned long iii = 0; iii<lng; iii++)
+   {
+     buf[iii] = SPI1_Read();
+   }  
    // 4. CS off
+   CS_OFF(); 
 }
 // -----------------------------------------------------------------------------
 
@@ -79,14 +80,36 @@ void ReadData(unsigned long adr, unsigned char* buf, unsigned long lng)
 // -----------------------------------------------------------------------------
 void WriteData(unsigned long adr, unsigned char* buf, unsigned long lng)
 {
-  // 0. CS on
-  // 1. WREN();
+  // 0. WREN();
+  WREN();
+
+
+  DELAYFM;
+
+
+  // 1. CS on
+  CS_ON(); 
   // 2. send EEPROM_WRITE
+  SPI1_Write(EEPROM_WRITE);
   // 3. send adr
+  SPI1_Write((adr&0x00FF0000)>>16);
+  SPI1_Write((adr&0x0000FF00)>>8);
+  SPI1_Write((adr&0x000000FF));
   // 4. write array
-  // 5. WRDIS();
-  // 6. CS off
+  for (unsigned long iii = 0; iii<lng; iii++ )
+  {
+    SPI1_Write(buf[iii]);
+  }  
+  // 5. CS off
+  CS_OFF();
   
+  DELAYFM;
+  
+  
+  // 6. WRDIS();
+  WRDIS();
+  
+
 }
 // -----------------------------------------------------------------------------
 
@@ -94,8 +117,13 @@ void WriteData(unsigned long adr, unsigned char* buf, unsigned long lng)
 // Set the write enable latch (enable write operations)
 // -----------------------------------------------------------------------------
 void WREN(void)
-{// CS already on
+{
+  // CS
+  CS_ON(); 
   // send EEPROM_WREN
+  SPI1_Write(EEPROM_WREN);
+  // CS
+  CS_OFF(); 
 }
 // -----------------------------------------------------------------------------
 
@@ -103,8 +131,13 @@ void WREN(void)
 // Reset the write enable latch (disable write operations)
 // -----------------------------------------------------------------------------
 void WRDIS(void)
-{ // CS already on
+{ 
+  // CS 
+  CS_ON(); 
   // send EEPROM_WRDI
+  SPI1_Write(EEPROM_WRDI);
+  // CS
+  CS_OFF(); 
 }
 // -----------------------------------------------------------------------------
 
@@ -156,11 +189,23 @@ void WriteStatusReg(unsigned char sr)
 // -----------------------------------------------------------------------------
 void PageErase(unsigned long adr)
 {
+
+  // send WREN
+  WREN();
+
+ DELAYFM;
+
   // CS on
+  CS_ON();
   // send EEPROM_PE
+  SPI1_Write(EEPROM_PE);
   // send adr 24-bit
-  // wait 6 ms  
+  SPI1_Write((adr&0x00FF0000)>>16);
+  SPI1_Write((adr&0x0000FF00)>>8);
+  SPI1_Write((adr&0x000000FF));
+  
   // CS off
+  CS_OFF();
 }
 // -----------------------------------------------------------------------------
 
@@ -169,11 +214,24 @@ void PageErase(unsigned long adr)
 // -----------------------------------------------------------------------------
 void SectorErase(unsigned long adr)
 {
+  // send WREN
+  WREN();  
+
+  DELAYFM;
+  
   // CS on
+  CS_ON();
   // send EEPROM_SE
+  SPI1_Write(EEPROM_SE);
   // send adr 24-bit
+  SPI1_Write((adr&0x00FF0000)>>16);
+  SPI1_Write((adr&0x0000FF00)>>8);
+  SPI1_Write((adr&0x000000FF));
   // wait 10 ms
+  
+  
   // CS off
+  CS_OFF();
 
 }
 // -----------------------------------------------------------------------------
@@ -184,11 +242,19 @@ void SectorErase(unsigned long adr)
 // -----------------------------------------------------------------------------
 void ChipErase(void)
 {
+
+  // send WREN
+  WREN();  
+
+  DELAYFM;
+
   // CS on
+  CS_ON();
   // send EEPROM_CE
-  // send adr 24-bit
-  // wait 10 ms
+  SPI1_Write(EEPROM_CE);
+
   // CS off
+  CS_OFF();
 
 }
 // -----------------------------------------------------------------------------

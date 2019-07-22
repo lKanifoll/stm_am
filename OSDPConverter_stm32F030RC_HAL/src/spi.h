@@ -9,24 +9,22 @@ extern "C" {
   
   
 #define CS_PORT GPIOA  
-#define CS_PIN  GPIO_PIN_4    
+#define CS_PIN  GPIO_PIN_3    
   
 #define CS_ON()  HAL_GPIO_WritePin(CS_PORT, CS_PIN, GPIO_PIN_RESET) 
 #define CS_OFF() HAL_GPIO_WritePin(CS_PORT, CS_PIN, GPIO_PIN_SET)   
   
   
+void Init_SPI(void);  
   
+void SPI1_Write(unsigned short bb);
+unsigned short SPI1_Read(void);  
   
-/*
 
-void Init_SPI_FRAM_keyb(void);
-void ReInit_SPI_FRAM(void);
-void ReInit_SPI_keyb(void);
-void SPI_Write(unsigned char bb);
-unsigned char SPI_Read(void);
 
-unsigned char SPI_Read_Empty(void);// пустое чтение
-*/
+void Process_SPI(void);
+
+
 
 #ifdef __cplusplus
 }

@@ -11,6 +11,10 @@ extern unsigned long led_fase[READER_CHANNELS];
 
 
 
+extern  unsigned long buz_time[READER_CHANNELS]; 
+
+
+
 extern unsigned long out_temp_time[READER_CHANNELS];
 
 void Process_Executor(void);

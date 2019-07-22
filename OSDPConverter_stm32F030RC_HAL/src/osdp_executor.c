@@ -13,6 +13,9 @@
 #include "flash.h"
 
 
+#include "adc.h"
+
+
 unsigned long led_time[READER_CHANNELS] = {0,0}; 
 unsigned long led_temp_time[READER_CHANNELS] = {0,0}; 
 unsigned long led_time_limit[READER_CHANNELS] = {0,0}; 
@@ -25,9 +28,7 @@ unsigned long buz_fase[READER_CHANNELS] = {0,0};
 
 
 
-unsigned long out_temp_time[READER_CHANNELS] = {0,0}; 
-
-
+unsigned long out_temp_time[READER_CHANNELS] = {0,0};
 
 
 
@@ -193,7 +194,10 @@ void Process_Executor(void)
       if (BuzzerSettings[iii].Count)
       {
           BuzzerSettings[iii].Count--;
-          if (!BuzzerSettings[iii].Count) BuzzerSettings[iii].Tone = BUZ_NO_TONE;
+          if (!BuzzerSettings[iii].Count) {
+                                            BuzzerSettings[iii].Tone = BUZ_NO_TONE;
+                                            buz_time[iii] = 0;
+                                          } 
       } 
       
       buz_time_limit[iii] = BuzzerSettings[iii].Time_ON * 100UL;
@@ -306,4 +310,52 @@ void Process_Executor(void)
   
   
   
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  // ---------------------------------------------------------------------------
+  // --------------------- INPUTS ----------------------------------------------
+  
+  if (success_measurement>=2)
+  {
+
+    for (unsigned char iii = 0; iii<COUNT_DI; iii++)
+    {
+      if (Istatr.di[iii] != back_Istatr.di[iii])
+      {
+        Polling_Reason.ai = 1;
+     
+        for (unsigned char jjj = 0; jjj<COUNT_DI; jjj++)
+        toOSDP_Istatr.di[jjj] = Istatr.di[jjj];   
+
+        break;
+      }
+    }    
+    
+    
+
+    
+  
+  }
+
+  for (unsigned char iii = 0; iii<COUNT_DI; iii++)
+    back_Istatr.di[iii] = Istatr.di[iii];   
+  
+  
+  
+  
+  
+ // ---------------------------------------------------------------------------- 
 }

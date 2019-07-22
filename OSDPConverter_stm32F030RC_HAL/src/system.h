@@ -46,7 +46,7 @@
    
    
    
-#define LowPower() 0
+
 
 #define A0_PIN GPIO_PIN_3
 #define A1_PIN GPIO_PIN_4
@@ -203,6 +203,9 @@ void Delay(unsigned long ms);
 
 
 void Process_Tamper(void);
+
+
+unsigned char LowPower(void);
 
 #ifdef __cplusplus
 }
