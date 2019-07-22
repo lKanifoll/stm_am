@@ -3,7 +3,8 @@
 #include "osdp_server.h"
 #include "uart.h"
 #include "flash.h"
-
+#include "osdp_global.h"
+#include "adc.h"
 
 
 
@@ -30,4 +31,53 @@ void Process_Executor(void)
     Save_Settings();
   }
   // ---------------------------------------------------------------------------  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  // ---------------------------------------------------------------------------
+  // --------------------- INPUTS ----------------------------------------------
+  
+  if (success_measurement>=2)
+  {
+
+    for (unsigned char iii = 0; iii<COUNT_DI; iii++)
+    {
+      if (Istatr.di[iii] != back_Istatr.di[iii])
+      {
+        Polling_Reason.ai = 1;
+     
+        for (unsigned char jjj = 0; jjj<COUNT_DI; jjj++)
+        toOSDP_Istatr.di[jjj] = Istatr.di[jjj];   
+
+        break;
+      }
+    }    
+    
+    
+
+    
+  
+  }
+
+  for (unsigned char iii = 0; iii<COUNT_DI; iii++)
+    back_Istatr.di[iii] = Istatr.di[iii];   
+  
+  
+  
+  
+  
+  
+  
+  
+  
 }// Process

@@ -90,6 +90,10 @@ void main(void)
   GPIO_Init();
 
   
+  RASPBERRY_GPIO11_RESET();
+  RASPBERRY_GPIO27_RESET();
+  
+  
   Start_LED_Indication();
   
   Init_ADC();
@@ -154,12 +158,20 @@ void main(void)
     */
     
     
+   // Если нет питания - сигнализируем Малинке
+    if (LowPower()) {RASPBERRY_GPIO11_SET();} else {RASPBERRY_GPIO11_RESET();} 
+   // --------
+    
+    
    Process_LED();
     
-   //Process_Serial();
+   // -------- //Process_Serial();
 
    Process_Executor();
 
+   Process_ADC();
+   
+   
    
    
   if (gCompletePacket1) // пакет из UART1

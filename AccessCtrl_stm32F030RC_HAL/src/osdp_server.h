@@ -39,6 +39,42 @@ extern WORD  g_OSDPBufCNT4;
 void Process_OSDP(unsigned char* buf, unsigned short* buflng, unsigned char* nonZeroAdr);
 void Init_Process_OSDP(void);
 
+
+
+#define COUNT_DI 2
+
+// -----------------------------------------------------------------------------
+// “аблица соответстви€
+// Sens1 = 0 , Sens2 = 1
+//     PA4        PA5   
+//     AI4        AI5   
+// -----------------------------------------------------------------------------
+
+
+// так договорились
+#define ISTATR_BUF_IND_SENS1 0
+#define ISTATR_BUF_IND_SENS2 1
+
+
+#define ISTATR_BUF_IND_AI4 ISTATR_BUF_IND_SENS1
+#define ISTATR_BUF_IND_AI5 ISTATR_BUF_IND_SENS2
+
+
+
+
+
+typedef struct
+{
+  BYTE di[COUNT_DI];
+
+}TIstatr;
+extern TIstatr Istatr;
+
+extern TIstatr back_Istatr;
+extern TIstatr toOSDP_Istatr;
+
+
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

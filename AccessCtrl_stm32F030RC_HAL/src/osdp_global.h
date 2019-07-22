@@ -97,6 +97,23 @@
 
    
    
+   
+typedef struct
+{
+//  BYTE card[READER_CHANNELS];// появи
+  
+  BYTE ai;
+  
+//  BYTE tamper;
+//  BYTE tamper_state;
+
+//  BYTE relay;
+//  BYTE relay_onoff[READER_CHANNELS];
+  
+}TPolling_Reason;  
+
+extern TPolling_Reason Polling_Reason;   
+   
 
 #ifdef __cplusplus
 }

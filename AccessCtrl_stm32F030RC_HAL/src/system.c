@@ -3,6 +3,7 @@
 #include "stm32f0xx_it.h"
 
 #include "uart.h"
+#include "adc.h"
 
 volatile unsigned long GlobalTime = 0UL;
 volatile unsigned long long GlobalTime10us = 0UL;
@@ -28,7 +29,12 @@ void Delay(unsigned long ms)
 void GPIO_Init(void)
 {
 
+  GPIO_InitTypeDef GPIO_InitStruct;
 
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  
+  
   /* GPIO Ports Clock Enable */
 //  __HAL_RCC_GPIOC_CLK_ENABLE();
 //  __HAL_RCC_GPIOA_CLK_ENABLE();
@@ -36,10 +42,8 @@ void GPIO_Init(void)
 
   
   { // для лампочек - временно
-      GPIO_InitTypeDef GPIO_InitStruct;
+      
   
-      __HAL_RCC_GPIOA_CLK_ENABLE();
-      __HAL_RCC_GPIOB_CLK_ENABLE();
     
     // PA1
     GPIO_InitStruct.Pin = GPIO_PIN_1;
@@ -56,6 +60,15 @@ void GPIO_Init(void)
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);    
     
   }
+  
+  
+  // для связи с распберри
+    GPIO_InitStruct.Pin = RASPBERRY_GPIO11_PIN + RASPBERRY_GPIO27_PIN;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(RASPBERRY_GPIO_PORT, &GPIO_InitStruct);    
+  
   
   
 }
@@ -137,5 +150,30 @@ void SwitchOnLEDs()
   UART3_TX_ON();
 }
 // -----------------------------------------------------------------------------
+
+
+
+
+
+// 
+//    U_in = (U_adc *3.3)/4096     * (1/0.0996)
+//
+//    ERROR = U < 9 В
+
+//  в единицах АЦП =>    123.6247*U_in = U_adc
+//  1112 ед. АЦП соотв. 9 В
+
+#define CRITICAL_U_POWER_ADC 1112
+
+unsigned char LowPower(void)
+{
+  unsigned char res = 0;
+  
+  if (U_Power<(CRITICAL_U_POWER_ADC)) res = 1; 
+  
+  return res;
+
+}
+
 
 

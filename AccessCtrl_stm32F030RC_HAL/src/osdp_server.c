@@ -71,7 +71,12 @@ BYTE buf_ptr = 0;
 //------------------------------------------------------------------------------
 
 
+TIstatr Istatr;
+TIstatr back_Istatr;
+TIstatr toOSDP_Istatr;
 
+
+TPolling_Reason Polling_Reason;   
 
 // ------------------ FOR EXECUTOR -------------------------------
 BYTE need_baudrate[2] = {0,0};
@@ -269,6 +274,9 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
   {
     case osdp_POLL:  
       
+              if (Polling_Reason.ai) {server_osdp_ISTATR(buf, buflng);Polling_Reason.ai=0;break;}
+
+      
               server_osdp_ACK(buf, buflng);
               
               
@@ -462,18 +470,28 @@ void server_osdp_LSTATR(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_ISTATR(BYTE* buf, WORD* lng)
 {
-/*
-	*lng = 0x;	
+
+          TIstatr* tmp;
+  
+        if (Polling_Reason.ai) {tmp = &toOSDP_Istatr;} else {tmp = &Istatr;}
+  
+  
+	*lng = 0x08 + COUNT_DI;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
 	buf[2] = LOBYTE(*lng);	
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-	buf[5] = osdp_;
-*/
+	buf[5] = osdp_ISTATR;
+        
+        for (unsigned char iii = 0; iii<COUNT_DI; iii++)        
+        {
+          buf[6 + iii] = tmp->di[iii];
+        }  
 
-  server_osdp_ACK(buf,lng);	
+
+//  server_osdp_ACK(buf,lng);	
 	
 }
 // ----------------------------------
@@ -560,9 +578,9 @@ void osdp_Executor(BYTE* buf, WORD lng)
 	case osdp_COMSET:
         { 
                      unsigned long br;
-                     unsigned char port;
+                     //unsigned char port;
 	             //OSDP_LOCAL_ADDR = buf[6]; // запрещаем редактировать адрес - у нас есть DIP-переключатели
-                     port = buf[6];
+                     //port = buf[6];
                      br= (DWORD)buf[7] + ((DWORD)buf[8] << 8) + ((DWORD)buf[9] << 16) + ((DWORD)buf[10] << 24);
                      New_BaudRate = br;
                      if (!(

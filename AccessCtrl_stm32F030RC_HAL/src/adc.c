@@ -2,13 +2,26 @@
 
 #include "stm32f0xx_hal.h"
 
+#include "osdp_server.h"
 
 
 #define NUMBER_OF_ADC_CHANNEL 3
 
+
+#define ADC_BUF_IND_AI0 0 
+#define ADC_BUF_IND_AI4 1
+#define ADC_BUF_IND_AI5 2
+
+
+unsigned short U_Power = 0xFFFF;
+
+
 unsigned short ADC_Array[NUMBER_OF_ADC_CHANNEL] = {0,0,0};
 unsigned long CurrentChannel = 0;
 
+unsigned short ADC_complete = 0;
+
+unsigned char success_measurement = 0;
 
 
 
@@ -24,47 +37,57 @@ void DisableADC(void);
 
 
 
-
 void Init_ADC(void)
 {
+  __HAL_RCC_ADC1_CLK_ENABLE();// предвключение, чтоб CR=0
  
-
-  __HAL_RCC_ADC1_CLK_ENABLE();
-  __HAL_RCC_DMA1_CLK_ENABLE();
-
+    ADC1->CR = 0;
+    
+    CurrentChannel = 0; // Initializes the CurrentChannel 
+    
+    // ножки
     ConfigureGPIOforADC();
+    
+    // CLK Enable (но мы то знаем, что выше мы уже)
     SetClockForADC();
+    // тут весь конфиг
     ConfigureADC();
+    // при выключеном АЦП производим калибровку
     CalibrateADC();
+    // включаем АЦП
     EnableADC();
-    CurrentChannel = 0; /* Initializes the CurrentChannel */
+    // Запускаем конверсию (если я ничего не сломал, то она бесконечная)    
     ADC1->CR |= ADC_CR_ADSTART; /* start the ADC conversions */
 
- 
-  
+    
+    
 }
-
 
 void  ConfigureGPIOforADC(void)
 {
   GPIO_InitTypeDef    GPIO_InitStruct;
  
   __HAL_RCC_GPIOA_CLK_ENABLE();  
-
-    // PA
+  
+  
+    // PA 0,4,5
     GPIO_InitStruct.Pin = GPIO_PIN_0 + GPIO_PIN_4 + GPIO_PIN_5;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
+
+
 }
+
 
 void SetClockForADC(void)
 {
-  /* (1) Enable the peripheral clock of the ADC and SYSCFG */
-  RCC->APB2ENR |= RCC_APB2ENR_ADC1EN | RCC_APB2ENR_SYSCFGEN; /* (1) */
+  // (1) Enable the peripheral clock of the ADC and SYSCFG 
+  RCC->APB2ENR |= RCC_APB2ENR_ADC1EN | RCC_APB2ENR_SYSCFGEN; 
 }
+
 
 void  CalibrateADC(void)
 {
@@ -99,13 +122,13 @@ void  CalibrateADC(void)
    }
    while ((ADC1->CR & ADC_CR_ADEN) != 0)
    {
-   /* For robust implementation, add here time-out management */
+      /* For robust implementation, add here time-out management */
    }
    ADC1->CFGR1 &= ~ADC_CFGR1_DMAEN; /* (3) */
    ADC1->CR |= ADC_CR_ADCAL; /* (4) */
    while ((ADC1->CR & ADC_CR_ADCAL) != 0) /* (5) */
    {
-   /* For robust implementation, add here time-out management */
+      /* For robust implementation, add here time-out management */
    }
   
   
@@ -115,7 +138,7 @@ void  CalibrateADC(void)
 
 void ConfigureADC(void)
 {
-   /* (1) Select HSI16 by writing 00 in CKMODE (reset value) */ 
+  /* (1) Select HSI16 by writing 00 in CKMODE (reset value) */ 
   /* (2) Select the continuous mode and scanning direction */
   /* (3) Select CHSEL4, CHSEL9 and CHSEL17 */
   /* (4) Select a sampling mode of 111 i.e. 239.5 ADC clk to be greater than 5 us */
@@ -124,19 +147,20 @@ void ConfigureADC(void)
   //ADC1->CFGR2 &= ~ADC_CFGR2_CKMODE; /* (1) */
   
   // Wait conversion mode + Continuous mode + Scan sequence direction
-  ADC1->CFGR1 |= ADC_CFGR1_WAIT |ADC_CFGR1_CONT | ADC_CFGR1_SCANDIR; /* (2) */
+  ADC1->CFGR1 |= ADC_CFGR1_WAIT | ADC_CFGR1_CONT ;//| ADC_CFGR1_SCANDIR; /* (2) */
   
-  // каналы   - количество NUMBER_OF_ADC_CHANNEL
-  ADC1->CHSELR = ADC_CHSELR_CHSEL0 | ADC_CHSELR_CHSEL4 | ADC_CHSELR_CHSEL5;             /* (3) */
+  // каналы  - количество NUMBER_OF_ADC_CHANNEL (сами задали, исходя из схемы)
+  ADC1->CHSELR = ADC_CHSELR_CHSEL0  | ADC_CHSELR_CHSEL4 | ADC_CHSELR_CHSEL5; /* (3) */
  
   // sampling time
   ADC1->SMPR |= ADC_SMPR_SMP_0 | ADC_SMPR_SMP_1 | ADC_SMPR_SMP_2; /* (4) */
   
   // end of conversion interrupt + overrun inteerrupt + end of conversion sequence einterrupt
-  ADC1->IER = ADC_IER_EOCIE | ADC_IER_EOSEQIE | ADC_IER_OVRIE; /* (5) */
+  ADC1->IER = ADC_IER_EOCIE | ADC_IER_EOSEQIE;// | ADC_IER_OVRIE; /* (5) */
+
   
   // V ref int enable
-  ADC->CCR |= ADC_CCR_VREFEN; /* (6) */
+  //ADC->CCR |= ADC_CCR_VREFEN; /* (6) */
 
   /* Configure NVIC for ADC */
   /* (1) Enable Interrupt on ADC */
@@ -192,36 +216,107 @@ void DisableADC(void)
 
 void ADC1_IRQHandler(void)
 {
- // ADC_Array[0] = ADC1->DR; 
-  if ((ADC1->ISR & (ADC_ISR_EOC | ADC_ISR_EOSEQ | ADC_ISR_OVR)) == 0) /* Check if one the expected flag is set */
+  
+  if ((ADC1->ISR & (ADC_ISR_EOC | ADC_ISR_EOSEQ | ADC_ISR_OVR)) == 0) // Check if one the expected flag is set 
   {
-    //error |= ERROR_UNEXPECTED_ADC_IT; /* Report an error */
+    //error |= ERROR_UNEXPECTED_ADC_IT; // Report an error 
   }
   else
   {
-    if ((ADC1->ISR & ADC_ISR_OVR) != 0)  /* Check OVR has triggered the IT */
+    if ((ADC1->ISR & ADC_ISR_OVR) != 0)  // Check OVR has triggered the IT
     {
-      ADC1->ISR |= ADC_ISR_EOC | ADC_ISR_EOSEQ | ADC_ISR_OVR; /* Clear all pending flags */
-      ADC1->CR |= ADC_CR_ADSTP; /* Stop the sequence conversion */
-      /* the data in the DR is considered as not valid */
+      ADC1->ISR |= ADC_ISR_EOC | ADC_ISR_EOSEQ | ADC_ISR_OVR; // Clear all pending flags 
+      ADC1->CR |= ADC_CR_ADSTP; // Stop the sequence conversion 
+      // the data in the DR is considered as not valid 
     }
     else
     {
-      if ((ADC1->ISR & ADC_ISR_EOC) != 0)  /* Check EOC has triggered the IT */
+      if ((ADC1->ISR & ADC_ISR_EOC) != 0)  // Check EOC has triggered the IT 
       {
-        ADC_Array[CurrentChannel] = ADC1->DR; /* Read data and clears EOC flag */
-        CurrentChannel++;  /* Increment the index on ADC_array */        
+      //  ADC_Array[CurrentChannel] = ADC1->DR; // Read data and clears EOC flag 
+      //  CurrentChannel++;  // Increment the index on ADC_array         
+        __NOP(); // тут ставить брейкпоинт
+        ADC_Array[CurrentChannel++] = ADC1->DR; 
       }
-      if ((ADC1->ISR & ADC_ISR_EOSEQ) != 0)  /* Check EOSEQ has triggered the IT */
+      if ((ADC1->ISR & ADC_ISR_EOSEQ) != 0)  // Check EOSEQ has triggered the IT
       {
-        ADC1->ISR |= ADC_ISR_EOSEQ; /* Clear the pending bit */
-        CurrentChannel = 0; /* Reinitialize the CurrentChannel */
+        ADC1->ISR |= ADC_ISR_EOSEQ; // Clear the pending bit
+        CurrentChannel = 0; // Reinitialize the CurrentChannel
+        ADC_complete = 1;
        
       }
+       
     }
   }
 
 }
 
 
+// обрыв
+#define ADC_SENS_BREAK     ((0*4096)/3.3)
+#define VAL_SENS_BREAK 3
+// все норм 
+#define ADC_SENS_GOOD      ((1.95*4096)/3.3)
+#define VAL_SENS_GOOD 0
+// КЗ
+#define ADC_SENS_SHORTCUT  ((3.3*4096)/3.3)
+#define VAL_SENS_SHORTCUT 2
 
+
+
+#define DELTA_ADC 100
+
+unsigned char Validate_SENS(unsigned short input)
+{
+  unsigned char res = 0;
+  
+  if (input<(ADC_SENS_BREAK + DELTA_ADC))
+  {
+    res = VAL_SENS_BREAK; 
+  }  
+  else
+  {
+    if ((input>(ADC_SENS_GOOD - DELTA_ADC))&&(input<(ADC_SENS_GOOD + DELTA_ADC)))
+    {
+      res = VAL_SENS_GOOD; 
+    }  
+    else
+    {
+      if ((input>(ADC_SENS_SHORTCUT - DELTA_ADC))&&(input<(ADC_SENS_SHORTCUT + DELTA_ADC)))
+      {
+        res = VAL_SENS_SHORTCUT;
+      }
+    }   
+  }  
+
+    
+  return res;
+  
+}
+
+
+
+
+
+
+void Process_ADC(void)
+{
+  
+  if (ADC_complete)
+  {
+    ADC_complete = 0;
+ 
+    
+    //sens
+//    Istatr.di[ISTATR_BUF_IND_AI8]  = Validate(VALIDATE_TYPE_SENS , ADC_Array[ADC_BUF_IND_AI0]);
+    //exit
+    Istatr.di[ISTATR_BUF_IND_AI4] = Validate_SENS(ADC_Array[ADC_BUF_IND_AI4]);
+    // door
+    Istatr.di[ISTATR_BUF_IND_AI5] = Validate_SENS(ADC_Array[ADC_BUF_IND_AI5]);
+
+    
+    if (success_measurement < 2) {success_measurement++;}
+    
+  }  
+  
+}
