@@ -194,11 +194,7 @@ void Process_Executor(void)
       if (BuzzerSettings[iii].Count)
       {
           BuzzerSettings[iii].Count--;
-          if (!BuzzerSettings[iii].Count) {
-                                            BuzzerSettings[iii].Tone = BUZ_NO_TONE;
-                                            buz_time[iii] = 0;
-                                          } 
-      } 
+      }
       
       buz_time_limit[iii] = BuzzerSettings[iii].Time_ON * 100UL;
       buz_time[iii] = GetTickCount();
@@ -209,6 +205,17 @@ void Process_Executor(void)
      
       if (BuzzerSettings[iii].Time_OFF) BEEP_CONTROL(ch, SYSTEM_BEEP_OFF);
 
+      
+      if (!BuzzerSettings[iii].Count) {
+                                            BuzzerSettings[iii].Tone = BUZ_NO_TONE;
+                                            buz_time[iii] = 0;
+                                            
+                                            break;
+                                      } 
+       
+      
+      
+      
       buz_time_limit[iii] = BuzzerSettings[iii].Time_OFF * 100UL;
       buz_time[iii] = GetTickCount();
       buz_fase[iii] = 0;

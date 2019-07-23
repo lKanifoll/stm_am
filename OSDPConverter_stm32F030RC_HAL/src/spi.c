@@ -2,6 +2,8 @@
 #include "stm32f0xx_hal.h"
 //#include "system.h"
 #include "25LC1024.h"
+#include "system.h"
+
 
 #define SPI_PORT GPIOA
 #define SPI_PIN_SCK  GPIO_PIN_5
@@ -24,6 +26,13 @@ void Init_SPI(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(CS_PORT, &GPIO_InitStruct);    
+  
+  // NHOLD
+  GPIO_InitStruct.Pin = NHOLD_PIN;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(NHOLD_PORT, &GPIO_InitStruct);    
   
   
   // PA 5 6 7
@@ -95,11 +104,18 @@ unsigned char need_write_spi = 0;
 
 unsigned char read_spi = 0;        
 unsigned char need_read_spi = 0;
-        
+
+unsigned char spi0x29 = 0;        
+unsigned char need_read_id = 0;
+
+
         //unsigned long time_
 
 
 unsigned char tmpbuf[10];
+
+
+unsigned long time_spi = 0UL;
 
 
 void Process_SPI(void)
@@ -107,7 +123,7 @@ void Process_SPI(void)
 
   if (need_write_spi)
   {
-    need_write_spi = 0;
+    //need_write_spi = 0;
     
     tmpbuf[0] = 0x33; 
     WriteData(0,tmpbuf,1);
@@ -123,7 +139,15 @@ void Process_SPI(void)
   
   }  
 
-
+  
+  if (need_read_id)
+  if ((GetTickCount()-time_spi)>200UL)  
+  {
+    //need_read_id = 0;
+    time_spi = GetTickCount();
+    spi0x29 = Release_From_Deep_Power_Down_And_Electronic_Signature();
+  }  
+  
 
   
 }// Process

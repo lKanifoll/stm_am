@@ -176,7 +176,6 @@ void main(void)
 
   GPIO_Init();
 
-  CS_OFF();
   
   Load_Settings();
   
@@ -190,6 +189,8 @@ void main(void)
 
   Init_SPI();
   
+  CS_OFF();
+  NHOLDS_OFF();
   
   //ReInit_UART3(New_BaudRate[0]);
   //ReInit_UART4(New_BaudRate[1]);
@@ -218,7 +219,7 @@ void main(void)
     
     
   BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_OFF);
-  BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_OFF);
+  BEEP_CONTROL(SYSTEM_BEEP_CHANNEL2,SYSTEM_BEEP_OFF);
   
   Start_LED_Indication();
   
@@ -230,17 +231,8 @@ void main(void)
   while (1)
   {
     
-    if (need_b_1)
-    {
-    need_b_1 = 0;
-    BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_ON);
-    }  
-    
-    if (need_b_0)
-    {
-    need_b_0 = 0;
-    BEEP_CONTROL(SYSTEM_BEEP_CHANNEL1,SYSTEM_BEEP_OFF);
-    }  
+
+
     
     /*
     if (Responce)

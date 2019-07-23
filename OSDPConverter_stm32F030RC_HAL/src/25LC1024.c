@@ -26,7 +26,7 @@
 
 //#define DELAYFM for(unsigned short i=0;i<0x0FFF;i++);
 //#define DELAYFM for(unsigned short i=0;i<0x0F;i++);
-#define DELAYFM Delay(6)
+#define DELAYFM //Delay(6)
 
 
 
@@ -260,7 +260,29 @@ void ChipErase(void)
 // -----------------------------------------------------------------------------
 
 
-
+// -----------------------------------------------------------------------------
+unsigned char Release_From_Deep_Power_Down_And_Electronic_Signature(void)
+{
+  unsigned char signid = 0;
+  unsigned long adr = 0;
+  
+  CS_ON();
+  
+  DELAYFM;
+  
+  SPI1_Write(EEPROM_RDID);
+    
+  SPI1_Write((adr&0x00FF0000)>>16);
+  SPI1_Write((adr&0x0000FF00)>>8);
+  SPI1_Write((adr&0x000000FF));
+  
+  signid = SPI1_Read();
+  
+  CS_OFF();
+    
+  return signid;
+  
+}
 
 
 

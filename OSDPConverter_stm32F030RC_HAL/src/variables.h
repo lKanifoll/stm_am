@@ -9,7 +9,7 @@
 #define VENDOR 0x0013F440
 
 #define MODEL_NUMBER  0x0001
-#define MODEL_VERSION 0x0002
+#define MODEL_VERSION 0x0002 // версия платы
 
 
 #define PROGRAM_VERSION_MAJOR 0x00

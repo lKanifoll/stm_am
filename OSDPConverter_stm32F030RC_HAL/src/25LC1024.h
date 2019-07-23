@@ -21,6 +21,8 @@ void PageErase(unsigned long adr);
 void SectorErase(unsigned long adr);
 void ChipErase(void);
   
+
+unsigned char Release_From_Deep_Power_Down_And_Electronic_Signature(void);
   
 	
 	
