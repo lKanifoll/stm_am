@@ -309,6 +309,9 @@ void Process_ADC(void)
     
     //sens
 //    Istatr.di[ISTATR_BUF_IND_AI8]  = Validate(VALIDATE_TYPE_SENS , ADC_Array[ADC_BUF_IND_AI0]);
+    
+    U_Power = ADC_Array[ADC_BUF_IND_AI0];
+    
     //exit
     Istatr.di[ISTATR_BUF_IND_AI4] = Validate_SENS(ADC_Array[ADC_BUF_IND_AI4]);
     // door
