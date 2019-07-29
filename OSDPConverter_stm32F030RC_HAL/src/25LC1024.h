@@ -23,7 +23,7 @@ void ChipErase(void);
   
 
 unsigned char Release_From_Deep_Power_Down_And_Electronic_Signature(void);
-  
+unsigned char Read_Status_Register(void);  
 	
 	
 #ifdef __cplusplus

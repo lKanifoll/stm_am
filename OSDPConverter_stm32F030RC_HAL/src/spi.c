@@ -34,6 +34,7 @@ void Init_SPI(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(NHOLD_PORT, &GPIO_InitStruct);    
   
+
   
   // PA 5 6 7
   GPIO_InitStruct.Pin = SPI_PIN_SCK | SPI_PIN_MISO | SPI_PIN_MOSI;
@@ -52,8 +53,9 @@ void Init_SPI(void)
   SPI1->CR1 = SPI_CR1_MSTR | SPI_CR1_BR; // Master  + Baudrate PCLK/4
   SPI1->CR2 = SPI_CR2_DS_2 | SPI_CR2_DS_1 | SPI_CR2_DS_0; // Datasize 8 bits
   
-  SPI1->CR1 |= SPI_CR1_LSBFIRST ;
+  //SPI1->CR1 |= SPI_CR1_LSBFIRST ;
   SPI1->CR2 |= SPI_CR2_FRXTH ;
+  
   
   
   SPI1->CR2 |= SPI_CR2_SSOE; // no multi
@@ -108,6 +110,8 @@ unsigned char need_read_spi = 0;
 unsigned char spi0x29 = 0;        
 unsigned char need_read_id = 0;
 
+unsigned char sr = 0;
+unsigned char need_sr = 0;
 
         //unsigned long time_
 
@@ -116,6 +120,7 @@ unsigned char tmpbuf[10];
 
 
 unsigned long time_spi = 0UL;
+unsigned long time2_spi = 0UL;
 
 
 void Process_SPI(void)
@@ -123,18 +128,17 @@ void Process_SPI(void)
 
   if (need_write_spi)
   {
-    //need_write_spi = 0;
+    need_write_spi = 0;
     
     tmpbuf[0] = 0x33; 
     WriteData(0,tmpbuf,1);
   
   }  
+  
   if (need_read_spi)
   {
     need_read_spi = 0;
     
-    //SPI1_Write();
-    //read_spi = SPI1_Read();
     ReadData(0,tmpbuf,1);
   
   }  
@@ -149,5 +153,13 @@ void Process_SPI(void)
   }  
   
 
+  if (need_sr)
+  if ((GetTickCount()-time2_spi)>200UL)      
+  {
+    need_sr = 0;
+    time2_spi = GetTickCount();
+    sr  = Read_Status_Register();
+  
+  }  
   
 }// Process
