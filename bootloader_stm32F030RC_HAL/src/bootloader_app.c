@@ -26,9 +26,14 @@
 #define CMD_UPDATE_FIRMWARE_START               0x09
 #define CMD_UPDATE_FIRMWARE_NEXT                0x0A
 
-#define CMD_UPDATE_BOOTLOADER_PREPARE           0x0B
+
+#define CMD_UPDATE_BOOTLOADER_PAGELIST_ERASE    0x0B
 #define CMD_UPDATE_BOOTLOADER_START             0x0C
 #define CMD_UPDATE_BOOTLOADER_NEXT              0x0D
+#define CMD_UPDATE_RAMBOOTLOADER_NEXT           0x0E
+#define CMD_UPDATE_BOOTLOADER_GOTO              0x0F
+
+
 // -----------------------------------------------------------------------------
 
 #define CMD_ACK  0x40
@@ -85,7 +90,14 @@ unsigned char bootloader_mode = 0;// режим работы бутлодера
 
 
 
+unsigned long BootLoader_Offset = 0;
+unsigned long BootLoader_MainAdr = 0;
+unsigned long BootLoader_GotoAdr = 0;
 
+
+// дл€ bootl
+void Jump_To_Adr(unsigned long gotoadr);
+unsigned char isCorrectBoot(unsigned long gotoadr);
 // -----------------------------------------------------------------------------
 // Ќа €дре M0 нет специального регистра дл€ указани€ смещени€ таблицы векторов прерывани€.
 // типа такого:
@@ -797,14 +809,59 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            break;
          }    
     // -----------------------------------------
+         
+         
+    // -----------------------------------------
+    // ѕерспективна€ система обновлени€ бутлодера (в смысле в перспективе)
+    // -----------------------------------------   
+    // -----------------------------------------
     // это хз как пока     
-    case CMD_UPDATE_BOOTLOADER_PREPARE:  
+    case CMD_UPDATE_BOOTLOADER_PAGELIST_ERASE:  
          {
            bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
 
-           Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           //Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           //UART_Send(buf, *buflng);
+           unsigned char count;
+           unsigned char tmpbuf[256];
+           
+           // ------------ защита ----------------------------------------------
+           if (  (p_data[0] == 0x00) 
+               ||(p_data[0] == 0xFF)
+               ||(p_data[0] != ~p_data[1])
+              )
+           {
+             Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+             UART_Send(buf, *buflng);
+             break;
+           }  
+           // ------------------------------------------------------------------
+           
+           count = p_data[2];
+           memcpy((void*)tmpbuf,(void*)&p_data[3],count);
+           
+           Ack(buf, buflng, RxHeader.addr);
            UART_Send(buf, *buflng);
-                      
+           
+           // ------------------------------------------------------------------
+           Stop_UARTS();
+           // ------------------------------------------------------------------
+           
+           Flash_Unlock(); 
+           for (unsigned char iii=0; iii<count; iii++)
+             //if ((tmpbuf[iii]>(BOOTLOADER_PAGES_COUNT-1))&&(tmpbuf[iii]<ALLOW_PAGES_COUNT)) 
+                 Flash_Erase_Page(BOOTLOADER_START_ADDRESS+PAGE_SIZE*tmpbuf[iii]); // проверка, чтобы не затерли бутлодер
+           Flash_Lock(); 
+
+           // ------------------------------------------------------------------
+           ReInit_UARTS(); 
+           // ------------------------------------------------------------------
+
+
+           
+           g_bootloader_error = BOOTLOADER_ERROR_NONE;
+             
+           
            break;
          }    
     // -----------------------------------------
@@ -813,8 +870,31 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
          {
            bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
            
-           Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           //Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           //UART_Send(buf, *buflng);
+           
+           // ------------ защита ----------------------------------------------
+           if (  (p_data[0] == 0x00) 
+               ||(p_data[0] == 0xFF)
+               ||(p_data[0] != ~p_data[1])
+              )
+           {
+             Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+             UART_Send(buf, *buflng);
+             break;
+           }  
+           // ------------------------------------------------------------------
+           
+           
+           
+           // пришел глобальный адрес дл€ начала прошивки
+           // запомнили его дл€ дальнейшей записи
+           memcpy((void*)&BootLoader_MainAdr,(void*)&p_data[2],4);
+
+           
+           Ack(buf, buflng, RxHeader.addr);
            UART_Send(buf, *buflng);
+
            
            break;
          }    
@@ -822,13 +902,122 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
     // это хз как пока     
     case CMD_UPDATE_BOOTLOADER_NEXT:  
          {
+           unsigned short lng;
+           unsigned short adr;
+           
            bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
 
-           Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           // ------------ защита ----------------------------------------------
+           if (  (p_data[0] == 0x00) 
+               ||(p_data[0] == 0xFF)
+               ||(p_data[0] != ~p_data[1])
+              )
+           {
+             Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+             UART_Send(buf, *buflng);
+             break;
+           }  
+           // ------------------------------------------------------------------
+           
+           
+           //Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           //UART_Send(buf, *buflng);
+           memcpy((void*)&adr,(void*)&p_data[2],2);
+           memcpy((void*)&lng,(void*)&p_data[4],2);
+           memcpy((void*)FlashBuf,(void*)&p_data[6],lng);
+           
+           __NOP();
+           
+           Ack(buf, buflng, RxHeader.addr);
            UART_Send(buf, *buflng);
-                      
+           
+           //if (!((Flash_Addr_Offset+adr)<MAIN_PROGRAM_START_ADDRESS))
+           {  
+             Flash_Unlock(); 
+             Flash_Write(BootLoader_MainAdr+adr,(unsigned char*)FlashBuf,lng);
+             Flash_Lock();
+           }   
+                  
+           
            break;
          }    
+    // -----------------------------------------
+    // это хз как пока     
+    case CMD_UPDATE_RAMBOOTLOADER_NEXT:  
+         {
+           unsigned short lng;
+           unsigned short adr;
+
+           bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
+
+           // ------------ защита ----------------------------------------------
+           if (  (p_data[0] == 0x00) 
+               ||(p_data[0] == 0xFF)
+               ||(p_data[0] != ~p_data[1])
+              )
+           {
+             Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+             UART_Send(buf, *buflng);
+             break;
+           }  
+           // ------------------------------------------------------------------
+           
+           
+           //Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           //UART_Send(buf, *buflng);
+           memcpy((void*)&adr,(void*)&p_data[2],2);
+           memcpy((void*)&lng,(void*)&p_data[4],2);
+           memcpy((void*)FlashBuf,(void*)&p_data[6],lng);
+           
+           __NOP();
+           
+           Ack(buf, buflng, RxHeader.addr);
+           UART_Send(buf, *buflng);
+           
+           // копируем пам€ть             
+           memcpy((void*)((unsigned long*)(BootLoader_MainAdr+adr)),(void*)FlashBuf,lng);  
+                  
+           
+           break;
+         }    
+         
+    // -----------------------------------------
+    // это хз как пока     
+    case CMD_UPDATE_BOOTLOADER_GOTO:  
+         {
+           bootloader_mode = MODE_WAITING_UPDATE_BOOTLOADER;
+
+           //Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+           //UART_Send(buf, *buflng);
+
+           // ------------ защита ----------------------------------------------
+           if (  (p_data[0] == 0x00) 
+               ||(p_data[0] == 0xFF)
+               ||(p_data[0] != ~p_data[1])
+              )
+           {
+             Nack(buf, buflng, RxHeader.addr, NACK_REASON_UNKNOWN_CMD);
+             UART_Send(buf, *buflng);
+             break;
+           }  
+           // ------------------------------------------------------------------
+           
+           
+           
+           memcpy((void*)&BootLoader_GotoAdr,(void*)&p_data[2],4);
+           
+           Ack(buf, buflng, RxHeader.addr);
+           UART_Send(buf, *buflng);
+           
+           if (isCorrectBoot(BootLoader_GotoAdr))
+           Jump_To_Adr(BootLoader_GotoAdr);
+           else {g_bootloader_error = BOOTLOADER_ERROR_CRC;}
+           break;
+           
+           
+           break;
+         }    
+
     // -----------------------------------------
     default:
          {
@@ -848,4 +1037,60 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
 }// void Process_Bootloader(void)
 
 
+
+
+
+
+void Jump_To_Adr(unsigned long gotoadr)
+{
+    __disable_irq();
+     //вырубаем Systick
+     SysTick->CTRL = 0;
+     SysTick->LOAD = 0;
+     SysTick->VAL  = 0;
+
+
+     HAL_RCC_DeInit();
+     HAL_DeInit();
+  
+    
+     typedef void (*pFunction)(void);
+  
+     uint32_t  JumpAddress = *(__IO uint32_t*)(gotoadr + 4);
+     pFunction pJump_To_Application = (pFunction)JumpAddress;
+    
+     //Remap_Table
+     memcpy((void*)RAM_START_ADDR, (const void*)gotoadr, (COUNT_INTERRUPTS*4UL));
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    __HAL_SYSCFG_REMAPMEMORY_SRAM();
+    
+
+    
+    __set_MSP(*(__IO uint32_t*)gotoadr);
+    
+     pJump_To_Application();
+ 
+  
+}
+
+
+
+unsigned char isCorrectBoot(unsigned long gotoadr) 
+{
+  
+  uint32_t* read_crc;
+  uint32_t calculated_crc; 
+  
+  // Flash_Read(MAIN_PROGRAM_STOP_ADDRESS-3,&read_crc,4);
+  read_crc =(uint32_t*)(gotoadr + BOOTLOADER_MAX_SIZE-3); 
+  
+  __NOP();
+  
+  calculated_crc = calcCrc32((uint8_t*)gotoadr,(BOOTLOADER_MAX_SIZE - 3)); //
+  
+  return (calculated_crc == *read_crc);
+  
+
+  //////return 1;
+}
 
