@@ -19,8 +19,8 @@ extern BYTE OSDP_LOCAL_ADDR;
 
 
 
-extern BYTE* g_OSDPBuf;
-extern WORD  g_OSDPBufCNT;
+//extern BYTE* g_OSDPBuf;
+//extern WORD  g_OSDPBufCNT;
 
 
 extern BYTE* g_OSDPBuf1;

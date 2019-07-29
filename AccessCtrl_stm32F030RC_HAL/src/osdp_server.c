@@ -14,6 +14,11 @@
 #define UARTx_Send(g_OSDPBuf,g_OSDPBufCNT) UART2_Send(g_OSDPBuf,g_OSDPBufCNT);
 
 
+
+#define SYMBOL_0xFF 0xFF
+
+unsigned char presymbol = SYMBOL_0xFF;
+
 // stat
 ////DWORD server_osdp_tx = 0;
 ////DWORD server_osdp_rx = 0;
@@ -54,8 +59,8 @@ BYTE SERVER_SQN=0;
 
 //BYTE   g_OSDPBuf[OSDP_BUF_SIZE];
 
-BYTE*   g_OSDPBuf;
-WORD  g_OSDPBufCNT;
+//BYTE*   g_OSDPBuf;
+//WORD  g_OSDPBufCNT;
 
 BYTE*   g_OSDPBuf1;
 BYTE*   g_OSDPBuf2;
@@ -157,7 +162,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
     
     
         if (buf == RxBuf1){detect_buf = 0;}           
-        if (buf == RxBuf4){detect_buf = 0;}  
+        if (buf == RxBuf4){detect_buf = 1;}  
     
 	  // по стандарту 
 	  //The transmitting device shall drive the line to a marking state for a minimum of 1 character time 
@@ -165,9 +170,9 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
       // with all bits set to '1'.)
     limitlng = *buflng;
     buf_ptr = 0;
-    while ((buf[buf_ptr] == 0xFF)&&(limitlng))
+    while ((buf[buf_ptr] == SYMBOL_0xFF)&&(limitlng))
     {
-      if (buf_ptr == 0xFF) break;
+      if (buf_ptr == SYMBOL_0xFF) break;
       buf_ptr++;
       limitlng--;
     }  
@@ -211,8 +216,8 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
         // *********************************************************************
         // ЖЕЛЕЗЯЧНАЯ ЧАСТЬ - не протокольная    
         //Send_TX_packet(g_OSDPBuf, g_OSDPBufCNT); // ответить клиенту
-        if (buf == RxBuf1){RxBufptr1 = 0;UART1_Send(buf,*buflng);}           
-        if (buf == RxBuf4){RxBufptr4 = 0;UART4_Send(buf,*buflng);}           
+            if (buf == RxBuf1){RxBufptr1 = 0;UART1_Send(&presymbol,1);UART1_Send(buf,*buflng);}           
+        if (buf == RxBuf4){RxBufptr4 = 0;UART4_Send(&presymbol,1);UART4_Send(buf,*buflng);}           
                 
         
             
@@ -289,7 +294,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
         break;
     case osdp_CAP:    server_osdp_PDCAP(buf, buflng);
         break;
-//    case osdp_DIAG: server_osdp_(g_OSDPBuf, &g_OSDPBufCNT);
+//    case osdp_DIAG: server_osdp_(buf, &g_OSDPBufCNT);
 //        break;
     case osdp_LSTAT:  server_osdp_LSTATR(buf, buflng);
         break;
@@ -299,17 +304,17 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
         break;
     case osdp_RSTAT:  server_osdp_RSTATR(buf, buflng);
         break;
-    case osdp_OUT:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_OSTATR(g_OSDPBuf, buflng);
+    case osdp_OUT:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_OSTATR(buf, buflng);
         break;
-    case osdp_LED:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(g_OSDPBuf, buflng);
+    case osdp_LED:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(buf, buflng);
         break;
-    case osdp_BUZ:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(g_OSDPBuf, buflng);
+    case osdp_BUZ:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(buf, buflng);
         break;
-    case osdp_TDSET:  osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(g_OSDPBuf, buflng);
+    case osdp_TDSET:  osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(buf, buflng);
         break;
-    case osdp_COMSET: osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_COM(g_OSDPBuf, buflng);
+    case osdp_COMSET: osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_COM(buf, buflng);
         break;
-    case osdp_BOOTLOADER:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(g_OSDPBuf, buflng);
+    case osdp_BOOTLOADER:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
 	    break;
   default: server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
 		break;
@@ -553,7 +558,7 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_COM;
-    buf[6] = OSDP_LOCAL_ADDR; // к этому моменту уже поменяли адрес	
+        buf[6] = OSDP_LOCAL_ADDR; // к этому моменту уже поменяли адрес	
 	buf[7] =  (New_BaudRate & 0x000000FF); 
 	buf[8] =  (New_BaudRate & 0x0000FF00) >> 8;
 	buf[9] =  (New_BaudRate & 0x00FF0000) >> 16;
