@@ -164,12 +164,26 @@ void SwitchOnLEDs()
 //  1112 ед. АЦП соотв. 9 В
 
 #define CRITICAL_U_POWER_ADC 1112
+#define DELTA_CRITICAL_U_POWER_ADC 50
+
+unsigned long critical_power = 0;
 
 unsigned char LowPower(void)
 {
   unsigned char res = 0;
   
-  if (U_Power<(CRITICAL_U_POWER_ADC)) res = 1; 
+  if (U_Power<(CRITICAL_U_POWER_ADC)) {critical_power = res = 1;} // абсолютно ставим низкое питание
+  else {// выше 9 вольт
+          if (critical_power) 
+          {  
+            if (U_Power > (CRITICAL_U_POWER_ADC + DELTA_CRITICAL_U_POWER_ADC)) // проверяем гистерезис
+            {critical_power = res = 0;} // если выше 9 с копейками - то отсутствие питания снимаем
+            else
+            {                 res = 1;} // считаем что хоть и выше 9 вольт, но не сильно и не снимаем флаг  
+          }  
+       }// else
+  
+  
   
   return res;
 
