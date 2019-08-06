@@ -3,6 +3,8 @@
 #include "stm32f0xx_it.h"
 
 
+unsigned long serial_number = 0;  
+
 volatile unsigned long GlobalTime = 0UL;
 volatile unsigned long long GlobalTime10us = 0UL;
 

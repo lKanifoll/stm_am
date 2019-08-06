@@ -560,10 +560,13 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
     switch (RxHeader.cmd)
     {
     // ----- 25.06.2019 добавим ID 
-    case osdp_ID:     server_osdp_PDID(buf, buflng);
+    case osdp_ID:     
+         {   
+                      /////bootloader_mode = MODE_BOOTLOADER_WORK;
+                      server_osdp_PDID(buf, buflng);
                       UART_Send(buf, *buflng);
             break;
-  
+         } 
       
       
     // -----------------------------------------  

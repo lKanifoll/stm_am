@@ -187,6 +187,9 @@ void main(void)
   
   //////////////////// SwitchOnLEDs(); // on debug
   
+  SERIAL_NUMBER = Load_Serial();
+  
+  
   __enable_irq();
   
   

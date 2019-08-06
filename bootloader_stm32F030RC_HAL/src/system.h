@@ -65,6 +65,11 @@
    
    
    
+   
+extern unsigned long serial_number;   
+#define SERIAL_NUMBER serial_number
+      
+   
 extern volatile unsigned long GlobalTime;   
 extern volatile unsigned long long GlobalTime10us;  
    
