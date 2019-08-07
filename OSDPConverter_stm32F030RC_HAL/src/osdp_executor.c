@@ -303,8 +303,8 @@ void Process_Executor(void)
   {
     need_baudrate[1] = 0;
     
-    //ReInit_UART4(New_BaudRate[1]); 
-    //Save_Settings();   
+    ReInit_UART4(New_BaudRate); 
+    Save_Settings();   
     
   }  
 
