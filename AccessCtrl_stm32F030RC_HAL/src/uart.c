@@ -53,6 +53,11 @@ volatile unsigned char Responce = 0;
 unsigned long Baudrate_UART2 = DEFAULT_BAUDRATE_RS485;
 unsigned long Baudrate_UART3 = DEFAULT_BAUDRATE_RS485;
 
+
+
+unsigned long time_reinit_uart2 = 0UL;
+unsigned long time_reinit_uart3 = 0UL;
+
 void Init_UART1_To_Console(void)
 { 
     // все ножки на вход, чтобы не мешали консоли
@@ -102,7 +107,7 @@ void Init_UART1(void)
 
 
     
-    
+    USART1->CR1 = 0;
     
     // или указываем BRR или выставляем USART_CR2_ABREN
     USART1->BRR = CPU_F / BAUDRATE_UART1;
@@ -117,8 +122,9 @@ void Init_UART1(void)
     
     //USART1->CR2 |= USART_CR2_ABREN;
     
+    USART1->CR3 = USART_CR3_OVRDIS;
     USART1->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
-
+    
     NVIC_EnableIRQ(USART1_IRQn);
 }
 
@@ -257,7 +263,7 @@ void Init_UART4(void)
 
 
     
-    
+    USART4->CR1 = 0;
     
     // или указываем BRR или выставляем USART_CR2_ABREN
     USART4->BRR = CPU_F / BAUDRATE_UART4;
@@ -272,9 +278,9 @@ void Init_UART4(void)
     // - возможно можно и нужно программно бороться = но неудобно
     
     //USART1->CR2 |= USART_CR2_ABREN;
-    
+    USART4->CR3 = USART_CR3_OVRDIS;
     USART4->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
-
+ 
     NVIC_EnableIRQ(USART3_6_IRQn);
 }
 
@@ -303,6 +309,7 @@ void ReInit_UART2(unsigned long br)
   
    USART2->CR1 = 0;
    USART2->BRR = CPU_F / br;
+   USART2->CR3 = USART_CR3_OVRDIS;
    USART2->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
 
 }
@@ -331,6 +338,7 @@ void ReInit_UART3(unsigned long br)
   
    USART3->CR1 = 0;
    USART3->BRR = CPU_F / br;
+   USART3->CR3 = USART_CR3_OVRDIS;
    USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
 
 }
@@ -488,6 +496,20 @@ void USART1_IRQHandler(void)
 
 void USART2_IRQHandler(void) 
 {
+
+/*
+  if (  ((USART2->ISR & USART_ISR_FE) == USART_ISR_FE) 
+     || ((USART2->ISR & USART_ISR_PE) == USART_ISR_PE) 
+     || ((USART2->ISR & USART_ISR_NE) == USART_ISR_NE) 
+     || ((USART2->ISR & USART_ISR_ORE) == USART_ISR_ORE))
+    //NE- шум налинии//PE-ошибка четности//FE- ошибка кадрирования//ORE- ошибка переполнения
+  {
+    USART2->ICR |= USART_ISR_PE;
+    USART2->ICR |= USART_ISR_FE;
+    USART2->ICR |= USART_ISR_NE;
+    USART2->ICR |= USART_ISR_ORE;   
+  }
+*/
   
     if((USART2->ISR & USART_ISR_RXNE) == USART_ISR_RXNE) 
     {

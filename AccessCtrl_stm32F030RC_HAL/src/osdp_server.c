@@ -7,6 +7,7 @@
 #include "osdp_global.h"
 #include "variables.h"
 
+#include "system.h"
 #include "serial.h"
 #include "uart.h"
 
@@ -597,11 +598,9 @@ void osdp_Executor(BYTE* buf, WORD lng)
                          ))
                          return;
                      
-                     if (!detect_buf) Baudrate_UART2 = br;
-                     else             Baudrate_UART3 = br;
-                     
-                     if (!detect_buf)     need_baudrate[detect_buf] = 1;
-                     if (1 == detect_buf) need_baudrate[detect_buf] = 1;	                    
+                     if (!detect_buf) {Baudrate_UART2 = br; time_reinit_uart2=GetTickCount(); need_baudrate[detect_buf] = 1;}
+                     else             {Baudrate_UART3 = br; time_reinit_uart3=GetTickCount(); need_baudrate[detect_buf] = 1;}
+	                    
 
 		     break;
         }

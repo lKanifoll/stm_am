@@ -26,6 +26,10 @@ extern unsigned long Time_Between_OSDP_Frames_UART4;
 extern unsigned long Baudrate_UART2;
 extern unsigned long Baudrate_UART3;
 
+extern unsigned long time_reinit_uart2;
+extern unsigned long time_reinit_uart3;
+#define TIME_REINIT_UART_MAX 30UL
+
 
 extern volatile unsigned char Responce;
 
@@ -37,6 +41,10 @@ void Init_UART1_To_Console(void);
   void Init_UART4(void);  
   //void DeInit_UART(void);
 
+  
+  
+  
+  
   unsigned char UART1_Transmission_Complete(void);
   unsigned char UART2_Transmission_Complete(void);
   unsigned char UART3_Transmission_Complete(void);

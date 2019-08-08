@@ -155,6 +155,7 @@ void ReInit_UART3(unsigned long br)
    }  
   
    USART3->CR1 = 0;
+   USART3->CR3 = USART_CR3_OVRDIS;
    USART3->BRR = CPU_F / br;
    USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
 
@@ -188,6 +189,7 @@ void ReInit_UART4(unsigned long br)
    }  
   
    USART4->CR1 = 0;
+   USART4->CR3 = USART_CR3_OVRDIS;
    USART4->BRR = CPU_F / br;
    USART4->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
 

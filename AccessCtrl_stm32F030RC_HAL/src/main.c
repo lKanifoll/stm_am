@@ -184,6 +184,7 @@ void main(void)
     Process_OSDP(g_OSDPBuf1,&g_OSDPBufCNT1,&retranslator);
     // иначе
     if (retranslator) UART2_Send(g_OSDPBuf1,g_OSDPBufCNT1);
+      //if (!time_reinit_uart2)  UART2_Send(g_OSDPBuf1,g_OSDPBufCNT1); else {if ((GetTickCount()-time_reinit_uart2)>TIME_REINIT_UART_MAX) time_reinit_uart2=0;}
     
   } 
 
@@ -213,7 +214,8 @@ void main(void)
     Process_OSDP(g_OSDPBuf4,&g_OSDPBufCNT4,&retranslator);
     // иначе
     if (retranslator) UART3_Send(g_OSDPBuf4,g_OSDPBufCNT4);
-    
+          //if (!time_reinit_uart3)  UART3_Send(g_OSDPBuf4,g_OSDPBufCNT4); else {if ((GetTickCount()-time_reinit_uart3)>TIME_REINIT_UART_MAX) time_reinit_uart3=0;}
+
   } 
   
   
