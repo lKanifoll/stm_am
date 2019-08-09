@@ -6,6 +6,8 @@
 #include "osdp_server.h"    
 #include "adc.h"   
 #include "osdp_executor.h"
+#include "wdt.h"   
+
 
 #define TIME_USER_DELAY 500UL
 
@@ -16,9 +18,6 @@
   
 
 
-  
-  
-  
  
 
 void Start_LED_Indication(void)
@@ -80,6 +79,7 @@ void Process_LED(void)
 
 void main(void)
 {
+  
    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
@@ -134,6 +134,9 @@ void main(void)
   
   Init_Process_OSDP();
   
+  InitWDT();
+  //StartWDT();
+    
   __enable_irq();
   
   
@@ -146,6 +149,10 @@ void main(void)
   while (1)
   {
     
+   WDT();// implementing robust system
+
+   
+ 
     
     /*
 
