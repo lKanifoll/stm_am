@@ -13,6 +13,9 @@
 #include "spi.h"  
 #include "variables.h"  
 
+#include "wdt.h"  
+
+
 
 #define TIME_RESET_UART (10UL*60UL*1000UL)
 
@@ -208,6 +211,8 @@ void main(void)
   
   SERIAL_NUMBER = Load_Serial();
   
+  InitWDT();
+  
   __enable_irq();
   
   
@@ -231,7 +236,7 @@ void main(void)
   while (1)
   {
     
-
+    WDT();// implementing robust system
 
     
     /*

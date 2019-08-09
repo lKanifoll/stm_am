@@ -131,6 +131,7 @@ void Jump_To_Bootloader(void)
     
     Remap_Table();
     
+    __HAL_RCC_WWDG_CLK_DISABLE();
     __HAL_RCC_SYSCFG_CLK_ENABLE();
     __HAL_SYSCFG_REMAPMEMORY_SRAM();
     
