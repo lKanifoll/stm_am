@@ -5,6 +5,8 @@
 #include "bootloader_app.h"
 #include "serial.h"    
 
+#include "variables.h"    
+#include "wdt.h"    
 
 #define TIME_LED_DELAY 333UL
 #define TIME_LED_ERROR_DELAY 200UL
@@ -171,6 +173,10 @@ void Process_LED(void)
 
 void main(void)
 {
+  
+  __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
+  
+  
    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
@@ -190,6 +196,8 @@ void main(void)
   SERIAL_NUMBER = Load_Serial();
   
   
+  InitWDT();
+  
   __enable_irq();
   
   
@@ -204,6 +212,8 @@ void main(void)
   while (1)
   {
     
+    
+    WDT();// implementating robust system
     
     /*
     if (Responce)

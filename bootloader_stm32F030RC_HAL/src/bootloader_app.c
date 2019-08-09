@@ -8,7 +8,7 @@
 #include "variables.h"
 #include "uart.h"
 #include "flash.h"
-
+#include "wdt.h"
 #include "crc32.h"
 
 // ----------------- Commands ----------------------
@@ -129,6 +129,8 @@ void Remap_Table(void)
     //__HAL_SYSCFG_REMAPMEMORY_SRAM();  
     //__HAL_RCC_AHB_RELEASE_RESET();
      
+    
+   __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF 
    __HAL_RCC_SYSCFG_CLK_ENABLE();
    __HAL_SYSCFG_REMAPMEMORY_SRAM();
     
@@ -650,6 +652,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            UART_Send(buf, *buflng);
            
            // ------------------------------------------------------------------
+           __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
            Stop_UARTS();
            // ------------------------------------------------------------------
            
@@ -666,6 +669,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            Flash_Lock();
            
            // ------------------------------------------------------------------
+           InitWDT();
            ReInit_UARTS(); 
            // ------------------------------------------------------------------
            
@@ -694,6 +698,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            UART_Send(buf, *buflng);
            
            // ------------------------------------------------------------------
+           __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
            Stop_UARTS();
            // ------------------------------------------------------------------
            
@@ -704,6 +709,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            Flash_Lock(); 
 
            // ------------------------------------------------------------------
+           InitWDT();
            ReInit_UARTS(); 
            // ------------------------------------------------------------------
 
@@ -731,6 +737,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            /*
 
            // ------------------------------------------------------------------
+           __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF 
            Stop_UARTS();
            // ------------------------------------------------------------------
            
@@ -753,6 +760,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
              Flash_Lock();
 
            // ------------------------------------------------------------------
+           InitWDT();
            ReInit_UARTS(); 
            // ------------------------------------------------------------------
 
@@ -847,6 +855,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            UART_Send(buf, *buflng);
            
            // ------------------------------------------------------------------
+           __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
            Stop_UARTS();
            // ------------------------------------------------------------------
            
@@ -857,6 +866,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            Flash_Lock(); 
 
            // ------------------------------------------------------------------
+           InitWDT();
            ReInit_UARTS(); 
            // ------------------------------------------------------------------
 

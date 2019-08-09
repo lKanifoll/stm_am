@@ -1178,5 +1178,8 @@
         <file>
             <name>$PROJ_DIR$\src\uart.c</name>
         </file>
+        <file>
+            <name>$PROJ_DIR$\src\wdt.c</name>
+        </file>
     </group>
 </project>
