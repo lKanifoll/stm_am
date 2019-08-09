@@ -404,6 +404,14 @@ unsigned char Validate(unsigned char type, unsigned short input)
 
 
 
+
+// SENS1 EXT1  DOOR1
+//  AI10  AI14  AI12  
+//
+// SENS2 EXT2  DOOR2
+//  AI11  AI8  AI15  
+
+
 void Process_ADC(void)
 {
   
@@ -415,16 +423,16 @@ void Process_ADC(void)
     U_Power = ADC_Array[ADC_BUF_IND_AI13];
     
     //sens
-    Istatr.di[ISTATR_BUF_IND_AI8]  = Validate(VALIDATE_TYPE_SENS , ADC_Array[ADC_BUF_IND_AI8]);
+    Istatr.di[ISTATR_BUF_IND_AI10] = Validate(VALIDATE_TYPE_SENS , ADC_Array[ADC_BUF_IND_AI10]);
     //exit
-    Istatr.di[ISTATR_BUF_IND_AI10] = Validate(VALIDATE_TYPE_EXIT , ADC_Array[ADC_BUF_IND_AI10]);
+    Istatr.di[ISTATR_BUF_IND_AI14] = Validate(VALIDATE_TYPE_EXIT , ADC_Array[ADC_BUF_IND_AI14]);
     // door
-    Istatr.di[ISTATR_BUF_IND_AI11] = Validate(VALIDATE_TYPE_DOOR , ADC_Array[ADC_BUF_IND_AI11]);
+    Istatr.di[ISTATR_BUF_IND_AI12] = Validate(VALIDATE_TYPE_DOOR , ADC_Array[ADC_BUF_IND_AI12]);
 
     // sens
-    Istatr.di[ISTATR_BUF_IND_AI12] = Validate(VALIDATE_TYPE_SENS , ADC_Array[ADC_BUF_IND_AI12]);
+    Istatr.di[ISTATR_BUF_IND_AI11] = Validate(VALIDATE_TYPE_SENS , ADC_Array[ADC_BUF_IND_AI11]);
     // exit
-    Istatr.di[ISTATR_BUF_IND_AI14] = Validate(VALIDATE_TYPE_EXIT , ADC_Array[ADC_BUF_IND_AI14]);
+    Istatr.di[ISTATR_BUF_IND_AI8]  = Validate(VALIDATE_TYPE_EXIT , ADC_Array[ADC_BUF_IND_AI8]);
     // door
     Istatr.di[ISTATR_BUF_IND_AI15] = Validate(VALIDATE_TYPE_DOOR , ADC_Array[ADC_BUF_IND_AI15]);
     
