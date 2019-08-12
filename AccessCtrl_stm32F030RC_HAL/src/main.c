@@ -7,6 +7,7 @@
 #include "adc.h"   
 #include "osdp_executor.h"
 #include "wdt.h"   
+#include "variables.h"   
 
 
 #define TIME_USER_DELAY 500UL

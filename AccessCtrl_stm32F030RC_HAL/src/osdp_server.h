@@ -73,6 +73,8 @@ extern TIstatr Istatr;
 extern TIstatr back_Istatr;
 extern TIstatr toOSDP_Istatr;
 
+extern unsigned long time_Istatr[COUNT_DI];
+#define TIME_INPUTS_POLL_MAX 100UL
 
 
 #ifdef __cplusplus

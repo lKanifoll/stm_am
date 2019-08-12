@@ -81,6 +81,8 @@ TIstatr Istatr;
 TIstatr back_Istatr;
 TIstatr toOSDP_Istatr;
 
+unsigned long time_Istatr[COUNT_DI] = {0,0};
+
 
 TPolling_Reason Polling_Reason;   
 

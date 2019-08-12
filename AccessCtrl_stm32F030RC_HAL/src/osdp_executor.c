@@ -6,7 +6,7 @@
 #include "osdp_global.h"
 #include "adc.h"
 
-
+#include "system.h"
 
 void Process_Executor(void)
 {
@@ -46,29 +46,40 @@ void Process_Executor(void)
   
   // ---------------------------------------------------------------------------
   // --------------------- INPUTS ----------------------------------------------
-  
   if (success_measurement>=2)
   {
-
+    
     for (unsigned char iii = 0; iii<COUNT_DI; iii++)
     {
+      // ------------------
       if (Istatr.di[iii] != back_Istatr.di[iii])
       {
+        if (!time_Istatr[iii]) time_Istatr[iii] = GetTickCount();
+        
+      }
+      // ------------------
+      // ------------------
+      if (time_Istatr[iii])
+      if ((GetTickCount() - time_Istatr[iii]) > TIME_INPUTS_POLL_MAX)  
+      {
+        time_Istatr[iii] = 0;
+      
         Polling_Reason.ai = 1;
      
         for (unsigned char jjj = 0; jjj<COUNT_DI; jjj++)
         toOSDP_Istatr.di[jjj] = Istatr.di[jjj];   
 
-        break;
-      }
-    }    
+        ///break;
+        
+      }  
+      // ------------------
+    }// for    
     
-    
-
     
   
   }
 
+  
   for (unsigned char iii = 0; iii<COUNT_DI; iii++)
     back_Istatr.di[iii] = Istatr.di[iii];   
   

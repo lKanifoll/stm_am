@@ -56,8 +56,9 @@ TPolling_Reason Polling_Reason;
 TIstatr Istatr;// буфер di  
 TIstatr back_Istatr;// back буфер di  
 
-TIstatr toOSDP_Istatr;// back буфер di  
 
+TIstatr toOSDP_Istatr;// back буфер di  
+unsigned long time_Istatr[COUNT_DI] = {0,0,0,0,0,0};
 
 BYTE OSDP_LOCAL_ADDR=0;
 BYTE SERVER_SQN=0;

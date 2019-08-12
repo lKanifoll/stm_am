@@ -32,6 +32,7 @@ unsigned long out_temp_time[READER_CHANNELS] = {0,0};
 
 
 
+
 //TBuzzerSettings BuzzerSettings[2];
 
 //TLEDSettings LEDSettings[2];
@@ -332,24 +333,45 @@ void Process_Executor(void)
   
   
   
+  
+  
+  
+  
+  
+
+  
+  
   // ---------------------------------------------------------------------------
   // --------------------- INPUTS ----------------------------------------------
   
   if (success_measurement>=2)
   {
-
+    
     for (unsigned char iii = 0; iii<COUNT_DI; iii++)
     {
+      // ------------------
       if (Istatr.di[iii] != back_Istatr.di[iii])
       {
+        if (!time_Istatr[iii]) time_Istatr[iii] = GetTickCount();
+        
+      }
+      // ------------------
+      // ------------------
+      if (time_Istatr[iii])
+      if ((GetTickCount() - time_Istatr[iii]) > TIME_INPUTS_POLL_MAX)  
+      {
+        time_Istatr[iii] = 0;
+      
         Polling_Reason.ai = 1;
      
         for (unsigned char jjj = 0; jjj<COUNT_DI; jjj++)
         toOSDP_Istatr.di[jjj] = Istatr.di[jjj];   
 
-        break;
-      }
-    }    
+        ///break;
+        
+      }  
+      // ------------------
+    }// for    
     
     
 
