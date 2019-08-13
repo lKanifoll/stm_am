@@ -25,11 +25,11 @@
 
 void Start_LED_Indication(void)
 {
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 
-  SwitchOffLEDs();  HAL_Delay(200);  SwitchOnLEDs();  HAL_Delay(200);
+  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
 }
 
 void Start_Configuration(void)
@@ -174,7 +174,7 @@ void Process_LED(void)
 void main(void)
 {
   
-  __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
+  //__HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
   
   
    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */

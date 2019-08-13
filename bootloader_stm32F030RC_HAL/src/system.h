@@ -82,7 +82,7 @@ extern volatile unsigned long long GlobalTime10us;
 void SystemClock_Config(void);
 void GPIO_Init(void);
 unsigned long GetTickCount();
-
+void Delay(unsigned long ms);
 
 void SwitchOnLEDs();
 void SwitchOffLEDs();
