@@ -112,12 +112,12 @@ typedef struct
 // КЗ
 #define ADC_EXIT_SHORTCUT ((0*4096)/3.3)
 #define VAL_EXIT_SHORTCUT 2
-// нажато 
-#define ADC_EXIT_PRESS    ((1.66*4096)/3.3)
-#define VAL_EXIT_PRESS 1
-// отжато 
-#define ADC_EXIT_UNPRESS  ((2.5*4096)/3.3)
-#define VAL_EXIT_UNPRESS 0
+// Линия разомкнута
+#define ADC_EXIT_0        ((1.66*4096)/3.3)
+#define VAL_EXIT_0        0
+// Линия замкнута
+#define ADC_EXIT_1        ((2.5*4096)/3.3)
+#define VAL_EXIT_1        1
 // обрыв
 #define ADC_EXIT_BREAK    ((3.3*4096)/3.3)
 #define VAL_EXIT_BREAK 3
@@ -125,12 +125,12 @@ typedef struct
 // КЗ
 #define ADC_DOOR_SHORTCUT ((0*4096)/3.3)
 #define VAL_DOOR_SHORTCUT 2
-// нажато 
-#define ADC_DOOR_CLOSE    ((1.66*4096)/3.3)
-#define VAL_DOOR_CLOSE 0
-// отжато 
-#define ADC_DOOR_OPEN     ((2.5*4096)/3.3)  
-#define VAL_DOOR_OPEN 1
+// Линия разомкнута
+#define ADC_DOOR_0        ((1.66*4096)/3.3)
+#define VAL_DOOR_0        0
+// Линия замкнута 
+#define ADC_DOOR_1        ((2.5*4096)/3.3)  
+#define VAL_DOOR_1        1
 // обрыв
 #define ADC_DOOR_BREAK    ((3.3*4096)/3.3)
 #define VAL_DOOR_BREAK 3

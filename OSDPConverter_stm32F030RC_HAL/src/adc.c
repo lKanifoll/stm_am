@@ -314,15 +314,15 @@ unsigned char Validate_EXIT(unsigned short input)
   }  
   else
   {
-    if ((input>(ADC_EXIT_PRESS - DELTA_ADC))&&(input<(ADC_EXIT_PRESS + DELTA_ADC)))
+    if ((input>(ADC_EXIT_0 - DELTA_ADC))&&(input<(ADC_EXIT_0 + DELTA_ADC)))
     {
-      res = VAL_EXIT_PRESS; 
+      res = VAL_EXIT_0; 
     }  
     else
     {
-      if ((input>(ADC_EXIT_UNPRESS - DELTA_ADC))&&(input<(ADC_EXIT_UNPRESS + DELTA_ADC)))
+      if ((input>(ADC_EXIT_1 - DELTA_ADC))&&(input<(ADC_EXIT_1 + DELTA_ADC)))
       {
-        res = VAL_EXIT_UNPRESS;
+        res = VAL_EXIT_1;
       }
       else
       {
@@ -356,15 +356,15 @@ unsigned char Validate_DOOR(unsigned short input)
   }  
   else
   {
-    if ((input>(ADC_DOOR_CLOSE - DELTA_ADC))&&(input<(ADC_DOOR_CLOSE + DELTA_ADC)))
+    if ((input>(ADC_DOOR_0 - DELTA_ADC))&&(input<(ADC_DOOR_0 + DELTA_ADC)))
     {
-      res = VAL_DOOR_CLOSE; 
+      res = VAL_DOOR_0; 
     }  
     else
     {
-      if ((input>(ADC_DOOR_OPEN - DELTA_ADC))&&(input<(ADC_DOOR_OPEN + DELTA_ADC)))
+      if ((input>(ADC_DOOR_1 - DELTA_ADC))&&(input<(ADC_DOOR_1 + DELTA_ADC)))
       {
-        res = VAL_DOOR_OPEN;
+        res = VAL_DOOR_1;
       }
       else
       {
