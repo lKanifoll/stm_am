@@ -273,28 +273,38 @@ void ADC1_IRQHandler(void)
 
 
 
-#define DELTA_ADC 100
+#define DELTA_ADC 200
+
+#define DELTA_ADC_SENS 400
 
 unsigned char Validate_SENS(unsigned short input)
 {
   unsigned char res = 0;
   
-  if (input<(ADC_SENS_BREAK + DELTA_ADC))
+  if (input<(ADC_SENS_BREAK + DELTA_ADC_SENS))
   {
     res = VAL_SENS_BREAK; 
   }  
   else
   {
-    if ((input>(ADC_SENS_GOOD - DELTA_ADC))&&(input<(ADC_SENS_GOOD + DELTA_ADC)))
+    if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
     {
-      res = VAL_SENS_GOOD; 
+      res = VAL_SENS_0; 
     }  
     else
     {
-      if ((input>(ADC_SENS_SHORTCUT - DELTA_ADC))&&(input<(ADC_SENS_SHORTCUT + DELTA_ADC)))
+      if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
       {
-        res = VAL_SENS_SHORTCUT;
+        res = VAL_SENS_1;
       }
+      else
+      {
+        if (input>(ADC_SENS_SHORTCUT - DELTA_ADC_SENS))
+        {
+          res = VAL_EXIT_BREAK;
+        }  
+      }  
+
     }   
   }  
 

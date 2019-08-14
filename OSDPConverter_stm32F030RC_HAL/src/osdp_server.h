@@ -100,39 +100,43 @@ typedef struct
  // --------------- в ед ацп ----------------------------
 
 // обрыв
-#define ADC_SENS_BREAK     ((0*4096)/3.3)
+#define ADC_SENS_BREAK     ((0.0f*4095.0f)/3.3f)
 #define VAL_SENS_BREAK 3
-// все норм 
-#define ADC_SENS_GOOD      ((1.95*4096)/3.3)
-#define VAL_SENS_GOOD 0
+// Линия разомкнута
+#define ADC_SENS_0         ((1.95f*4095.0f)/3.3f)
+#define VAL_SENS_0         0
+// Линия замкнута 
+#define ADC_SENS_1         ((2.6f*4095.0f)/3.3f)
+#define VAL_SENS_1         1
 // КЗ
-#define ADC_SENS_SHORTCUT  ((3.3*4096)/3.3)
+#define ADC_SENS_SHORTCUT  ((3.3f*4095.0f)/3.3f)
 #define VAL_SENS_SHORTCUT 2
 
-// КЗ
-#define ADC_EXIT_SHORTCUT ((0*4096)/3.3)
-#define VAL_EXIT_SHORTCUT 2
-// Линия разомкнута
-#define ADC_EXIT_0        ((1.66*4096)/3.3)
-#define VAL_EXIT_0        0
-// Линия замкнута
-#define ADC_EXIT_1        ((2.5*4096)/3.3)
-#define VAL_EXIT_1        1
-// обрыв
-#define ADC_EXIT_BREAK    ((3.3*4096)/3.3)
-#define VAL_EXIT_BREAK 3
 
 // КЗ
-#define ADC_DOOR_SHORTCUT ((0*4096)/3.3)
+#define ADC_EXIT_SHORTCUT (unsigned short)((0.0f*4095.0f)/3.3f)
+#define VAL_EXIT_SHORTCUT 2
+// Линия разомкнута
+#define ADC_EXIT_0        (unsigned short)((1.66f*4095.0f)/3.3f)
+#define VAL_EXIT_0        0
+// Линия замкнута
+#define ADC_EXIT_1        (unsigned short)((2.5f*4095.0f)/3.3f)
+#define VAL_EXIT_1        1
+// обрыв
+#define ADC_EXIT_BREAK    (unsigned short)((3.3f*4095.0f)/3.3f)
+#define VAL_EXIT_BREAK    3
+
+// КЗ
+#define ADC_DOOR_SHORTCUT (unsigned short)((0.0f*4095.0f)/3.3f)
 #define VAL_DOOR_SHORTCUT 2
 // Линия разомкнута
-#define ADC_DOOR_0        ((1.66*4096)/3.3)
+#define ADC_DOOR_0        (unsigned short)((1.66f*4095.0f)/3.3f)
 #define VAL_DOOR_0        0
 // Линия замкнута 
-#define ADC_DOOR_1        ((2.5*4096)/3.3)  
+#define ADC_DOOR_1        (unsigned short)((2.5f*4095.0f)/3.3f)  
 #define VAL_DOOR_1        1
 // обрыв
-#define ADC_DOOR_BREAK    ((3.3*4096)/3.3)
+#define ADC_DOOR_BREAK    (unsigned short)((3.3f*4095.0f)/3.3f)
 #define VAL_DOOR_BREAK 3
 
 
