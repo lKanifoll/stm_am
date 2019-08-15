@@ -85,7 +85,8 @@ BYTE need_out[READER_CHANNELS] = {0,0}; // не используем по сут
 BYTE need_led_temp[READER_CHANNELS] = {0,0};
 BYTE need_buzzer[READER_CHANNELS] = {0,0};// не используем по сути
 BYTE need_datetime = 0;
-BYTE need_baudrate[RS485CHANNELS] = {0,0};
+BYTE need_baudrate = 0;
+//[RS485CHANNELS] = {0,0};
 BYTE need_bootloader = 0;
 BYTE need_serial = 0; 
 
@@ -110,7 +111,7 @@ TOUTSettings OUTSettings[READER_CHANNELS];
 TOUTPERMSettings OUTPERMSettings[READER_CHANNELS] = {PERM_SETTINGS_OFF, PERM_SETTINGS_OFF};
 
 
-
+unsigned char detect_buf =0;//
 
 
 typedef struct
@@ -179,6 +180,12 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 	  //The transmitting device shall drive the line to a marking state for a minimum of 1 character time 
       // before starting to send the first character of a message. (This can be achieved by sending a character 
       // with all bits set to '1'.)
+    
+    
+    if (buf == Rx3Buf){detect_buf = 0;}           
+    if (buf == Rx4Buf){detect_buf = 1;}  
+    
+    
     limitlng = *buflng;
     buf_ptr = 0;
     while ((buf[buf_ptr] == 0xFF)&&(limitlng))
@@ -839,9 +846,9 @@ void osdp_Executor(BYTE* buf, WORD lng)
 	case osdp_COMSET:
         { 
                      unsigned long br;
-                     unsigned char ch;
+                     //unsigned char ch;
 	             //OSDP_LOCAL_ADDR = buf[6]; // запрещаем редактировать адрес - у нас есть DIP-переключатели
-                     ch = buf[6];
+                     //ch = buf[6];
                      
                      br= (DWORD)buf[7] + ((DWORD)buf[8] << 8) + ((DWORD)buf[9] << 16) + ((DWORD)buf[10] << 24);
                      
@@ -854,9 +861,11 @@ void osdp_Executor(BYTE* buf, WORD lng)
                          ))
                          return;
                      
-                     if (ch<RS485CHANNELS)
+                     // при смене скорости  - меняем скорость на обоих портах
+                     ///if (ch<RS485CHANNELS)
                      {
-                       need_baudrate[ch] = 1;	                    
+                       //need_baudrate[ch] = 1;	                    
+                       need_baudrate = 1;	                    
 		       New_BaudRate  = br;
                      }
 		     break;

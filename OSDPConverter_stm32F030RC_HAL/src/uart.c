@@ -180,11 +180,11 @@ void ReInit_UART4(unsigned long br)
 
    switch (br)
    {
-    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_9600;   break;
-    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_19200;  break;
-    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400;  break;
-    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600;  break;
-    case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
+    case BAUDRATE9600  : Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_9600;   break;
+    case BAUDRATE19200 : Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_19200;  break;
+    case BAUDRATE38400 : Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_38400;  break;
+    case BAUDRATE57600 : Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_57600;  break;
+    case BAUDRATE115200: Time_Between_OSDP_Frames_UART4 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
     default: break;
    }  
   

@@ -290,7 +290,7 @@ void Process_Executor(void)
   }    
   // --------------------------------------------------------------------------- 
  
-  
+  /*
   if (need_baudrate[0])
   {
     need_baudrate[0] = 0;
@@ -308,6 +308,18 @@ void Process_Executor(void)
     Save_Settings();   
     
   }  
+  */
+
+  if (need_baudrate)
+  {
+    need_baudrate = 0;
+    
+    ReInit_UART3(New_BaudRate); 
+    ReInit_UART4(New_BaudRate); 
+    Save_Settings();   
+    
+  }  
+
 
   // ---------------------------------------------------------------------------
   if (need_serial)
