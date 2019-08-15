@@ -253,39 +253,50 @@ void ADC1_IRQHandler(void)
 
 
 // обрыв
-#define ADC_SENS_BREAK     ((0*4096)/3.3)
+#define ADC_SENS_BREAK     ((0.0f*4095.0f)/3.3f)
 #define VAL_SENS_BREAK 3
-// все норм 
-#define ADC_SENS_GOOD      ((1.95*4096)/3.3)
-#define VAL_SENS_GOOD 0
+// Линия замкнута
+#define ADC_SENS_1         ((1.95f*4095.0f)/3.3f)
+#define VAL_SENS_1         1
+// Линия разомкнута 
+#define ADC_SENS_0         ((2.6f*4095.0f)/3.3f)
+#define VAL_SENS_0         0
 // КЗ
-#define ADC_SENS_SHORTCUT  ((3.3*4096)/3.3)
+#define ADC_SENS_SHORTCUT  ((3.3f*4095.0f)/3.3f)
 #define VAL_SENS_SHORTCUT 2
 
 
-
-#define DELTA_ADC 100
+#define DELTA_ADC 200
+#define DELTA_ADC_SENS 400
 
 unsigned char Validate_SENS(unsigned short input)
 {
   unsigned char res = 0;
   
-  if (input<(ADC_SENS_BREAK + DELTA_ADC))
+  if (input<(ADC_SENS_BREAK + DELTA_ADC_SENS))
   {
     res = VAL_SENS_BREAK; 
   }  
   else
   {
-    if ((input>(ADC_SENS_GOOD - DELTA_ADC))&&(input<(ADC_SENS_GOOD + DELTA_ADC)))
+    if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
     {
-      res = VAL_SENS_GOOD; 
+      res = VAL_SENS_1; 
     }  
     else
     {
-      if ((input>(ADC_SENS_SHORTCUT - DELTA_ADC))&&(input<(ADC_SENS_SHORTCUT + DELTA_ADC)))
+      if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
       {
-        res = VAL_SENS_SHORTCUT;
+        res = VAL_SENS_0;
       }
+      else
+      {
+        if (input>(ADC_SENS_SHORTCUT - DELTA_ADC_SENS))
+        {
+          res = VAL_SENS_SHORTCUT;
+        }  
+      }  
+
     }   
   }  
 
