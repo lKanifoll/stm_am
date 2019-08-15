@@ -287,15 +287,15 @@ unsigned char Validate_SENS(unsigned short input)
   }  
   else
   {
-    if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
+    if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
     {
-      res = VAL_SENS_0; 
+      res = VAL_SENS_1; 
     }  
     else
     {
-      if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
+      if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
       {
-        res = VAL_SENS_1;
+        res = VAL_SENS_0;
       }
       else
       {
@@ -324,15 +324,15 @@ unsigned char Validate_EXIT(unsigned short input)
   }  
   else
   {
-    if ((input>(ADC_EXIT_0 - DELTA_ADC))&&(input<(ADC_EXIT_0 + DELTA_ADC)))
+    if ((input>(ADC_EXIT_1 - DELTA_ADC))&&(input<(ADC_EXIT_1 + DELTA_ADC)))
     {
-      res = VAL_EXIT_0; 
+      res = VAL_EXIT_1; 
     }  
     else
     {
-      if ((input>(ADC_EXIT_1 - DELTA_ADC))&&(input<(ADC_EXIT_1 + DELTA_ADC)))
+      if ((input>(ADC_EXIT_0 - DELTA_ADC))&&(input<(ADC_EXIT_0 + DELTA_ADC)))
       {
-        res = VAL_EXIT_1;
+        res = VAL_EXIT_0;
       }
       else
       {
@@ -366,15 +366,15 @@ unsigned char Validate_DOOR(unsigned short input)
   }  
   else
   {
-    if ((input>(ADC_DOOR_0 - DELTA_ADC))&&(input<(ADC_DOOR_0 + DELTA_ADC)))
+    if ((input>(ADC_DOOR_1 - DELTA_ADC))&&(input<(ADC_DOOR_1 + DELTA_ADC)))
     {
-      res = VAL_DOOR_0; 
+      res = VAL_DOOR_1; 
     }  
     else
     {
-      if ((input>(ADC_DOOR_1 - DELTA_ADC))&&(input<(ADC_DOOR_1 + DELTA_ADC)))
+      if ((input>(ADC_DOOR_0 - DELTA_ADC))&&(input<(ADC_DOOR_0 + DELTA_ADC)))
       {
-        res = VAL_DOOR_1;
+        res = VAL_DOOR_0;
       }
       else
       {
