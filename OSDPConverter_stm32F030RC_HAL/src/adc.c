@@ -301,7 +301,7 @@ unsigned char Validate_SENS(unsigned short input)
       {
         if (input>(ADC_SENS_SHORTCUT - DELTA_ADC_SENS))
         {
-          res = VAL_EXIT_BREAK;
+          res = VAL_SENS_SHORTCUT;
         }  
       }  
 

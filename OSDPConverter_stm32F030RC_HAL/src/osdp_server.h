@@ -102,10 +102,10 @@ typedef struct
 // обрыв
 #define ADC_SENS_BREAK     ((0.0f*4095.0f)/3.3f)
 #define VAL_SENS_BREAK 3
-// Линия разомкнута
+// Линия замкнута
 #define ADC_SENS_1         ((1.95f*4095.0f)/3.3f)
 #define VAL_SENS_1         1
-// Линия замкнута 
+// Линия разомкнута 
 #define ADC_SENS_0         ((2.6f*4095.0f)/3.3f)
 #define VAL_SENS_0         0
 // КЗ
@@ -116,10 +116,10 @@ typedef struct
 // КЗ
 #define ADC_EXIT_SHORTCUT (unsigned short)((0.0f*4095.0f)/3.3f)
 #define VAL_EXIT_SHORTCUT 2
-// Линия разомкнута
+// Линия замкнута
 #define ADC_EXIT_1        (unsigned short)((1.66f*4095.0f)/3.3f)
 #define VAL_EXIT_1        1
-// Линия замкнута
+// Линия разомкнута
 #define ADC_EXIT_0        (unsigned short)((2.5f*4095.0f)/3.3f)
 #define VAL_EXIT_0        0
 // обрыв
