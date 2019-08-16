@@ -72,6 +72,15 @@ BEEP2_OFF()
 //#define LED_COLOR_GREEN 2
 
 
+
+
+
+
+
+void AI_to_osdp_array(void);
+
+
+
 void Process_Executor(void)
 {
   unsigned char ch;
@@ -376,27 +385,64 @@ void Process_Executor(void)
       
         Polling_Reason.ai = 1;
      
-        for (unsigned char jjj = 0; jjj<COUNT_DI; jjj++)
-        toOSDP_Istatr.di[jjj] = Istatr.di[jjj];   
-
+        AI_to_osdp_array();
         ///break;
         
-      }  
+      }
+      
+      
+      
       // ------------------
     }// for    
     
     
 
+    // обработаем первоначальный старт
+    if (need_first_AI)
+    {
+      need_first_AI = 0;
+      
+      Polling_Reason.ai = 1;
+      
+      AI_to_osdp_array();
+    
+    }  
     
   
-  }
+  }// meas
 
   for (unsigned char iii = 0; iii<COUNT_DI; iii++)
     back_Istatr.di[iii] = Istatr.di[iii];   
   
   
   
+ 
+  
+  
+  // 
+  
+  if (need_first_DI)
+  {
+    need_first_DI = 0;
+    // по сути у нас нет обратной связи, и мы сами храним положение реле.
+    // изначально оно нулевое, выкл.
+    Polling_Reason.relay = 1;
+  }  
+  
+  
+  
+  
+  
+  
   
   
  // ---------------------------------------------------------------------------- 
+}
+
+
+
+void AI_to_osdp_array(void)
+{
+   for (unsigned char jjj = 0; jjj<COUNT_DI; jjj++)
+     toOSDP_Istatr.di[jjj] = Istatr.di[jjj];   
 }

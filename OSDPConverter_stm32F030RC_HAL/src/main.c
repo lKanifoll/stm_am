@@ -233,6 +233,9 @@ void main(void)
   GetAddress();
   
 
+  need_first_AI = 1; // при старте отдадим AI
+  need_first_DI = 1; // при старте отдадим DI 
+  
   while (1)
   {
     

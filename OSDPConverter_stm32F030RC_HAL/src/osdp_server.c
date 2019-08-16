@@ -92,6 +92,9 @@ BYTE need_serial = 0;
 
 BYTE need_AI = 0;
 
+BYTE need_first_AI = 0;
+BYTE need_first_DI = 0;
+
 // -----------------------
 
 

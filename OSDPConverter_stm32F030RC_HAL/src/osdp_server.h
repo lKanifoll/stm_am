@@ -196,6 +196,11 @@ extern BYTE need_serial;
 
 extern BYTE need_AI;
 
+
+extern BYTE need_first_AI;
+extern BYTE need_first_DI;
+
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
