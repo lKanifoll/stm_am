@@ -249,7 +249,7 @@ void main(void)
       Responce = 0;
     }  
     */
-    
+    /*
     // -------------------------------------------------------------------------
     // защита выживаемости
     if ((GetTickCount() - (packet_rx3_last_time)) > TIME_RESET_UART)
@@ -258,7 +258,7 @@ void main(void)
     if ((GetTickCount() - (packet_rx4_last_time)) > TIME_RESET_UART)
     {ReInit_UART4(New_BaudRate);}
     // -------------------------------------------------------------------------
-   
+    */
     
     
     

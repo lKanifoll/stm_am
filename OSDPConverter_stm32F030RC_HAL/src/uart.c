@@ -161,7 +161,7 @@ void ReInit_UART3(unsigned long br)
 
    packet_rx3_started=0;
    packet_rx3_last_time_us = 0;
-   packet_rx3_last_time = GetTickCount();
+   //packet_rx3_last_time = GetTickCount();
    
 }
 
@@ -195,7 +195,7 @@ void ReInit_UART4(unsigned long br)
 
    packet_rx4_started=0;
    packet_rx4_last_time_us = 0;
-   packet_rx4_last_time = GetTickCount();
+   //packet_rx4_last_time = GetTickCount();
 }
 
 
@@ -297,7 +297,7 @@ void USART3_6_IRQHandler(void)
         Rx3Buf[Rx3Bufptr++] = c;
         
         
-        packet_rx3_last_time=GlobalTime;
+        //packet_rx3_last_time=GlobalTime;
         packet_rx3_last_time_us=GlobalTime10us;
         packet_rx3_started=1;        
         
@@ -311,7 +311,7 @@ void USART3_6_IRQHandler(void)
         
         Rx4Buf[Rx4Bufptr++] = c;
         
-        packet_rx4_last_time=GlobalTime;
+        //packet_rx4_last_time=GlobalTime;
         packet_rx4_last_time_us=GlobalTime10us;
         packet_rx4_started=1;        
         

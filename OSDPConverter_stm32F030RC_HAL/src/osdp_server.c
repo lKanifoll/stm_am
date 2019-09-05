@@ -298,7 +298,7 @@ BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
 	HeaderRX.cmd  = buf[buf_ptr + 5];
 	
 	
-	buflng -= (2+buf_ptr); //CRC для обработки не нужна
+	*buflng -= (2+buf_ptr); //CRC для обработки не нужна
 	return 1;
 }
 //------------------------------------------------------------------------------
