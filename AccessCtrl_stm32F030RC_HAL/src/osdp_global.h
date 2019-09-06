@@ -98,14 +98,17 @@
    
    
    
+   
+   
+   
 typedef struct
 {
 //  BYTE card[READER_CHANNELS];// появи
   
   BYTE ai;
   
-//  BYTE tamper;
-//  BYTE tamper_state;
+  BYTE power;
+  BYTE power_state;
 
 //  BYTE relay;
 //  BYTE relay_onoff[READER_CHANNELS];

@@ -33,6 +33,9 @@
 #define LOBYTE(x) ((x&0x00FF))
 #define HIBYTE(x) ((x&0xFF00) >> 8)
    
+
+#define POWER_STATE_NORMAL  0x00
+#define POWER_STATE_FAILURE 0x01
    
    
 extern volatile unsigned long GlobalTime;   

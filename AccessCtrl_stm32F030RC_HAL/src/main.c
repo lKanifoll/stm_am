@@ -8,6 +8,7 @@
 #include "osdp_executor.h"
 #include "wdt.h"   
 #include "variables.h"   
+#include "osdp_global.h"
 
 
 #define TIME_USER_DELAY 500UL
@@ -167,7 +168,9 @@ void main(void)
     
     
    // Если нет питания - сигнализируем Малинке
-    if (LowPower()) {RASPBERRY_GPIO11_SET();} else {RASPBERRY_GPIO11_RESET();} 
+    if (LowPower() == POWER_STATE_FAILURE) 
+         {RASPBERRY_GPIO11_SET(); Polling_Reason.power = 1;Polling_Reason.power_state = POWER_STATE_FAILURE;} 
+    else {RASPBERRY_GPIO11_RESET();} 
    // --------
     
     

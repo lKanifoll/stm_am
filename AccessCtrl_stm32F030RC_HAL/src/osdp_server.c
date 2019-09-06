@@ -146,7 +146,12 @@ THeaderRX HeaderRX;
 
 void Init_Process_OSDP(void)
 {
-
+  Polling_Reason.ai = 0;
+  Polling_Reason.power = 0;
+  
+  
+  Polling_Reason.power_state = POWER_STATE_NORMAL;
+  
 }
 
 
@@ -281,6 +286,9 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
   switch(HeaderRX.cmd)
   {
     case osdp_POLL:  
+
+
+              if (Polling_Reason.power) {server_osdp_LSTATR(buf, buflng);Polling_Reason.power=0;break;}
       
               if (Polling_Reason.ai) {server_osdp_ISTATR(buf, buflng);Polling_Reason.ai=0;break;}
 
@@ -451,27 +459,64 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 }
 // ----------------------------------
 
+/*
+// ----------------------------------
+//              LSTATR
+// ----------------------------------
+void server_osdp_LSTATR(BYTE* buf, WORD* lng)
+{
+  server_osdp_ACK(buf,lng);	
+
+	
+}
+// ----------------------------------
+*/
 
 // ----------------------------------
 //              LSTATR
 // ----------------------------------
 void server_osdp_LSTATR(BYTE* buf, WORD* lng)
 {
-/*
-	*lng = 0x;	
+
+        unsigned char tmp_power_state;
+        // если вошли по условию, что tamper включился
+        if (Polling_Reason.power)
+        {
+          tmp_power_state = Polling_Reason.power_state; 
+          Polling_Reason.power = 0; // если была 1 - то правильно , что сбросили
+        }  
+        else tmp_power_state = LowPower();// иначе просто тампер прочитаем оперативно
+  
+        
+  
+	*lng = 0x08 + 2;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
 	buf[2] = LOBYTE(*lng);	
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-	buf[5] = osdp_;
-*/
-  server_osdp_ACK(buf,lng);	
+	buf[5] = osdp_LSTATR;
+
+        //if (tmp_tamper_state) buf[6] = 0x01;
+        //else                  buf[6] = 0x00;    
+        buf[6] = 0x00;
+        
+        if (tmp_power_state == POWER_STATE_FAILURE) buf[7] = POWER_STATE_FAILURE;  
+        else                                        buf[7] = POWER_STATE_NORMAL; 
+        
+        
+        
+        
+        
+  // server_osdp_ACK(buf,lng);	
 
 	
 }
 // ----------------------------------
+
+
+
 
 // ----------------------------------
 //              ISTATR
