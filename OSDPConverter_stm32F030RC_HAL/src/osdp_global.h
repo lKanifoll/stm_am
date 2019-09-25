@@ -160,6 +160,12 @@ typedef struct
   BYTE relay;
   BYTE relay_onoff[READER_CHANNELS];
   
+  BYTE power;
+  BYTE power_state;
+  BYTE power_off_was_send;
+  BYTE power_on_was_send;  
+  
+  
 }TPolling_Reason;  
 
 extern TPolling_Reason Polling_Reason;

@@ -301,16 +301,7 @@ void Process_Tamper(void)
 }
 
 
-
-// 
-//    U_in = (U_adc *3.3)/4096     * (1/0.0996)
-//
-//    ERROR = U < 9 В
-
-//  в единицах АЦП =>    123.6247*U_in = U_adc
-//  1112 ед. АЦП соотв. 9 В
-
-#define CRITICAL_U_POWER_ADC 1112
+/*
 
 unsigned char LowPower(void)
 {
@@ -321,3 +312,38 @@ unsigned char LowPower(void)
   return res;
 
 }
+*/
+
+// 
+//    U_in = (U_adc *3.3)/4096     * (1/0.0996)
+//
+//    ERROR = U < 9 В
+
+//  в единицах АЦП =>    123.6247*U_in = U_adc
+//  1112 ед. АЦП соотв. 9 В
+
+#define CRITICAL_U_POWER_ADC 1112
+#define DELTA_CRITICAL_U_POWER_ADC 50
+
+unsigned long critical_power = 0;
+
+unsigned char LowPower(void)
+{
+  unsigned char res = POWER_STATE_NORMAL;
+  
+  if (U_Power<(CRITICAL_U_POWER_ADC)) {critical_power = res = POWER_STATE_FAILURE;} // абсолютно ставим низкое питание
+  else {// выше 9 вольт
+          if (critical_power) 
+          {  
+            if (U_Power > (CRITICAL_U_POWER_ADC + DELTA_CRITICAL_U_POWER_ADC)) // проверяем гистерезис
+            {critical_power = res = POWER_STATE_NORMAL;} // если выше 9 с копейками - то отсутствие питания снимаем
+            else
+            {                 res = POWER_STATE_FAILURE;} // считаем что хоть и выше 9 вольт, но не сильно и не снимаем флаг  
+          }  
+       }// else
+  
+  return res;
+
+}
+
+

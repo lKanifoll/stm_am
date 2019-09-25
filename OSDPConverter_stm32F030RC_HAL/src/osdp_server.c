@@ -148,6 +148,17 @@ void Init_Process_OSDP(void)
   Polling_Reason.relay = 0;
   
   
+  
+  
+  
+  Polling_Reason.power = 0;
+
+  Polling_Reason.power_state = POWER_STATE_NORMAL;
+  
+  Polling_Reason.power_off_was_send = 0;
+  Polling_Reason.power_on_was_send = 1;  // чтобы вначале не посылал в POLL 
+  
+  
 }
 
 
@@ -312,6 +323,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
   {
     case osdp_POLL:  
 
+              if (Polling_Reason.power) {server_osdp_LSTATR(buf, buflng);Polling_Reason.power=0;break;}
       
               if (Polling_Reason.card[0]) {server_osdp_RAW(buf, buflng);Polling_Reason.card[0]=0;break;}
               
@@ -550,6 +562,8 @@ void server_osdp_LSTATR(BYTE* buf, WORD* lng)
 {
 
         unsigned char tmp_tamper_state;
+        unsigned char tmp_power_state;
+        
         // если вошли по условию, что tamper включился
         if (Polling_Reason.tamper)
         {
@@ -558,6 +572,15 @@ void server_osdp_LSTATR(BYTE* buf, WORD* lng)
         }  
         else tmp_tamper_state = TAMPER();// иначе просто тампер прочитаем оперативно
   
+        // если вошли по условию, что power включился
+        if (Polling_Reason.power)
+        {
+          tmp_power_state = Polling_Reason.power_state; 
+          Polling_Reason.power = 0; // если была 1 - то правильно , что сбросили
+        }  
+        else tmp_power_state = LowPower();// иначе просто power прочитаем оперативно
+        
+        
         
   
 	*lng = 0x08 + 2;	
@@ -572,8 +595,8 @@ void server_osdp_LSTATR(BYTE* buf, WORD* lng)
         if (tmp_tamper_state) buf[6] = 0x01;
         else                  buf[6] = 0x00;    
         
-        if (LowPower()) buf[7] = 0x01;  
-        else            buf[7] = 0x00; 
+        if (tmp_power_state == POWER_STATE_FAILURE) buf[7] = POWER_STATE_FAILURE;  
+        else                                        buf[7] = POWER_STATE_NORMAL; 
         
         
         

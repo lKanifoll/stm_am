@@ -182,7 +182,18 @@ extern unsigned char Need_Stop_RS485_LED2;
 #define TIME_ON_LED_ERROR 50UL
 #define TIME_ON_LED_LINK  50UL
    
-   
+
+
+
+
+#define POWER_STATE_NORMAL  0x00
+#define POWER_STATE_FAILURE 0x01
+
+
+
+
+
+
    
 void SystemClock_Config(void);
 void GPIO_Init(void);
