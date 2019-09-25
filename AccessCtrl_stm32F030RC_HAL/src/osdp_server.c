@@ -152,7 +152,8 @@ void Init_Process_OSDP(void)
   
   Polling_Reason.power_state = POWER_STATE_NORMAL;
   
-  Polling_Reason.power_was_send = 0;
+  Polling_Reason.power_off_was_send = 0;
+  Polling_Reason.power_on_was_send = 1;  // чтобы вначале не посылал в POLL 
   
 }
 

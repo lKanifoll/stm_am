@@ -171,11 +171,20 @@ void main(void)
     if (LowPower() == POWER_STATE_FAILURE) 
     {
       RASPBERRY_GPIO11_SET(); 
-      if (!Polling_Reason.power_was_send)
-      {Polling_Reason.power = 1;Polling_Reason.power_state = POWER_STATE_FAILURE; Polling_Reason.power_was_send = 1;}
+      Polling_Reason.power_on_was_send = 0;
+      
+      if (!Polling_Reason.power_off_was_send)
+      {Polling_Reason.power = 1;Polling_Reason.power_state = POWER_STATE_FAILURE; Polling_Reason.power_off_was_send = 1;}
     } 
     else 
-    {RASPBERRY_GPIO11_RESET();Polling_Reason.power_was_send = 0;} 
+    {
+      RASPBERRY_GPIO11_RESET();
+      Polling_Reason.power_off_was_send = 0;
+      
+      if (!Polling_Reason.power_on_was_send)
+      {Polling_Reason.power = 1;Polling_Reason.power_state = POWER_STATE_NORMAL; Polling_Reason.power_on_was_send = 1;}
+      
+    } 
    // --------
     
     

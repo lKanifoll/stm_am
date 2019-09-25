@@ -109,7 +109,8 @@ typedef struct
   
   BYTE power;
   BYTE power_state;
-  BYTE power_was_send;
+  BYTE power_off_was_send;
+  BYTE power_on_was_send;
 //  BYTE relay;
 //  BYTE relay_onoff[READER_CHANNELS];
   
