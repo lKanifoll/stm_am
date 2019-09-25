@@ -169,8 +169,13 @@ void main(void)
     
    // Если нет питания - сигнализируем Малинке
     if (LowPower() == POWER_STATE_FAILURE) 
-         {RASPBERRY_GPIO11_SET(); Polling_Reason.power = 1;Polling_Reason.power_state = POWER_STATE_FAILURE;} 
-    else {RASPBERRY_GPIO11_RESET();} 
+    {
+      RASPBERRY_GPIO11_SET(); 
+      if (!Polling_Reason.power_was_send)
+      {Polling_Reason.power = 1;Polling_Reason.power_state = POWER_STATE_FAILURE; Polling_Reason.power_was_send = 1;}
+    } 
+    else 
+    {RASPBERRY_GPIO11_RESET();Polling_Reason.power_was_send = 0;} 
    // --------
     
     
