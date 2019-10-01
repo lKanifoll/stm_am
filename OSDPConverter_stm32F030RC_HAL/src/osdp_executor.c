@@ -213,7 +213,8 @@ void Process_Executor(void)
     
     case 1:// OFF
      
-      if (BuzzerSettings[iii].Time_OFF) BEEP_CONTROL(ch, SYSTEM_BEEP_OFF);
+      ////if (BuzzerSettings[iii].Time_OFF) 
+      BEEP_CONTROL(ch, SYSTEM_BEEP_OFF);
 
       
       if (!BuzzerSettings[iii].Count) {

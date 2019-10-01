@@ -287,15 +287,15 @@ unsigned char Validate_SENS(unsigned short input)
   }  
   else
   {
-    if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
+    if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
     {
-      res = VAL_SENS_1; 
+      res = VAL_SENS_0; 
     }  
     else
     {
-      if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
+      if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
       {
-        res = VAL_SENS_0;
+        res = VAL_SENS_1;
       }
       else
       {

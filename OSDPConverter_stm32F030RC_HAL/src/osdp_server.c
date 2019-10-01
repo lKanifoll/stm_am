@@ -855,8 +855,14 @@ void osdp_Executor(BYTE* buf, WORD lng)
 			   BuzzerSettings[rnum].Time_OFF	= buf[9];
 			   BuzzerSettings[rnum].Count 		= buf[10];
                          
+                           
+                           if (!BuzzerSettings[rnum].Count) BuzzerSettings[rnum].Count = 0xFFFFFFFF;
+                           
+                           
                            need_buzzer[rnum] = 1;
                            buz_time[rnum] = GetTickCount();
+                           buz_fase[rnum] = 0;
+                           buz_time_limit[rnum] = 0;
                          }
                          
                          break;

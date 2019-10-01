@@ -33,7 +33,8 @@ typedef struct
   BYTE Tone;
   BYTE Time_ON;
   BYTE Time_OFF;
-  BYTE Count;
+  //  BYTE Count;
+  unsigned long Count;
 } TBuzzerSettings; 
 
 
@@ -103,11 +104,11 @@ typedef struct
 #define ADC_SENS_BREAK     ((0.0f*4095.0f)/3.3f)
 #define VAL_SENS_BREAK 3
 // Линия замкнута
-#define ADC_SENS_1         ((1.95f*4095.0f)/3.3f)
-#define VAL_SENS_1         1
-// Линия разомкнута 
-#define ADC_SENS_0         ((2.6f*4095.0f)/3.3f)
+#define ADC_SENS_0         ((1.95f*4095.0f)/3.3f)
 #define VAL_SENS_0         0
+// Линия разомкнута 
+#define ADC_SENS_1         ((2.6f*4095.0f)/3.3f)
+#define VAL_SENS_1         1
 // КЗ
 #define ADC_SENS_SHORTCUT  ((3.3f*4095.0f)/3.3f)
 #define VAL_SENS_SHORTCUT 2
