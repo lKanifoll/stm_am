@@ -256,11 +256,11 @@ void ADC1_IRQHandler(void)
 #define ADC_SENS_BREAK     ((0.0f*4095.0f)/3.3f)
 #define VAL_SENS_BREAK 3
 // Линия замкнута
-#define ADC_SENS_1         ((1.95f*4095.0f)/3.3f)
-#define VAL_SENS_1         1
-// Линия разомкнута 
-#define ADC_SENS_0         ((2.6f*4095.0f)/3.3f)
+#define ADC_SENS_0         ((1.95f*4095.0f)/3.3f)
 #define VAL_SENS_0         0
+// Линия разомкнута 
+#define ADC_SENS_1         ((2.6f*4095.0f)/3.3f)
+#define VAL_SENS_1         1
 // КЗ
 #define ADC_SENS_SHORTCUT  ((3.3f*4095.0f)/3.3f)
 #define VAL_SENS_SHORTCUT 2
@@ -279,15 +279,15 @@ unsigned char Validate_SENS(unsigned short input)
   }  
   else
   {
-    if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
+    if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
     {
-      res = VAL_SENS_1; 
+      res = VAL_SENS_0; 
     }  
     else
     {
-      if ((input>(ADC_SENS_0 - DELTA_ADC_SENS))&&(input<(ADC_SENS_0 + DELTA_ADC_SENS)))
+      if ((input>(ADC_SENS_1 - DELTA_ADC_SENS))&&(input<(ADC_SENS_1 + DELTA_ADC_SENS)))
       {
-        res = VAL_SENS_0;
+        res = VAL_SENS_1;
       }
       else
       {
@@ -318,14 +318,11 @@ void Process_ADC(void)
     ADC_complete = 0;
  
     
-    //sens
-//    Istatr.di[ISTATR_BUF_IND_AI8]  = Validate(VALIDATE_TYPE_SENS , ADC_Array[ADC_BUF_IND_AI0]);
     
     U_Power = ADC_Array[ADC_BUF_IND_AI0];
-    
-    //exit
+
+    // sens 1-2 каналы      
     Istatr.di[ISTATR_BUF_IND_AI4] = Validate_SENS(ADC_Array[ADC_BUF_IND_AI4]);
-    // door
     Istatr.di[ISTATR_BUF_IND_AI5] = Validate_SENS(ADC_Array[ADC_BUF_IND_AI5]);
 
     
