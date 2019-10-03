@@ -16,6 +16,11 @@
 #include "wdt.h"  
 
 
+// ------------------ внесем в секцию версию о ПО и железе ---------------------
+// в настройках линкера --keep __version_full
+#pragma section = ".versionsection"
+const char __version_full[] @ ".versionsection" = PROGRAM_STRING;
+// -----------------------------------------------------------------------------
 
 #define TIME_RESET_UART (10UL*60UL*1000UL)
 
