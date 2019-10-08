@@ -95,6 +95,8 @@ void Process_Executor(void)
     // принятие решения о выходе из TEMP-секции
     if ((GetTickCount()-led_temp_time[iii])>(LEDSettings[iii].Temp_Timer * 100UL))
     {
+      need_led_temp[iii] = 0;
+
       // если не NOP 
       if (LEDSettings[iii].Perm_Control_Code)
       {
@@ -102,7 +104,6 @@ void Process_Executor(void)
         led_fase[iii] = 0;
         led_time_limit[iii] = 1;     
         
-        need_led_temp[iii] = 0;
         
         continue;
       }  
