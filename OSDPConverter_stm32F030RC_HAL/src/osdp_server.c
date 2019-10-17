@@ -473,7 +473,9 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
               if (back_card_array_channel[idx][iii]) tmp|=(1 << (7-(iii%8)));
               
             }
-            if (back_card_array_length[idx]%8) buf[jjj] = tmp;
+            // тут надо безусловно присвоить байт!!!!! 17.10.2019
+            //if (back_card_array_length[idx]%8) 
+            buf[jjj] = tmp;
           }
           /*
           else// не сыро
