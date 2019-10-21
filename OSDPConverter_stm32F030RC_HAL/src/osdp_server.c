@@ -35,6 +35,7 @@ void ADD_CRC16(BYTE* buf, WORD lng);
 void server_osdp_ACK(BYTE* buf, WORD* lng);
 void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng);
 void server_osdp_RAW(BYTE* buf, WORD* lng);
+void server_osdp_KEYPAD(BYTE* buf, WORD* lng);
 void server_osdp_PDID(BYTE* buf, WORD* lng);
 void server_osdp_PDCAP(BYTE* buf, WORD* lng);
 void server_osdp_LSTATR(BYTE* buf, WORD* lng);
@@ -128,6 +129,52 @@ typedef struct
 THeaderRX HeaderRX;
 
 
+#define OSDP_BASE_NUM_CODE   0x30
+#define OSDP_ENTER_NUM_CODE  0x0D
+#define OSDP_ESCAPE_NUM_CODE 0x7F
+
+
+unsigned char Wiegand2OSDP_Key_Converter(unsigned char key)
+{
+  unsigned char res = 0;
+  
+
+
+
+  switch (key)
+  {
+    case BCD_KEY_0: case BCD_KEY_1: case BCD_KEY_2: 
+    case BCD_KEY_3: case BCD_KEY_4: case BCD_KEY_5: 
+    case BCD_KEY_6: case BCD_KEY_7: case BCD_KEY_8: 
+    case BCD_KEY_9: res = OSDP_BASE_NUM_CODE + key;  break;
+    case BCD_KEY_ESCAPE : res = OSDP_ESCAPE_NUM_CODE;break;
+    case BCD_KEY_ENTER  : res = OSDP_ENTER_NUM_CODE; break;
+    
+    /*
+    case KEY_A    : res = 0x41; break;
+    case KEY_F1   : res = 0x41; break;
+    case KEY_B    : res = 0x42; break;
+    case KEY_F2   : res = 0x42; break;
+    case KEY_C    : res = 0x43; break;
+    case KEY_F3   : res = 0x43; break;
+    case KEY_D    : res = 0x44; break;
+    case KEY_F4   : res = 0x44; break;
+    case KEY_F1F2 : res = 0x45; break;
+    case KEY_F2F3 : res = 0x46; break;
+    case KEY_F3F4 : res = 0x47; break;
+    case KEY_F1F4 : res = 0x48; break;
+    */
+    
+    
+
+    default: break;    
+  
+  }// switch
+
+  return res;
+
+}
+
 
 
 void Init_Process_OSDP(void)
@@ -135,6 +182,7 @@ void Init_Process_OSDP(void)
   for (unsigned char iii=0; iii<READER_CHANNELS; iii++)
   { 
     Polling_Reason.card[iii] = 0;
+    Polling_Reason.key_sequence[iii] = 0;
     
     Polling_Reason.relay_onoff[iii] = 0;
     
@@ -329,6 +377,10 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
               
               if (Polling_Reason.card[1]) {server_osdp_RAW(buf, buflng);Polling_Reason.card[1]=0;break;}
 
+              if (Polling_Reason.key_sequence[0]) {server_osdp_KEYPAD(buf, buflng);Polling_Reason.key_sequence[0]=0;break;}
+              
+              if (Polling_Reason.key_sequence[1]) {server_osdp_KEYPAD(buf, buflng);Polling_Reason.key_sequence[1]=0;break;}
+              
               if (Polling_Reason.ai) {server_osdp_ISTATR(buf, buflng);Polling_Reason.ai=0;break;}
               
               if (Polling_Reason.tamper) {server_osdp_LSTATR(buf, buflng);Polling_Reason.tamper=0;break;}
@@ -504,6 +556,57 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 	
 }
 // ----------------------------------
+
+
+
+
+// ----------------------------------
+//              KEYPAD
+// ----------------------------------
+void server_osdp_KEYPAD(BYTE* buf, WORD* lng)
+{
+  unsigned short addlen = 0;
+  
+  
+       
+  
+        for (unsigned char idx = 0; idx < READER_CHANNELS; idx++)
+        if (Polling_Reason.key_sequence[idx])
+        {
+          
+          addlen =  wiegand_keyboard_digits_count[idx];
+          
+          buf[6] = idx;// reader number          
+          buf[7] = addlen;
+          for (unsigned char jjj = 0; jjj < wiegand_keyboard_digits_count[idx]; jjj++)  
+          buf[8+jjj] =  Wiegand2OSDP_Key_Converter(wiegand_keyboard_sequence_data[idx][jjj]);
+          
+          
+          
+          // обнуляем тут чтобы не накапливать
+          wiegand_keyboard_digits_count[idx] = 0;
+          
+        }  
+
+	*lng = 0x08 + 2 + addlen;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_KEYPAD;
+
+	
+}
+// ----------------------------------
+
+
+
+
+
+
+
 
 // ----------------------------------
 //              PDID

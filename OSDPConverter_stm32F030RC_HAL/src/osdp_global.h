@@ -82,7 +82,7 @@
 #define osdp_RAW      0x50 //  Reader Data – Raw bit image of card data  Card data
 #define osdp_FMT      0x51 //  Reader Data – Formatted character stream  Card data
 #define osdp_PRES     0x52 //  … removed …
-#define osdp_KPD      0x53 //  Keypad Data  Keypad data
+#define osdp_KEYPAD   0x53 //  Keypad Data  Keypad data
 #define osdp_COM      0x54 //  PD Communications Configuration Report  Comm data
 #define osdp_SCREP    0x55 //  … removed …
 #define osdp_SPER     0x56 //  … removed …
@@ -150,7 +150,8 @@
    
 typedef struct
 {
-  BYTE card[READER_CHANNELS];// появи
+  BYTE card[READER_CHANNELS];// появилась карта
+  BYTE key_sequence[READER_CHANNELS];// 
   
   BYTE ai;
   

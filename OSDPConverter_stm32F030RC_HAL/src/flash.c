@@ -6,6 +6,7 @@
 
 #include "uart.h"
 
+
 unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
 
 
@@ -30,8 +31,13 @@ typedef struct
 
 
 
+
+
+
 TSettings Settings;
 TSerialNumberFlash SerialNumberFlash;
+TKeyPadCalib KeyPadCalib[READER_CHANNELS];
+
 
 // -----------------------------------------------------------------------------
 void Save_Settings(void)
@@ -123,6 +129,55 @@ unsigned long Load_Serial(void)
 
 
 
+
+// -----------------------------------------------------------------------------
+void Save_KeyPad_Calib(unsigned char idx)
+{
+  unsigned long adr;
+  
+  
+  if (idx >= READER_CHANNELS) {return;}
+  if (0 == idx) adr = ADR_KEYPAD_CALIB1;
+  if (1 == idx) adr = ADR_KEYPAD_CALIB2;  
+  // KeyPadCalib - должен уже быть заполнен к этому моменту
+  
+  KeyPadCalib[idx].crc16 = Calc_CRC16_OSDP((uint08*)&KeyPadCalib[idx],sizeof(TKeyPadCalib)-sizeof(unsigned short));
+   
+  Flash_Unlock();
+   
+  Flash_Erase_Page(adr);
+   
+  Flash_Wait_Busy();
+   
+  Flash_Write(adr,(unsigned char*)&KeyPadCalib[idx],sizeof(TKeyPadCalib));
+   
+  Flash_Lock(); 
+}
+
+void Load_KeyPad_Calib(unsigned char idx)
+{
+  unsigned short crc;
+  unsigned long adr;  
+
+  
+  if (idx >= READER_CHANNELS) {return;}
+  if (0 == idx) adr = ADR_KEYPAD_CALIB1;
+  if (1 == idx) adr = ADR_KEYPAD_CALIB2;
+  
+  Flash_Read(adr,(unsigned char*)&KeyPadCalib[idx],sizeof(TKeyPadCalib));
+  crc =Calc_CRC16_OSDP((uint08*)&KeyPadCalib[idx],sizeof(TKeyPadCalib)-sizeof(unsigned short)); 
+  if (crc == KeyPadCalib[idx].crc16)
+  {
+       calib_restore_succesful[idx] = 1;
+    
+  }  
+  else calib_restore_succesful[idx] = 0;
+  
+  
+  
+}
+
+// -----------------------------------------------------------------------------
 
 
 

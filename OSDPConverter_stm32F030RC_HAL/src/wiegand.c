@@ -2,6 +2,7 @@
 #include "timers.h"
 #include "system.h"
 
+#include "flash.h"
 
 #define TTL_CARD 5000UL
 
@@ -31,6 +32,57 @@ unsigned char Be_Raw[READER_CHANNELS] = {0,0}; // пусть хоть RAW-дата отдаст
 
 
 
+// -------------------------- для клавиатуры -----------------------------------
+// признак клавиатуры - количество символов - возьмем 2 байта - обычно 1, но сделаем запас, вдруг
+// будут какие нить чумные уникод-клавы
+#define LIMIT_KEYBOARD_DETECTING 16
+
+#define TTL_KEY 5000UL
+
+
+
+#define SEQUENCE_KEY_COUNT_IN_CALIB 18
+
+// 112233445566778899**00##
+
+#define FULL_SEQUENCE_KEY_COUNT_IN_CALIB (KEY_COUNT*2)
+
+
+
+
+
+unsigned char wiegand_keyboard_digits_count[READER_CHANNELS] = {0,0};
+unsigned char wiegand_keyboard_sequence_data[READER_CHANNELS][MAX_WIGAND_KEYBOARD_ARRAY_SIZE];// буфер для последовательности чисел
+
+unsigned char wiegand_keyboard_calib_digits_count[READER_CHANNELS] = {0,0};
+unsigned char wiegand_keyboard_calib_sequence_data[READER_CHANNELS][FULL_SEQUENCE_KEY_COUNT_IN_CALIB];// буфер для последовательности чисел
+
+
+
+
+unsigned long time_key_sequence_present[READER_CHANNELS] = {0,0};// сколько времени прошло с момента активации карты, если ее никто не запросил
+
+
+// детектировали нахождение в режиме калибровки
+unsigned char need_keys_calib[READER_CHANNELS] = {0,0};// CALIBMODE
+
+// восстановили из flash настройки
+unsigned char calib_restore_succesful[READER_CHANNELS] = {0,0};
+
+// девственно-чистые калибровки
+#define IS_VIRGIN (!calib_restore_succesful[idx])
+
+#define TIME_START_CALIB_AFTER_RESTART (10UL*60UL*1000UL)
+
+#define CAN_CALIB (GetTickCount()<TIME_START_CALIB_AFTER_RESTART)
+
+
+
+
+// -----------------------------------------------------------------------------
+
+
+/*
 void Wiegand_26_Converting(unsigned char* buf, unsigned char len, unsigned char* outbuf, unsigned char* error)
 {
 //   0   1-8  9-16 17-24 25
@@ -260,6 +312,8 @@ void Wiegand_58_Converting(unsigned char* buf, unsigned char len, unsigned char*
     
     
 }
+*/
+
 
 
 // универсальный Wiegand с проверкой четности
@@ -297,6 +351,96 @@ unsigned char Wiegand_Converting(unsigned char* buf, unsigned char len, unsigned
 } 
 
 
+unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key, unsigned char* error)
+{
+
+  unsigned char res = 0;
+  
+  
+/*
+
+  *error = 0;
+  /// ТУПО ЗАБИЛИ НЕКОТОРЫЕ РИДЕРЫ дя отладки osdp отдачи  osdp_KEYPAD
+  switch (key)
+  {
+    // принцип такой - пробую распознать известные мне коды считывателей
+
+    // ------------------- HID -------------------------------------------------
+    // на самом деле тут 4 бита прямо и 4 инверсно - но мне то один хрен 
+    case 0xF0: res = 0; break;
+    case 0xE1: res = 1; break;
+    case 0xD2: res = 2; break;
+    case 0xC3: res = 3; break;
+    case 0xB4: res = 4; break;
+    case 0xA5: res = 5; break;
+    case 0x96: res = 6; break;
+    case 0x87: res = 7; break;
+    case 0x78: res = 8; break;
+    case 0x69: res = 9; break;
+    case 0x5A: res = KEY_ESCAPE; break;
+    case 0x4B: res = KEY_ENTER;  break;
+    
+    // ------------------ -HID -------------------------------------------------
+    // ------------------ strazh -----------------------------------------------  
+    case 0x00: res = 0; break;
+    case 0x10: res = 1; break;
+    case 0x20: res = 2; break;
+    case 0x30: res = 3; break;
+    case 0x40: res = 4; break;
+    case 0x50: res = 5; break;
+    case 0x60: res = 6; break;
+    case 0x70: res = 7; break;
+    case 0x80: res = 8; break;
+    case 0x90: res = 9; break;
+    case 0xA0: res = KEY_ESCAPE; break;
+    case 0xB0: res = KEY_ENTER;  break;
+
+    // ----------------- - strazh ----------------------------------------------  
+    
+    default: *error = 1; break;
+    
+  }// switch  
+*/  
+
+
+  *error = 1;
+  
+  if (IS_VIRGIN)
+  {
+    // BCD
+    switch (key) 
+    {
+      case BCD_KEY_0: case BCD_KEY_1: case BCD_KEY_2: 
+      case BCD_KEY_3: case BCD_KEY_4: case BCD_KEY_5: 
+      case BCD_KEY_6: case BCD_KEY_7: case BCD_KEY_8:  
+      case BCD_KEY_9: case BCD_KEY_ENTER:  
+      case BCD_KEY_ESCAPE: res = key;  *error = 0;break;
+      default: break;
+    }// switch  
+  }// if
+  else // OWN CALIB
+  {
+    
+    for (unsigned char iii = 0; iii < KEY_COUNT; iii++)
+    {
+      if (key == KeyPadCalib[idx].key[iii])
+      {  
+        *error = 0;
+        
+        res = iii;
+        
+        break;// 1 раз нашли - выходим из FOR
+        
+      }// if
+    }// for
+    
+  }  
+  
+  return res;
+  
+}// func
+
+
 
 
 void Process_Wiegand(void)
@@ -319,40 +463,123 @@ void Process_Wiegand(void)
     card_array_length[idx] = 0;
 
     
-    Be_Raw[idx] = Wiegand_Converting(&back_card_array_channel[idx][0],back_card_array_length[idx],&Card[idx][0],&Card_Error[idx]);
-    
-    if (Card_Error[idx]) Be_Raw[idx] = 1;
-    
-//    if (back_card_array_length_1 == 26) 
-//    Wiegand_26_Converting(back_card_array_channel_1,back_card_array_length_1,Card1,&Card1_Error);
-
-//    if (back_card_array_length_1 == 34) 
-//    Wiegand_34_Converting(back_card_array_channel_1,back_card_array_length_1,Card1,&Card1_Error);
-     
-//    if (back_card_array_length_1 == 42) 
-//    Wiegand_42_Converting(back_card_array_channel_1,back_card_array_length_1,Card1,&Card1_Error);
-
-//    if (back_card_array_length_1 == 58) 
-//    Wiegand_58_Converting(back_card_array_channel_1,back_card_array_length_1,Card1,&Card1_Error);
     
     
+    // ----------------------------- Карточная часть ----------------------------------------------------------
+    if (back_card_array_length[idx]>LIMIT_KEYBOARD_DETECTING)
+    {
+      wiegand_keyboard_digits_count[idx] = 0; // если пришла карта, а ввод не закончили - то сами себе злобные буратины
+      time_key_sequence_present[idx] = 0;
+      Polling_Reason.key_sequence[idx] = 0;
+      
+      
+      Be_Raw[idx] = Wiegand_Converting(&back_card_array_channel[idx][0],back_card_array_length[idx],&Card[idx][0],&Card_Error[idx]);
     
+      if (Card_Error[idx]) Be_Raw[idx] = 1;
+    
+      Polling_Reason.card[idx] = 1;
   
-    Polling_Reason.card[idx] = 1;
-  
-    time_card_present[idx] = GetTickCount();
+      time_card_present[idx] = GetTickCount();
     
-    __NOP();// брейкпоинт ставить тут
+    }// card
+    // -------------------------------------------------------------------------
+    // ---------------------------- Клавиатурная часть ---------------------------------------------------------
+    else
+    {
+      unsigned short tmp_key = 0;
+      unsigned char recognition_key = 0;
+      
+      
+      // ----------- из 0 и 1 - получаем число
+      for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
+      { 
+        if (back_card_array_channel[idx][iii]) tmp_key|=(1 << ((back_card_array_length[idx]-1)-(iii%8)));
+      }
 
+      
+      recognition_key = Wiegand_Keyboard_Converting(idx, tmp_key,&Card_Error[idx]);
+      
+      
+      if (!Card_Error[idx]) 
+      {
+        // -----------------------------------------------------------------------
+        //запоминаем в буфер ANY KEY
+        if (wiegand_keyboard_digits_count[idx] == MAX_WIGAND_KEYBOARD_ARRAY_SIZE) wiegand_keyboard_digits_count[idx] = 0; // чтобы переполнения не было
+        wiegand_keyboard_sequence_data[idx][wiegand_keyboard_digits_count[idx]++] = recognition_key; 
+        
+        
+        Polling_Reason.key_sequence[idx] = 1;
+        // -----------------------------------------------------------------------
+      }// Card_Error  
+      
+
+      time_key_sequence_present[idx] = GetTickCount();
+      
+      
+      // -----------------------------------------------------------------------
+      if (CAN_CALIB) // условие для калибровки подходящие, погода, время суток
+      { // ------------ calib sequence -----------------------------------------  
+        unsigned char modulo; // остаток от деления
+        unsigned char non_unique = 0;
+        
+        if (wiegand_keyboard_calib_digits_count[idx] < FULL_SEQUENCE_KEY_COUNT_IN_CALIB)
+        wiegand_keyboard_calib_sequence_data[idx][wiegand_keyboard_calib_digits_count[idx]++] = tmp_key;
+        
+        // проверяем четность/нечетность 
+        modulo = wiegand_keyboard_calib_digits_count[idx] % 2;// 0 или 1
+
+        
+        
+        // проверяем только четные количества - именно это вторые числа
+        if (!modulo)
+        {// четное    2 4 6 8 10 12
+          
+          // проверка на равенство предыдущему (все ранние уже проверены тут же на прошлых шагах)
+          if (wiegand_keyboard_calib_sequence_data[idx][wiegand_keyboard_calib_digits_count[idx]-1] != 
+              wiegand_keyboard_calib_sequence_data[idx][wiegand_keyboard_calib_digits_count[idx]-2])
+              wiegand_keyboard_calib_digits_count[idx] = 0;
+          
+          
+          // уникальность
+          if (wiegand_keyboard_calib_digits_count[idx] > 2)// ниже нет смысла
+            for (unsigned char iii = wiegand_keyboard_calib_digits_count[idx]; iii > 0; iii -= 2)
+            {
+              if (non_unique) break;
+              for (unsigned char jjj = 2; jjj < iii ; jjj+=2)
+                if (iii != jjj)
+                  if (wiegand_keyboard_calib_sequence_data[idx][iii-1] == wiegand_keyboard_calib_sequence_data[idx][jjj-1]) 
+                  {non_unique = 1; break;}
+            }
+          if (non_unique) wiegand_keyboard_calib_digits_count[idx] = 0;
+          
+          
+          if (FULL_SEQUENCE_KEY_COUNT_IN_CALIB == wiegand_keyboard_calib_digits_count[idx])
+          {// последовательность соблюдена
+            need_keys_calib[idx] = 1;     
+          }  
+          
+          
+        } 
+        // нечетное  1 3 5 7 9 11
+        //else {}      
+        
+
+      } // ----------
+      // -----------------------------------------------------------------------
+        
+    }// else [keyboard part] 
+    // -------------------------------------------------------------------------
+    
+    
     count_ch1_0 = 0;
     count_ch2_1 = 0;
     count_ch3_1 = 0;
     count_ch4_0 = 0;
       
+    __NOP();// брейкпоинт ставить тут
     
     
-    ////back_CCR1 = back_CCR2 = 0;
-  }// if
+  }// if complete_card
 // -----------------------------------------------------------------------------
 
   
@@ -374,8 +601,67 @@ void Process_Wiegand(void)
        
      }  
    }// if  
-  
+  // ---------------------------------------------------------------------------
+   // --------------- TTL Клавиш -------------------------------------------------     
+   for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
+   if (time_key_sequence_present[idx]) // 
+   {
+     if ((GetTickCount()-time_key_sequence_present[idx])>TTL_KEY)// клавиатура просрочена, а еще не ввели ENTER
+     {
+       time_key_sequence_present[idx] = 0;    // время обнулили
+       
+       wiegand_keyboard_digits_count[idx] = 0;// количество обнулили
+       wiegand_keyboard_calib_digits_count[idx] = 0; // количество калибровочное тоже
+         
+       Polling_Reason.key_sequence[idx] = 0;  
+       
+       need_keys_calib[idx] = 0;
+       
+       
+       //we_are_the_champions[idx] = 0;
+       
+       
+     }  
+   }// if  
   // ---------------------------------------------------------------------------
   
   
 }// end Process
+
+
+
+
+
+// -----------------------------------------------------------------------------
+void Process_KEY_Calib(void)
+{
+  
+  if (CAN_CALIB)// проверим тупо есть ли разрешение на калибровку (временное) - если нет - то и нафиг
+  for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
+  if (need_keys_calib[idx])
+  {  
+    need_keys_calib[idx] = 0;
+    wiegand_keyboard_calib_digits_count[idx] = 0;
+    
+    // 112233445566778899**00##     
+    KeyPadCalib[idx].key[1] = wiegand_keyboard_calib_sequence_data[idx][0];
+    KeyPadCalib[idx].key[2] = wiegand_keyboard_calib_sequence_data[idx][2];
+    KeyPadCalib[idx].key[3] = wiegand_keyboard_calib_sequence_data[idx][4];
+    KeyPadCalib[idx].key[4] = wiegand_keyboard_calib_sequence_data[idx][6];
+    KeyPadCalib[idx].key[5] = wiegand_keyboard_calib_sequence_data[idx][8];
+    KeyPadCalib[idx].key[6] = wiegand_keyboard_calib_sequence_data[idx][10];
+    KeyPadCalib[idx].key[7] = wiegand_keyboard_calib_sequence_data[idx][12];
+    KeyPadCalib[idx].key[8] = wiegand_keyboard_calib_sequence_data[idx][14];
+    KeyPadCalib[idx].key[9] = wiegand_keyboard_calib_sequence_data[idx][16];
+    
+    KeyPadCalib[idx].key[10] = wiegand_keyboard_calib_sequence_data[idx][18];      // "*"
+    KeyPadCalib[idx].key[0]  = wiegand_keyboard_calib_sequence_data[idx][20];     // "0"
+    KeyPadCalib[idx].key[11] = wiegand_keyboard_calib_sequence_data[idx][22];     // "#" 
+   
+    Save_KeyPad_Calib(idx);
+    calib_restore_succesful[idx] = 1; // теперь можно пользоваться калибровками 
+  }
+  
+}
+// -----------------------------------------------------------------------------
+

@@ -10,8 +10,28 @@
 
 #define MAX_WIGAND_ARRAY_SIZE 128
 
+#define MAX_WIGAND_KEYBOARD_ARRAY_SIZE 128
 
 
+// ----------------------- KEYS ------------------------------------------------
+#define KEY_COUNT 12
+
+
+// binary-coded decimal
+
+#define BCD_KEY_0      0x00
+#define BCD_KEY_1      0x01
+#define BCD_KEY_2      0x02
+#define BCD_KEY_3      0x03
+#define BCD_KEY_4      0x04
+#define BCD_KEY_5      0x05
+#define BCD_KEY_6      0x06
+#define BCD_KEY_7      0x07
+#define BCD_KEY_8      0x08
+#define BCD_KEY_9      0x09
+#define BCD_KEY_ESCAPE 0x0A
+#define BCD_KEY_ENTER  0x0B
+// -----------------------------------------------------------------------------
 
 // количество бит четности (при упаковке - вычитаем, т.к. их проверили и не взяли)
 #define ODD_BITS_COUNT 2
@@ -41,15 +61,20 @@ extern unsigned char Be_Raw[READER_CHANNELS]; // пусть хоть RAW-дата отдаст
 
 
 
+extern unsigned char wiegand_keyboard_digits_count[READER_CHANNELS];
+
+extern unsigned char wiegand_keyboard_sequence_data[READER_CHANNELS][MAX_WIGAND_KEYBOARD_ARRAY_SIZE];
 
 
 
-
+extern unsigned char calib_restore_succesful[READER_CHANNELS];
 
 
 
 
 
 void Process_Wiegand(void);
+
+void Process_KEY_Calib(void);
 
 #endif 
