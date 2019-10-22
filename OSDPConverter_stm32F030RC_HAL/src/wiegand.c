@@ -679,17 +679,19 @@ void Process_KEY_Calib(void)
     switch (fase_success_calib_illumination[idx])
     {
       case 0: case 2: case 4: case 6: case 8:  // вкл  
+      case 10: case 12: case 14: case 16: case 18: 
       {
-        if (!idx){BEEP1_ON();GREEN_LED1_ON();RED_LED1_ON();}
-        else     {BEEP2_ON();GREEN_LED2_ON();RED_LED2_ON();} 
+        if (!idx){BEEP1_ON();GREEN_LED1_ON();}
+        else     {BEEP2_ON();GREEN_LED2_ON();} 
       }break;
       
       case 1: case 3: case 5: case 7: case 9:// выкл
+      case 11: case 13: case 15: case 17: case 19:  
       {
-        if (!idx){BEEP1_OFF();GREEN_LED1_OFF();RED_LED1_OFF();}
-        else     {BEEP2_OFF();GREEN_LED2_OFF();RED_LED2_OFF();} 
+        if (!idx){BEEP1_OFF();GREEN_LED1_OFF();}
+        else     {BEEP2_OFF();GREEN_LED2_OFF();} 
       }break;
-      case 10: default:
+      case 20: default:
       {
         time_success_calib_illumination[idx] = 0UL;
         fase_success_calib_illumination[idx] = 0;

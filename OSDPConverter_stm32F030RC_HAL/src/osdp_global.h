@@ -95,7 +95,9 @@
 #define osdp_XRD      0xB1 //  See appendix  Defined in Appendix E
 
 
-
+// Manufacturer Specific
+#define osdp_MFG_Command_ID_Read_KeyCalib 0x01
+#define osdp_MFG_Command_ID_Write_KeyCalib 0x02
 // User Defined Commands
 #define CUSTOM_osdp_BOOTLOADER     0xEE
 #define CUSTOM_osdp_SERIAL         0xED

@@ -14,6 +14,7 @@
 
 #include <string.h>
 
+#include "flash.h"
 
 
 
@@ -46,7 +47,8 @@ void server_osdp_COM(BYTE* buf, WORD* lng);
 
 void osdp_Executor(BYTE* buf, WORD lng);
 
-
+BYTE server_osdp_MFG(BYTE* buf, WORD lng);
+void server_osdp_MFGREP(BYTE* buf, WORD* lng);       
        
 	   
 	   
@@ -419,6 +421,10 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
         break;
     case osdp_COMSET: osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_COM(buf, buflng);
         break;
+        
+    case osdp_MFG:    if (server_osdp_MFG(&buf[buf_ptr], *buflng)) server_osdp_MFGREP(buf, buflng);else server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
+        break;
+        
     case CUSTOM_osdp_BOOTLOADER:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
 	    break;
             
@@ -825,15 +831,6 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
 // ----------------------------------
 
 
-// ----------------------------------
-//            MFGREP
-// ----------------------------------
-void server_osdp_MFGREP(BYTE* buf, WORD* lng)
-{
-
-}
-
-
 
 
 // ----------------------------------
@@ -1007,10 +1004,15 @@ void osdp_Executor(BYTE* buf, WORD lng)
                      }
 		     break;
         }
+        
+        
         case CUSTOM_osdp_BOOTLOADER:
 	                 need_bootloader = 1; 
                          
 	                 break;
+
+                         
+                         
 
                          
         case CUSTOM_osdp_SERIAL:
@@ -1031,5 +1033,160 @@ void osdp_Executor(BYTE* buf, WORD lng)
 	
 }
 // ----------------------------------
+
+
+unsigned char mfg_Command_ID = 0; // для мануфактурер специваед   
+unsigned char mfg_rnum = 0;
+unsigned long mfg_vendor_id = 0;
+
+
+void server_osdp_MFGREP(BYTE* buf, WORD* lng)
+{
+    unsigned short addlen = 4 ; // vendor(3) + command (1) 
+         
+          
+    switch (mfg_Command_ID)// Command_ID уже подготовили в запросе и VENDOR проверили
+    {
+      case osdp_MFG_Command_ID_Read_KeyCalib:
+      {  
+        unsigned char offs = 11; 
+    
+        addlen+= 1 + 12;// num + 12calibkey
+        buf[10] = mfg_rnum; // reader num
+        if (mfg_rnum < READER_CHANNELS)
+        {  
+          // 123456789*0#     
+          
+          
+          if (calib_restore_succesful[mfg_rnum])
+          {  
+            buf[offs+0] = KeyPadCalib[mfg_rnum].key[1];
+            buf[offs+1] = KeyPadCalib[mfg_rnum].key[2];
+            buf[offs+2] = KeyPadCalib[mfg_rnum].key[3];
+            buf[offs+3] = KeyPadCalib[mfg_rnum].key[4];
+            buf[offs+4] = KeyPadCalib[mfg_rnum].key[5];
+            buf[offs+5] = KeyPadCalib[mfg_rnum].key[6];
+            buf[offs+6] = KeyPadCalib[mfg_rnum].key[7];
+            buf[offs+7] = KeyPadCalib[mfg_rnum].key[8];
+            buf[offs+8] = KeyPadCalib[mfg_rnum].key[9];
+    
+            buf[offs+9] = KeyPadCalib[mfg_rnum].key[10];      // "*"
+            buf[offs+10] = KeyPadCalib[mfg_rnum].key[0];     // "0"
+            buf[offs+11] = KeyPadCalib[mfg_rnum].key[11];     // "#" 
+          }// calib_restore_succesful
+          else
+          {
+            buf[offs+0] = BCD_KEY_1;
+            buf[offs+1] = BCD_KEY_2;
+            buf[offs+2] = BCD_KEY_3;
+            buf[offs+3] = BCD_KEY_4;
+            buf[offs+4] = BCD_KEY_5;
+            buf[offs+5] = BCD_KEY_6;
+            buf[offs+6] = BCD_KEY_7;
+            buf[offs+7] = BCD_KEY_8;
+            buf[offs+8] = BCD_KEY_9;
+    
+            buf[offs+9]  = BCD_KEY_ESCAPE;    // "*"
+            buf[offs+10] = BCD_KEY_0;         // "0"
+            buf[offs+11] = BCD_KEY_ENTER;     // "#" 
+          }//  
+          
+           
+        }// if rnum
+        // else - тут else не будет - мы на прошлом шаге в NACK ушли если >2
+        
+      }  
+      break;
+      case osdp_MFG_Command_ID_Write_KeyCalib:
+      {  
+  
+          // все уже готово
+          buf[10] = mfg_rnum; // reader num
+          addlen+= 1;// reader num
+        
+      }  
+      break;
+      default:break;
+    }  
+  
+  
+
+	*lng = 0x08 + addlen;	// header + crc + add
+	
+	buf[0]  = SOM;
+	buf[1]  = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2]  = LOBYTE(*lng);	
+	buf[3]  = HIBYTE(*lng);	
+	buf[4]  = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5]  = osdp_MFGREP;
+        
+	buf[6]  = VENDOR & 0x000000FF;
+	buf[7]  = (VENDOR & 0x0000FF00) >> 8;
+	buf[8]  = (VENDOR & 0x00FF0000) >> 16;
+        buf[9]  = mfg_Command_ID; 
+  
+        
+  
+}
+
+
+// bad = 0  good = 1
+BYTE server_osdp_MFG(BYTE* buf, WORD lng)
+{
+  
+    BYTE res = 0;
+    
+    //buf[6] // VendorCode1St  IEEE assigned OUI, "first octet"  
+    //buf[7] // VendorCode2Nd  IEEE assigned OUI, "second octet" 
+    //buf[8] // VendorCode3Rd  IEEE assigned OUI, "third octet" 
+      
+    mfg_vendor_id = (unsigned long)(buf[6])  + ((unsigned long)buf[6] << 8) + ((unsigned long)buf[6] << 16);
+      
+    // тут можно проверку
+    if (mfg_vendor_id != VENDOR) return res;
+        
+    
+    mfg_Command_ID = buf[9];// Command_ID  Command ID specifically defined for this Vendor      
+    mfg_rnum = buf[10]; // reader num
+    
+    if (mfg_rnum < READER_CHANNELS) return res;
+
+    res = 1;
+      
+      
+    switch (mfg_Command_ID)
+    {
+      case osdp_MFG_Command_ID_Read_KeyCalib:
+      break;
+      case osdp_MFG_Command_ID_Write_KeyCalib:
+      {  
+        unsigned char offs = 11; 
+    
+        
+          // 123456789*0#     
+          KeyPadCalib[mfg_rnum].key[1] = buf[offs+0];
+          KeyPadCalib[mfg_rnum].key[2] = buf[offs+1];
+          KeyPadCalib[mfg_rnum].key[3] = buf[offs+2];
+          KeyPadCalib[mfg_rnum].key[4] = buf[offs+3];
+          KeyPadCalib[mfg_rnum].key[5] = buf[offs+4];
+          KeyPadCalib[mfg_rnum].key[6] = buf[offs+5];
+          KeyPadCalib[mfg_rnum].key[7] = buf[offs+6];
+          KeyPadCalib[mfg_rnum].key[8] = buf[offs+7];
+          KeyPadCalib[mfg_rnum].key[9] = buf[offs+8];
+    
+          KeyPadCalib[mfg_rnum].key[10] = buf[offs+9];      // "*"
+          KeyPadCalib[mfg_rnum].key[0]  = buf[offs+10];     // "0"
+          KeyPadCalib[mfg_rnum].key[11] = buf[offs+11];     // "#" 
+   
+          Save_KeyPad_Calib(mfg_rnum);
+          calib_restore_succesful[mfg_rnum] = 1; // теперь можно пользоваться калибровками 
+      }  
+      break;
+      default: res = 0; break;
+    }  
+    
+    return res;
+
+}// server_osdp_MFG
 
 
