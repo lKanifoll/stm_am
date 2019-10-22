@@ -41,10 +41,8 @@ unsigned char Be_Raw[READER_CHANNELS] = {0,0}; // пусть хоть RAW-дата отдаст
 
 
 
-#define SEQUENCE_KEY_COUNT_IN_CALIB 18
 
 // 112233445566778899**00##
-
 #define FULL_SEQUENCE_KEY_COUNT_IN_CALIB (KEY_COUNT*2)
 
 
@@ -630,7 +628,9 @@ void Process_Wiegand(void)
 
 
 
-
+#define LIMIT_TIME_SUCCESS_CALIB_ILLUMINATION 200UL
+unsigned long time_success_calib_illumination[READER_CHANNELS] = {0UL,0UL};
+unsigned char fase_success_calib_illumination[READER_CHANNELS] = {0,0};
 
 // -----------------------------------------------------------------------------
 void Process_KEY_Calib(void)
@@ -660,8 +660,46 @@ void Process_KEY_Calib(void)
    
     Save_KeyPad_Calib(idx);
     calib_restore_succesful[idx] = 1; // теперь можно пользоваться калибровками 
-  }
+    
+    // illumination 
+    time_success_calib_illumination[idx] = GetTickCount();
+    fase_success_calib_illumination[idx] = 0;
+  }  
+ 
   
-}
+  
+  
+  // ---------------------------------------------------------------------------
+  for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
+  if (time_success_calib_illumination[idx])// 0 - ничего не надо
+  if ((GetTickCount()-time_success_calib_illumination[idx])>LIMIT_TIME_SUCCESS_CALIB_ILLUMINATION)
+  {
+    time_success_calib_illumination[idx] = GetTickCount();
+    
+    switch (fase_success_calib_illumination[idx])
+    {
+      case 0: case 2: case 4: case 6: case 8:  // вкл  
+      {
+        if (!idx){BEEP1_ON();GREEN_LED1_ON();RED_LED1_ON();}
+        else     {BEEP2_ON();GREEN_LED2_ON();RED_LED2_ON();} 
+      }break;
+      
+      case 1: case 3: case 5: case 7: case 9:// выкл
+      {
+        if (!idx){BEEP1_OFF();GREEN_LED1_OFF();RED_LED1_OFF();}
+        else     {BEEP2_OFF();GREEN_LED2_OFF();RED_LED2_OFF();} 
+      }break;
+      case 10: default:
+      {
+        time_success_calib_illumination[idx] = 0UL;
+        fase_success_calib_illumination[idx] = 0;
+      }break;  
+    }// switch  
+            
+    fase_success_calib_illumination[idx]++; 
+    
+
+  }//LIMIT_TIME_SUCCESS_CALIB_ILLUMINATION
+}// Process_KEY_Calib
 // -----------------------------------------------------------------------------
 
