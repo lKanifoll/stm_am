@@ -1140,7 +1140,7 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
     //buf[7] // VendorCode2Nd  IEEE assigned OUI, "second octet" 
     //buf[8] // VendorCode3Rd  IEEE assigned OUI, "third octet" 
       
-    mfg_vendor_id = (unsigned long)(buf[6])  + ((unsigned long)buf[6] << 8) + ((unsigned long)buf[6] << 16);
+    mfg_vendor_id = (unsigned long)(buf[6])  + ((unsigned long)buf[7] << 8) + ((unsigned long)buf[8] << 16);
       
     // тут можно проверку
     if (mfg_vendor_id != VENDOR) return res;
@@ -1149,7 +1149,7 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
     mfg_Command_ID = buf[9];// Command_ID  Command ID specifically defined for this Vendor      
     mfg_rnum = buf[10]; // reader num
     
-    if (mfg_rnum < READER_CHANNELS) return res;
+    if (mfg_rnum >= READER_CHANNELS) return res;
 
     res = 1;
       
