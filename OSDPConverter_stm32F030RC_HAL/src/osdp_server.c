@@ -506,6 +506,8 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
   unsigned char Frmt = 0;
   unsigned char tmp = 0;
   unsigned char jjj = 0;
+  unsigned char if_less_8;// длина данных
+  
   
         for (unsigned char idx = 0; idx < READER_CHANNELS; idx++)
         if (Polling_Reason.card[idx])
@@ -521,6 +523,8 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
   	  buf[8] = LOBYTE(addlen);	
 	  buf[9] = HIBYTE(addlen);
           
+          
+          if (back_card_array_length[idx]>=8) if_less_8 = 8-1; else  if_less_8 = back_card_array_length[idx]-1;
           //if (Be_Raw[idx])
           { 
             addlen = back_card_array_length[idx]/8+ ((back_card_array_length[idx] % 8)?1:0);
@@ -528,7 +532,7 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
             for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
             { 
               if ((iii)&&(!(iii%8))) {buf[jjj] = tmp; tmp = 0; jjj++; }
-              if (back_card_array_channel[idx][iii]) tmp|=(1 << (7-(iii%8)));
+              if (back_card_array_channel[idx][iii]) tmp|=(1 << (if_less_8-(iii%8)));
               
             }
             // тут надо безусловно присвоить байт!!!!! 17.10.2019

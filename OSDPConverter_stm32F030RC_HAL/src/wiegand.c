@@ -497,7 +497,7 @@ void Process_Wiegand(void)
       
       recognition_key = Wiegand_Keyboard_Converting(idx, tmp_key,&Card_Error[idx]);
       
-      
+      //Card_Error[idx] = 1;
       if (!Card_Error[idx]) 
       {
         // -----------------------------------------------------------------------
@@ -507,9 +507,17 @@ void Process_Wiegand(void)
         
         
         Polling_Reason.key_sequence[idx] = 1;
+        
         // -----------------------------------------------------------------------
       }// Card_Error  
-      
+      else // не распознали ни калиброванный кейпад, ни ВDC
+      {
+        // - делать нечего - попробуем RAW
+        time_card_present[idx] = GetTickCount(); // запомним время для TTL
+        Polling_Reason.card[idx] = 1;
+        
+        
+      }  
 
       time_key_sequence_present[idx] = GetTickCount();
       
