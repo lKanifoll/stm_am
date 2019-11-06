@@ -81,6 +81,10 @@ BYTE buf_ptr = 0;
 
 
 
+unsigned long Poll_Counter[RS485_CHANNELS] = {0,0};
+
+
+
 
 // ------------------ FOR EXECUTOR -------------------------------
 BYTE need_out[READER_CHANNELS] = {0,0}; // не используем по сути
@@ -372,6 +376,8 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
   switch(HeaderRX.cmd)
   {
     case osdp_POLL:  
+      
+              Poll_Counter[detect_buf]++;
 
               if (Polling_Reason.power) {server_osdp_LSTATR(buf, buflng);Polling_Reason.power=0;break;}
       
@@ -1105,11 +1111,23 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
       {  
   
           // все уже готово
-          buf[10] = mfg_rnum; // reader num
-          addlen+= 1;// reader num
+          //buf[10] = mfg_rnum; // reader num
+          //addlen+= 1;// reader num
+        
+          // решили отвечать односложно
+          server_osdp_ACK(buf, lng);
+          return;
+        
         
       }  
       break;
+      case osdp_MFG_Command_ID_GetPollCounter:
+
+         addlen+=RS485_CHANNELS * 4;
+         memcpy((void*)&buf[10],(void*)&Poll_Counter[0],4);
+         memcpy((void*)&buf[14],(void*)&Poll_Counter[1],4);
+         
+      break;  
       default:break;
     }  
   
@@ -1151,20 +1169,24 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
         
     
     mfg_Command_ID = buf[9];// Command_ID  Command ID specifically defined for this Vendor      
-    mfg_rnum = buf[10]; // reader num
-    
-    if (mfg_rnum >= READER_CHANNELS) return res;
-
-    res = 1;
       
       
     switch (mfg_Command_ID)
     {
       case osdp_MFG_Command_ID_Read_KeyCalib:
+
+          mfg_rnum = buf[10]; // reader num
+          if (mfg_rnum >= READER_CHANNELS) return res;
+          res = 1;
+
       break;
       case osdp_MFG_Command_ID_Write_KeyCalib:
       {  
         unsigned char offs = 11; 
+          
+          mfg_rnum = buf[10]; // reader num
+          if (mfg_rnum >= READER_CHANNELS) return res;
+          res = 1;
     
         
           // 123456789*0#     
@@ -1186,6 +1208,9 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
           calib_restore_succesful[mfg_rnum] = 1; // теперь можно пользоваться калибровками 
       }  
       break;
+      case osdp_MFG_Command_ID_GetPollCounter:
+          res = 1;
+      break;  
       default: res = 0; break;
     }  
     

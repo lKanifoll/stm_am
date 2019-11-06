@@ -10,6 +10,8 @@
 #define BUFFER_SIZE_TX BUFFER_SIZE
 
 
+#define RS485_CHANNELS 2
+
 typedef struct 
 {
   unsigned char  som;
