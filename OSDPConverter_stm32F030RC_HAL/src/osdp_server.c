@@ -659,9 +659,22 @@ void server_osdp_PDID(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 {
+#define FUNCTION_PDCAP_INPUTS  1
+#define FUNCTION_PDCAP_OUTPUTS 2
+#define FUNCTION_PDCAP_READERS 13  
 
-/*
-	*lng = 0x;	
+#define LEVEL_OF_COMPLIANCE_INPUTS  1 
+#define LEVEL_OF_COMPLIANCE_OUTPUTS 1 
+#define LEVEL_OF_COMPLIANCE_READERS 1   
+  
+#define COUNT_OF_INPUTS  6
+#define COUNT_OF_OUTPUTS 2
+#define COUNT_OF_READERS READER_CHANNELS
+ 
+  
+  
+
+	*lng = 0x08 + 3*3;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
@@ -669,8 +682,21 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_PDCAP;
-*/
-  server_osdp_ACK(buf,lng);	
+
+        buf[6] = FUNCTION_PDCAP_INPUTS;
+        buf[7] = LEVEL_OF_COMPLIANCE_INPUTS;
+        buf[8] = COUNT_OF_INPUTS;
+        
+        buf[9]  = FUNCTION_PDCAP_OUTPUTS;
+        buf[10] = LEVEL_OF_COMPLIANCE_OUTPUTS;
+        buf[11] = COUNT_OF_OUTPUTS;
+
+        buf[12] = FUNCTION_PDCAP_READERS;
+        buf[13] = LEVEL_OF_COMPLIANCE_READERS;
+        buf[14] = COUNT_OF_READERS;
+        
+        
+  /////server_osdp_ACK(buf,lng);	
 	
 }
 // ----------------------------------
