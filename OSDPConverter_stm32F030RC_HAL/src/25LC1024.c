@@ -29,7 +29,7 @@
 
 //#define DELAY_6ms()   Delay(6)
 
-#define DELAY_25LC()  {for (unsigned short iii = 0; iii <100; iii++){__NOP();}}
+#define DELAY_25LC()  //{for (unsigned short iii = 0; iii <100; iii++){__NOP();}}
 
 
 

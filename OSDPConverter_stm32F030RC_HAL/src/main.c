@@ -225,6 +225,7 @@ void main(void)
   
   
   
+  
   LED_CONTROL(SYSTEM_LED_COLOR_RED,SYSTEM_LED_CHANNEL1,SYSTEM_LED_OFF);
   LED_CONTROL(SYSTEM_LED_COLOR_RED,SYSTEM_LED_CHANNEL2,SYSTEM_LED_OFF);
   LED_CONTROL(SYSTEM_LED_COLOR_GREEN,SYSTEM_LED_CHANNEL1,SYSTEM_LED_OFF);
@@ -299,7 +300,7 @@ void main(void)
 
 
     // -------------------------------------------------------------------------
-    Process_SPI();
+    //Process_SPI();
     // -------------------------------------------------------------------------
     
     

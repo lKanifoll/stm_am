@@ -25,7 +25,7 @@ extern "C" {
 void Init_SPI(void);  
   
 void SPI1_Write(unsigned short bb);
-unsigned short SPI1_Read(void);  
+unsigned char SPI1_Read(void);  
   
 
 

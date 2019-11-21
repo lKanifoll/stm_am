@@ -17,6 +17,7 @@ void Init_SPI(void)
 
   // GPIO Ports Clock Enable
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_SPI1_CLK_ENABLE();
 
   
@@ -50,19 +51,21 @@ void Init_SPI(void)
   
 
   // CPOL=0 CPHA=0 - не заботимся
-  SPI1->CR1 = SPI_CR1_MSTR | SPI_CR1_BR; // Master  + Baudrate PCLK/4
+  SPI1->CR1 = SPI_CR1_MSTR ;// master
+  SPI1->CR1 |= SPI_CR1_BR ; // Baudrate PCLK/256 - oh, yeah, baby, this is really slow!!!
+  // test SPI_CR1_BR_0 //PCLK/4
+    
   SPI1->CR2 = SPI_CR2_DS_2 | SPI_CR2_DS_1 | SPI_CR2_DS_0; // Datasize 8 bits
   
-  //SPI1->CR1 |= SPI_CR1_LSBFIRST ;
-  SPI1->CR2 |= SPI_CR2_FRXTH ;
+  ////SPI1->CR1 |= SPI_CR1_LSBFIRST ;
   
+  SPI1->CR1 |= SPI_CR1_SSM + SPI_CR1_SSI;
   
+  SPI1->CR2 |= SPI_CR2_FRXTH ; // !!!!!!!!!!!!!! чтоб 1 байт в RX чекала
   
   SPI1->CR2 |= SPI_CR2_SSOE; // no multi
   
   SPI1->CR1 |= SPI_CR1_SPE ; // SPI Enable
-
-  
 
   
 }
@@ -78,23 +81,28 @@ void Init_SPI(void)
 
 void SPI1_Write(unsigned short bb)//
 {
-        
-	
+        //  По этому для проверки возможности записать новые данные в DR необходимо дождаться освобождения регистра DR (установки бита TXE в 1)
         while ( !(SPI1->SR & SPI_SR_TXE) );
 	*(uint8_t *)&(SPI1->DR) = bb;
+        // для отключения CS следует дождаться окончания передачи (сброса бита BSY в 0).
         while ( (SPI1->SR & SPI_SR_BSY) );
-
+        
+        // долго возился - пока не подсказали особенность spi у stm32 
+        // после записи надо "выбрать" FIFO - или каждый раз  "продвинуть" сдвиговый регистр
+        while (!(SPI1->SR & SPI_SR_RXNE));
+	bb = *(uint8_t *)&SPI1->DR;
+	while ( (SPI1->SR & SPI_SR_BSY) );        
 }
+  
+  
 
-
-
-unsigned short SPI1_Read(void)//
+unsigned char SPI1_Read(void)//
 {
- unsigned short bb;
+ unsigned char bb;
  
-        SPI1->DR = 0; 
+        *(uint8_t *)&(SPI1->DR) = 0; 
 	while (!(SPI1->SR & SPI_SR_RXNE));
-	bb = SPI1->DR;
+	bb = *(uint8_t *)&SPI1->DR;
 	while ( (SPI1->SR & SPI_SR_BSY) );
   return bb;                            
 }
@@ -130,7 +138,7 @@ void Process_SPI(void)
   {
     need_write_spi = 0;
     
-    tmpbuf[0] = 0x33; 
+    tmpbuf[0] = 0x31; 
     WriteData(0,tmpbuf,1);
   
   }  
@@ -139,7 +147,7 @@ void Process_SPI(void)
   {
     need_read_spi = 0;
     
-    ReadData(0,tmpbuf,1);
+    ReadData(00,tmpbuf,1);
   
   }  
 
@@ -148,15 +156,17 @@ void Process_SPI(void)
   if ((GetTickCount()-time_spi)>200UL)  
   {
     //need_read_id = 0;
-    time_spi = GetTickCount();
+    time_spi =  GetTickCount();
     spi0x29 = Release_From_Deep_Power_Down_And_Electronic_Signature();
   }  
   
 
+  
+  
   if (need_sr)
   if ((GetTickCount()-time2_spi)>200UL)      
   {
-    need_sr = 0;
+    //need_sr = 0;
     time2_spi = GetTickCount();
     sr  = Read_Status_Register();
   
