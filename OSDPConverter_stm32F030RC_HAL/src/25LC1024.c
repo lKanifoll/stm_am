@@ -118,7 +118,6 @@ void WriteData(unsigned long adr, unsigned char* buf, unsigned long lng)
   
   DELAY_25LC();
   
-  
   // 6. WRDIS();
   WRDIS();
   
@@ -211,8 +210,20 @@ unsigned char Busy(void)
 // -----------------------------------------------------------------------------
 void WriteStatusReg(unsigned char sr)
 {
+  
+  CS_ON();
+
+  DELAY_25LC();
+  
   // send EEPROM_WRSR
+  SPI1_Write(EEPROM_WRSR);
+  
   // send REGISTER
+  SPI1_Write(sr);
+  
+  DELAY_25LC();
+  
+  CS_OFF();
   
   return;
 }
@@ -228,9 +239,13 @@ void PageErase(unsigned long adr)
   // send WREN
   WREN();
 
-
+  DELAY_25LC();
+  
   // CS on
   CS_ON();
+  
+  DELAY_25LC();
+  
   // send EEPROM_PE
   SPI1_Write(EEPROM_PE);
   // send adr 24-bit
