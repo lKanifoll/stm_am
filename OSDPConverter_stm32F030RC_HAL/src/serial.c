@@ -39,8 +39,12 @@ volatile unsigned char gCompletePacket4 = 0;     // пакет готов, можно разбирать
 volatile unsigned char packet_rx4_started = 0;   // пакет принят 
 
 
-//volatile unsigned long packet_rx3_last_time = 0;
-//volatile unsigned long packet_rx4_last_time = 0;
+volatile unsigned long packet_rx3_last_time = 0;
+volatile unsigned long packet_rx4_last_time = 0;
+
+volatile unsigned long reinit_rx3_last_time = 0;
+volatile unsigned long reinit_rx4_last_time = 0;
+
 
 
 unsigned short g_pcktcnt;              // размер 

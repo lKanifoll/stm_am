@@ -14,6 +14,7 @@
 #include "variables.h"  
 
 #include "wdt.h"  
+#include "autonomous.h"
 
 
 // ------------------ внесем в секцию версию о ПО и железе ---------------------
@@ -219,6 +220,9 @@ void main(void)
   Load_KeyPad_Calib(0); // калибровки keypad 
   Load_KeyPad_Calib(1); // калибровки keypad 
   
+  
+  ///////////////////////////////////////////////////////////////////////////////Load_ConfigAP(); // настройки точки доступа
+  
   InitWDT();
   
   __enable_irq();
@@ -245,6 +249,8 @@ void main(void)
   need_first_AI = 1; // при старте отдадим AI
   need_first_DI = 1; // при старте отдадим DI 
   
+  ///////////////////unsigned long tmp_ulong;
+  
   while (1)
   {
     
@@ -258,18 +264,32 @@ void main(void)
       Responce = 0;
     }  
     */
+    
+    
+    
+    // Этот код придется закомментировать, т.к. делаем автономную систему ->
+    // при отсутствии связи = будем сами принимать решения о выпуске по карте и кнопке
+    // в указанной точке
     /*
     // -------------------------------------------------------------------------
     // защита выживаемости
-    if ((GetTickCount() - (packet_rx3_last_time)) > TIME_RESET_UART)
-    {ReInit_UART3(New_BaudRate);}
+    tmp_ulong = reinit_rx3_last_time;
+    if ((GetTickCount() - tmp_ulong) > TIME_RESET_UART)
+    {
+      ReInit_UART3(New_BaudRate);
+      reinit_rx3_last_time = GetTickCount();
+    }
     
-    if ((GetTickCount() - (packet_rx4_last_time)) > TIME_RESET_UART)
-    {ReInit_UART4(New_BaudRate);}
+    tmp_ulong = reinit_rx4_last_time;
+    if ((GetTickCount() - tmp_ulong) > TIME_RESET_UART)
+    {
+      ReInit_UART4(New_BaudRate);
+      reinit_rx4_last_time = GetTickCount();
+    }
     // -------------------------------------------------------------------------
     */
     
-    
+     Process_Autonomous(); // работа при отсутствии пакетов 
     
 ///////////////////////////////////////////////    Process_User_Button_Action();
     
@@ -293,14 +313,13 @@ void main(void)
     Process_OFF_LEDS();
     // -------------------------------------------------------------------------
     
-    
     // -------------------------------------------------------------------------
     Process_Tamper(); // наблюдение за тампером
     // -------------------------------------------------------------------------
 
 
     // -------------------------------------------------------------------------
-    //Process_SPI();
+    //////////////////////////////////////////////////////////////Process_SPI();
     // -------------------------------------------------------------------------
     
     

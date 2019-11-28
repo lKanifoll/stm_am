@@ -668,7 +668,7 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 #define LEVEL_OF_COMPLIANCE_READERS 1   
   
 #define COUNT_OF_INPUTS  6
-#define COUNT_OF_OUTPUTS 2
+#define COUNT_OF_OUTPUTS RELAY_CHANNELS
 #define COUNT_OF_READERS READER_CHANNELS
  
   
@@ -883,7 +883,7 @@ void osdp_Executor(BYTE* buf, WORD lng)
 	case osdp_OUT:   
           
                          rnum = buf[6];
-                         if (rnum < READER_CHANNELS)
+                         if (rnum < RELAY_CHANNELS)
                          {  
                            OUTSettings[rnum].Output_Number = rnum;
                            mode  = buf[7];
@@ -1148,12 +1148,24 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
       }  
       break;
       case osdp_MFG_Command_ID_GetPollCounter:
-
+      {
          addlen+=RS485_CHANNELS * 4;
          memcpy((void*)&buf[10],(void*)&Poll_Counter[0],4);
          memcpy((void*)&buf[14],(void*)&Poll_Counter[1],4);
-         
+      }   
       break;  
+      
+      /*
+      case osdp_MFG_Command_ID_ConfigAP:
+      {     
+          server_osdp_ACK(buf, lng);
+          return;
+ 
+      }
+      break;
+      */
+      
+      
       default:break;
     }  
   
@@ -1237,6 +1249,41 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
       case osdp_MFG_Command_ID_GetPollCounter:
           res = 1;
       break;  
+      
+      /*
+      case osdp_MFG_Command_ID_ConfigAP:
+      {
+         unsigned char tmp;
+           
+           ConfigAP.Enable  = buf[10];
+            
+           tmp = buf[11];
+           if (tmp >= READER_CHANNELS) tmp = READER_CHANNELS -1;
+           ConfigAP.R_Entry = tmp;
+           
+           ConfigAP.T_Act = (unsigned short)buf[12] + ((unsigned short)buf[13]<<8);
+
+           tmp = buf[14];
+           if (tmp >= READER_CHANNELS) tmp = READER_CHANNELS -1;
+           ConfigAP.R_Exit = tmp;
+
+           tmp = buf[15];
+           if (tmp >= RELAY_CHANNELS) tmp = RELAY_CHANNELS -1;
+           ConfigAP.Lock = tmp;
+           
+           ConfigAP.T_Lock  = (unsigned short)buf[16] + ((unsigned short)buf[17]<<8);
+            
+           tmp = buf[18];
+           if (tmp >= 2) tmp = 2 -1;
+           ConfigAP.B_Exit = tmp;
+           
+           
+ 
+      }  
+      break;  
+      */  
+      
+      
       default: res = 0; break;
     }  
     

@@ -66,11 +66,17 @@ void Init_UART3(void) // PB 10 11 1
     USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
     */
     
+    reinit_rx3_last_time = 0;
+    packet_rx3_last_time = 0;
+      
     ReInit_UART3(New_BaudRate);
     
     
 
     NVIC_EnableIRQ(USART3_6_IRQn);
+    
+    
+    
 
 }
 
@@ -121,6 +127,9 @@ void Init_UART4(void) // PA 0 1 15
     
     USART3->CR1 = USART_CR1_RXNEIE | USART_CR1_RE | USART_CR1_TE | USART_CR1_UE;
     */
+
+    reinit_rx4_last_time = 0;
+    packet_rx4_last_time = 0;
     
     ReInit_UART4(New_BaudRate);
     
@@ -161,7 +170,6 @@ void ReInit_UART3(unsigned long br)
 
    packet_rx3_started=0;
    packet_rx3_last_time_us = 0;
-   //packet_rx3_last_time = GetTickCount();
    
 }
 
@@ -195,7 +203,8 @@ void ReInit_UART4(unsigned long br)
 
    packet_rx4_started=0;
    packet_rx4_last_time_us = 0;
-   //packet_rx4_last_time = GetTickCount();
+   
+   
 }
 
 
@@ -297,9 +306,10 @@ void USART3_6_IRQHandler(void)
         Rx3Buf[Rx3Bufptr++] = c;
         
         
-        //packet_rx3_last_time=GlobalTime;
+        packet_rx3_last_time=GlobalTime;
         packet_rx3_last_time_us=GlobalTime10us;
         packet_rx3_started=1;        
+        reinit_rx3_last_time = GlobalTime;
         
     }// if ISR
 
@@ -311,9 +321,10 @@ void USART3_6_IRQHandler(void)
         
         Rx4Buf[Rx4Bufptr++] = c;
         
-        //packet_rx4_last_time=GlobalTime;
-        packet_rx4_last_time_us=GlobalTime10us;
+        packet_rx4_last_time = GlobalTime;
+        packet_rx4_last_time_us = GlobalTime10us;
         packet_rx4_started=1;        
+        reinit_rx4_last_time = GlobalTime;
         
     }// if ISR
     

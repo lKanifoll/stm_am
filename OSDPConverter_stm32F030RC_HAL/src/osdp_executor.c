@@ -278,7 +278,7 @@ void Process_Executor(void)
 //#define CTRL_CODE_TEMP_OFF_RESUME_PERM   0x06    
   // ------------ OUT ----------------------------------------------------------
   // по сути обрабатываем тут только 3-й сценарий
-  for (unsigned char iii = 0; iii < READER_CHANNELS; iii++)
+  for (unsigned char iii = 0; iii < RELAY_CHANNELS; iii++)
   if (out_temp_time[iii])
   if ((GetTickCount()-out_temp_time[iii])>(OUTSettings[iii].Timer*100UL))
   {

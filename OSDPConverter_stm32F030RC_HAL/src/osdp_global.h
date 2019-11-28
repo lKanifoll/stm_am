@@ -11,6 +11,7 @@
 
    
 #define READER_CHANNELS 2
+#define RELAY_CHANNELS  2
    
    
 #define SOM 0x53 // Start of Message
@@ -99,6 +100,7 @@
 #define osdp_MFG_Command_ID_Read_KeyCalib  0x01
 #define osdp_MFG_Command_ID_Write_KeyCalib 0x02
 #define osdp_MFG_Command_ID_GetPollCounter 0x03   
+/////////////////////////////////#define osdp_MFG_Command_ID_ConfigAP       0x04
 // User Defined Commands
 #define CUSTOM_osdp_BOOTLOADER     0xEE
 #define CUSTOM_osdp_SERIAL         0xED

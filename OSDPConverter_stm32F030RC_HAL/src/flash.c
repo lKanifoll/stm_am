@@ -34,10 +34,11 @@ typedef struct
 
 
 
+
 TSettings Settings;
 TSerialNumberFlash SerialNumberFlash;
 TKeyPadCalib KeyPadCalib[READER_CHANNELS];
-
+////////////////////////////////////////////////////////////////////////////////TConfigAP ConfigAP;
 
 // -----------------------------------------------------------------------------
 void Save_Settings(void)
@@ -178,6 +179,58 @@ void Load_KeyPad_Calib(unsigned char idx)
 }
 
 // -----------------------------------------------------------------------------
+
+
+
+
+
+
+
+/*
+// -----------------------------------------------------------------------------
+void Save_ConfigAP(void)
+{
+  // ConfigAP - должен уже быть заполнен к этому моменту
+  
+  ConfigAP.crc16 = Calc_CRC16_OSDP((uint08*)&ConfigAP,sizeof(TConfigAP)-sizeof(unsigned short));
+   
+  Flash_Unlock();
+   
+  Flash_Erase_Page(ADR_CONFIG_AP);
+   
+  Flash_Wait_Busy();
+   
+  Flash_Write(ADR_CONFIG_AP,(unsigned char*)&ConfigAP,sizeof(TConfigAP));
+   
+  Flash_Lock(); 
+}
+
+void Load_ConfigAP(void)
+{
+  unsigned short crc;
+  
+  Flash_Read(ADR_CONFIG_AP,(unsigned char*)&ConfigAP,sizeof(TConfigAP));
+  crc = Calc_CRC16_OSDP((uint08*)&ConfigAP,sizeof(TConfigAP)-sizeof(unsigned short)); 
+  if (crc != ConfigAP.crc16)
+  {
+    ConfigAP.Enable  = 0;
+    ConfigAP.R_Entry = 0;
+    ConfigAP.T_Act   = 0;
+    ConfigAP.R_Exit  = 0;
+    ConfigAP.Lock    = 0;
+    ConfigAP.T_Lock  = 0;
+    ConfigAP.B_Exit  = 0;
+  }  
+}
+
+// -----------------------------------------------------------------------------
+*/
+
+
+
+
+
+
 
 
 

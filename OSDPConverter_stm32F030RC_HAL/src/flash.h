@@ -31,6 +31,12 @@
 #define ADR_KEYPAD_CALIB2             (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_KEYPAD_CALIB2)
 
 /*
+#define PAGE_CONFIG_AP                (PAGE_KEYPAD_CALIB2+1)
+#define ADR_CONFIG_AP                 (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_CONFIG_AP)
+*/
+
+
+/*
 // ----------------- stm32F072 -----------------------------------------------
 #define PAGES_COUNT              (64UL)
 #define PAGE_SIZE              (2UL*1024UL)
@@ -52,6 +58,29 @@ extern TKeyPadCalib KeyPadCalib[READER_CHANNELS];
 
 
 
+/*
+#pragma pack(push,1) 
+typedef struct 
+{
+  unsigned char  Enable;   // разрешен ли режим точки прохода (двусторонней), где я буду выпускать людей по карте
+  unsigned char  R_Entry;  // номер считывателя для входа 
+  unsigned short T_Act;    // максимальная задержка открытия замка (по ней решаем разрешили ли входить карте)
+  unsigned char  R_Exit;   // номер считывателя для выхода
+  unsigned char  Lock;     // номер реле активации 
+  unsigned short T_Lock;   // время активации реле
+  unsigned char  B_Exit;   // номер кнопки аварийного выхода
+  
+  unsigned short crc16;
+}TConfigAP; 
+#pragma pack(pop)
+
+
+extern TConfigAP ConfigAP;
+*/
+
+
+
+
 #define FLASH_BUF_SIZE_MAX 256
 extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
 
@@ -67,6 +96,8 @@ extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
     
   
   
+  void Save_ConfigAP(void);
+  void Load_ConfigAP(void);
   
   void Save_Settings(void);
   void Load_Settings(void);

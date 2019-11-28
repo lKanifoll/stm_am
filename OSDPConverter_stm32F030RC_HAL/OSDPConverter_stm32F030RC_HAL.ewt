@@ -2489,7 +2489,13 @@
             <name>$PROJ_DIR$\src\adc.c</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\src\autonomous.c</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\src\bootloader_app.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\eeprom.c</name>
         </file>
         <file>
             <name>$PROJ_DIR$\src\flash.c</name>
