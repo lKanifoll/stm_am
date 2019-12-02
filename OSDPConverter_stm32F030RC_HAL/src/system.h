@@ -38,8 +38,11 @@
 #define TAMPER_PIN  GPIO_PIN_2
    
 // ג RESET = מעזאע    
-#define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_RESET)
-
+//#define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_RESET)
+// v.29
+#define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_SET)   
+   
+   
 #define TAMPER_STATE_OFF 0
 #define TAMPER_STATE_ON  1   
    
