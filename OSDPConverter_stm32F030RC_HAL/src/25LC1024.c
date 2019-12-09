@@ -210,6 +210,14 @@ unsigned char Busy(void)
 // -----------------------------------------------------------------------------
 void WriteStatusReg(unsigned char sr)
 {
+ 
+  
+// send WREN
+  WREN();
+
+  DELAY_25LC();
+    
+  
   
   CS_ON();
 
