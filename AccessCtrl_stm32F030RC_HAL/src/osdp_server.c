@@ -206,7 +206,13 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
       else                                                        // не прошло проверку
       {
           ////server_osdp_err++;                                          // статистика
-          *buflng = 0;
+          
+          // -------------------------- Implementing different protocols -----------
+         // 1FEB2020 - если плохой пакет - то ретранслируем
+         //*buflng = 0;
+         *nonZeroAdr = 1;
+         // -----------------------------------------------------------------------
+          
 		  // ответим osdp_NAK а возможно и не нак, а просто не ответим
 		  
 		  //mbexc_ILLEGAL_FUNCTION;
