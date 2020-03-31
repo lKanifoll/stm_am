@@ -70,7 +70,8 @@ extern unsigned char wiegand_keyboard_sequence_data[READER_CHANNELS][MAX_WIGAND_
 extern unsigned char calib_restore_succesful[READER_CHANNELS];
 
 
-
+extern unsigned long time_card_present[READER_CHANNELS];
+extern unsigned char Any_Card_Connect[READER_CHANNELS];// приложили карту - проверили, что норм по четности 
 
 
 void Process_Wiegand(void);

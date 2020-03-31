@@ -1,20 +1,11 @@
 #include "osdp_executor.h"
-
 #include "osdp_server.h"
-
 #include "system.h"
-
 #include "bootloader_app.h"
-
-
 #include "uart.h"
-
-
 #include "flash.h"
-
-
 #include "adc.h"
-
+#include "autonomous.h"
 
 unsigned long led_time[READER_CHANNELS] = {0,0}; 
 unsigned long led_temp_time[READER_CHANNELS] = {0,0}; 
@@ -85,6 +76,8 @@ void Process_Executor(void)
 {
   unsigned char ch;
 
+  if ( MODE_AUTONOMOUS == MODE_AUTONOMOUS_ON) return;
+  
   
   // ---------------------------------------------------------------------------
   for (unsigned char iii = 0; iii < READER_CHANNELS; iii++) // для каждого канала из READER_CHANNELS

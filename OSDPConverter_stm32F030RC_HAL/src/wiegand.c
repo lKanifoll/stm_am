@@ -7,6 +7,7 @@
 #define TTL_CARD 5000UL
 
 unsigned long time_card_present[READER_CHANNELS] = {0,0};// сколько времени прошло с момента активации карты, если ее никто не запросил
+unsigned char Any_Card_Connect[READER_CHANNELS] = {0,0};// приложили карту - проверили, что норм по четности 
 
 
 unsigned char complete_card[READER_CHANNELS] = {0,0};// измерение закончено
@@ -39,6 +40,9 @@ unsigned char Be_Raw[READER_CHANNELS] = {0,0}; // пусть хоть RAW-дата отдаст
 
 #define TTL_KEY 5000UL
 
+
+// т.к. у нас есть с битами четности и нечетности, а есть без них, то будем просто по длине искать
+#define LIMIT_CARD_AUTONOMOUS_DETECTING 24
 
 
 
@@ -472,9 +476,16 @@ void Process_Wiegand(void)
       
       
       Be_Raw[idx] = Wiegand_Converting(&back_card_array_channel[idx][0],back_card_array_length[idx],&Card[idx][0],&Card_Error[idx]);
-    
+
+      
       if (Card_Error[idx]) Be_Raw[idx] = 1;
-    
+  
+      //if (!Be_Raw[idx]) Any_Card_Connect[idx] = 1;
+      if (back_card_array_length[idx] >= LIMIT_CARD_AUTONOMOUS_DETECTING)  Any_Card_Connect[idx] = 1;
+
+      
+      
+      
       Polling_Reason.card[idx] = 1;
   
       time_card_present[idx] = GetTickCount();
@@ -596,8 +607,8 @@ void Process_Wiegand(void)
    {
      if ((GetTickCount()-time_card_present[idx])>TTL_CARD)// карта просрочена, а ее еще не опросили
      {
-       time_card_present[idx] = 0;
-       
+       time_card_present[idx]   = 0;
+       Any_Card_Connect[idx]    = 0;
        Polling_Reason.card[idx] = 0;
        
        //for (unsigned char iii = 0; iii<back_card_array_length[idx]; iii++)

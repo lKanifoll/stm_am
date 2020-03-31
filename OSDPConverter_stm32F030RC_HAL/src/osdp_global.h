@@ -100,7 +100,11 @@
 #define osdp_MFG_Command_ID_Read_KeyCalib  0x01
 #define osdp_MFG_Command_ID_Write_KeyCalib 0x02
 #define osdp_MFG_Command_ID_GetPollCounter 0x03   
-/////////////////////////////////#define osdp_MFG_Command_ID_ConfigAP       0x04
+#define osdp_MFG_Command_ID_Read_ConfigAP  0x04
+#define osdp_MFG_Command_ID_Write_ConfigAP 0x05
+
+   
+   
 // User Defined Commands
 #define CUSTOM_osdp_BOOTLOADER     0xEE
 #define CUSTOM_osdp_SERIAL         0xED

@@ -6,16 +6,13 @@
 #include "osdp_checksum.h"
 #include "osdp_global.h"
 #include "variables.h"
-
 #include "serial.h"
 #include "uart.h"
 #include "system.h"
 #include "osdp_executor.h"
-
 #include <string.h>
-
 #include "flash.h"
-
+#include "autonomous.h"
 
 
 
@@ -123,7 +120,7 @@ TOUTPERMSettings OUTPERMSettings[READER_CHANNELS] = {PERM_SETTINGS_OFF, PERM_SET
 
 unsigned char detect_buf =0;//
 
-
+#pragma pack(push,1) 
 typedef struct
 {
 	BYTE som;
@@ -132,6 +129,8 @@ typedef struct
 	BYTE ctrl;
 	BYTE cmd;
 } THeaderRX;
+#pragma pack(pop)
+
 THeaderRX HeaderRX;
 
 
@@ -270,10 +269,13 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
           else
           {
                         
-            if (buf == Rx3Buf){LED_LINK1_ON(); Time_RS485_LED1 = GetTickCount();}
-            if (buf == Rx4Buf){LED_LINK2_ON(); Time_RS485_LED2 = GetTickCount();}
+            if (buf == Rx3Buf){LED_LINK1_ON(); Time_RS485_LED1 = good_packet_rx3_last_time = GetTickCount();}
+            if (buf == Rx4Buf){LED_LINK2_ON(); Time_RS485_LED2 = good_packet_rx4_last_time = GetTickCount();}
             
             ////server_osdp_rx++;                                         // получили пакет
+            
+            
+            
             
 	    *buflng = HeaderRX.lng;
 			
@@ -1078,7 +1080,7 @@ unsigned long mfg_vendor_id = 0;
 
 void server_osdp_MFGREP(BYTE* buf, WORD* lng)
 {
-    unsigned short addlen = 4 ; // vendor(3) + command (1) 
+    unsigned short addlen = 0;
          
           
     switch (mfg_Command_ID)// Command_ID уже подготовили в запросе и VENDOR проверили
@@ -1087,7 +1089,7 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
       {  
         unsigned char offs = 11; 
     
-        addlen+= 1 + 12;// num + 12calibkey
+        addlen = 1 + 12;// num + 12calibkey
         buf[10] = mfg_rnum; // reader num
         if (mfg_rnum < READER_CHANNELS)
         {  
@@ -1136,10 +1138,6 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
       case osdp_MFG_Command_ID_Write_KeyCalib:
       {  
   
-          // все уже готово
-          //buf[10] = mfg_rnum; // reader num
-          //addlen+= 1;// reader num
-        
           // решили отвечать односложно
           server_osdp_ACK(buf, lng);
           return;
@@ -1149,21 +1147,45 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
       break;
       case osdp_MFG_Command_ID_GetPollCounter:
       {
-         addlen+=RS485_CHANNELS * 4;
+         addlen =RS485_CHANNELS * 4;
          memcpy((void*)&buf[10],(void*)&Poll_Counter[0],4);
          memcpy((void*)&buf[14],(void*)&Poll_Counter[1],4);
       }   
       break;  
       
-      /*
-      case osdp_MFG_Command_ID_ConfigAP:
+      
+      
+      case osdp_MFG_Command_ID_Read_ConfigAP:
+      {     
+          
+//          с &buf[10] начать &addlen
+         unsigned char offs = 10; 
+        
+         addlen = 0; 
+         
+         for (unsigned char iii = 0; iii <TARGETS_COUNT; iii++)
+         {
+           if (ConfigAP.Group[iii].Enable)
+           {
+             
+             buf[offs + addlen++] = ConfigAP.Group[iii].Target;
+             buf[offs + addlen++] = ConfigAP.Group[iii].Relay;
+             buf[offs + addlen++] = ConfigAP.Group[iii].Time;
+           } // if
+         }// for 
+           
+        
+ 
+      }
+      break;
+
+      case osdp_MFG_Command_ID_Write_ConfigAP:
       {     
           server_osdp_ACK(buf, lng);
           return;
  
       }
       break;
-      */
       
       
       default:break;
@@ -1171,7 +1193,7 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
   
   
 
-	*lng = 0x08 + addlen;	// header + crc + add
+	*lng = (0x06+2) + (3+1) + addlen;	// (header + crc) + (vendor+subcmd) + add
 	
 	buf[0]  = SOM;
 	buf[1]  = HeaderRX.addr + REPLY_ADDICTION;
@@ -1249,39 +1271,107 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
       case osdp_MFG_Command_ID_GetPollCounter:
           res = 1;
       break;  
-      
-      /*
-      case osdp_MFG_Command_ID_ConfigAP:
+
+
+      case osdp_MFG_Command_ID_Read_ConfigAP:
       {
-         unsigned char tmp;
            
-           ConfigAP.Enable  = buf[10];
-            
-           tmp = buf[11];
-           if (tmp >= READER_CHANNELS) tmp = READER_CHANNELS -1;
-           ConfigAP.R_Entry = tmp;
-           
-           ConfigAP.T_Act = (unsigned short)buf[12] + ((unsigned short)buf[13]<<8);
-
-           tmp = buf[14];
-           if (tmp >= READER_CHANNELS) tmp = READER_CHANNELS -1;
-           ConfigAP.R_Exit = tmp;
-
-           tmp = buf[15];
-           if (tmp >= RELAY_CHANNELS) tmp = RELAY_CHANNELS -1;
-           ConfigAP.Lock = tmp;
-           
-           ConfigAP.T_Lock  = (unsigned short)buf[16] + ((unsigned short)buf[17]<<8);
-            
-           tmp = buf[18];
-           if (tmp >= 2) tmp = 2 -1;
-           ConfigAP.B_Exit = tmp;
-           
-           
+           res = 1;
  
       }  
       break;  
-      */  
+      
+      
+      case osdp_MFG_Command_ID_Write_ConfigAP:
+      {
+         unsigned char iii = 0;
+         unsigned short tmplng = 0;
+         unsigned char tmptarget = 0;
+         unsigned char tmprelay = 0;
+         unsigned char tmptime = 0;
+         unsigned char tmpbufindex;
+         
+           #define SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC (sizeof(THeaderRX) + 4+2)
+           // по размеру определим и число записей и вообще их наличие
+           tmplng = BYTES2WORD(buf[2],buf[3]);
+           
+           tmpbufindex = SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC - 2;
+           
+           if (tmplng > SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC) // 10 - это пустой пакет server_osdp_MFG с хедером и VendorID с CMD_ID
+           {  
+             while ((tmplng > (SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC + 3*iii)) && (iii < TARGETS_COUNT)) // 
+             {
+               tmptarget = buf[tmpbufindex + iii*3]; //
+               tmprelay  = buf[tmpbufindex + iii*3 + 1]; // 
+               tmptime   = buf[tmpbufindex + iii*3 + 2]; // 
+             
+               
+               /// ПРОВЕРКИ 
+               ///1
+               if ( // >5 && <32       ||  >33
+                    (
+                     (tmptarget>TARGET_DOOR2)&&
+                     (tmptarget<(READER_TARGET_NUMBER_ADD + TARGET_READER1))
+                   ) ||
+                     (tmptarget>READER_TARGET_NUMBER_ADD + TARGET_READER2)
+                   )  
+               {iii ++; continue;}
+               ///2
+               // >=2
+               if (tmprelay >= RELAY_CHANNELS) {iii++;continue;}
+             
+               ///3
+
+               ///if (tmptime > AP_MAX_TIME_PROTECT) {tmptime = AP_MAX_TIME_PROTECT;}
+             
+               
+               switch (tmptarget)
+               {
+               case TARGET_SENS1: case TARGET_EXIT1: case TARGET_DOOR1:
+               case TARGET_SENS2: case TARGET_EXIT2: case TARGET_DOOR2:
+                 { 
+                   ConfigAP.Group[tmptarget].Enable = 1;
+                   ConfigAP.Group[tmptarget].Target = tmptarget;
+                   ConfigAP.Group[tmptarget].Relay  = tmprelay;
+                   ConfigAP.Group[tmptarget].Time   = tmptime;
+                 }
+               break;  
+               case (TARGET_READER1+READER_TARGET_NUMBER_ADD): case (TARGET_READER2+READER_TARGET_NUMBER_ADD):
+                 {
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Enable = 1;
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Target = tmptarget;
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Relay  = tmprelay;
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Time   = tmptime;
+                 
+                 }
+               break;
+               default:break;
+               }// switch  
+             
+               iii++;
+             }// while
+           } // if  
+           else // команда на сброс настроек
+           {
+             for (iii = 0 ; iii < TARGETS_COUNT; iii++)
+             {
+               ConfigAP.Group[iii].Enable = 0;
+               ConfigAP.Group[iii].Target = 0;
+               ConfigAP.Group[iii].Relay  = 0;
+               ConfigAP.Group[iii].Time   = 0;
+             }  
+             
+           }  
+             
+           // -------------------- SAVE ----------------------------------------
+           // Save_ConfigAP();           
+           // ------------------------------------------------------------------
+           
+           res = 1;
+ 
+      }  
+      break;  
+        
       
       
       default: res = 0; break;

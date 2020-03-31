@@ -3,8 +3,8 @@
 
 
 #include "osdp_crc16.h"
-
 #include "uart.h"
+#include "autonomous.h"
 
 
 unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
@@ -186,7 +186,7 @@ void Load_KeyPad_Calib(unsigned char idx)
 
 
 
-/*
+
 // -----------------------------------------------------------------------------
 void Save_ConfigAP(void)
 {
@@ -213,18 +213,19 @@ void Load_ConfigAP(void)
   crc = Calc_CRC16_OSDP((uint08*)&ConfigAP,sizeof(TConfigAP)-sizeof(unsigned short)); 
   if (crc != ConfigAP.crc16)
   {
-    ConfigAP.Enable  = 0;
-    ConfigAP.R_Entry = 0;
-    ConfigAP.T_Act   = 0;
-    ConfigAP.R_Exit  = 0;
-    ConfigAP.Lock    = 0;
-    ConfigAP.T_Lock  = 0;
-    ConfigAP.B_Exit  = 0;
+    
+    for (unsigned char iii = 0; iii < TARGETS_COUNT; iii++)
+    {
+      ConfigAP.Group[iii].Enable = 0;
+      ConfigAP.Group[iii].Target = 0;
+      ConfigAP.Group[iii].Relay  = 0;
+      ConfigAP.Group[iii].Time   = 0;
+    }  
   }  
 }
 
 // -----------------------------------------------------------------------------
-*/
+
 
 
 

@@ -30,10 +30,10 @@
 #define PAGE_KEYPAD_CALIB2            (PAGE_SERIAL+2)
 #define ADR_KEYPAD_CALIB2             (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_KEYPAD_CALIB2)
 
-/*
+
 #define PAGE_CONFIG_AP                (PAGE_KEYPAD_CALIB2+1)
 #define ADR_CONFIG_AP                 (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_CONFIG_AP)
-*/
+
 
 
 /*
@@ -108,6 +108,7 @@ extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
   
   void Save_KeyPad_Calib(unsigned char idx);
   void Load_KeyPad_Calib(unsigned char idx);
+  
   
     
 #endif

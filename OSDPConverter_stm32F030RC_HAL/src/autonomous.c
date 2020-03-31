@@ -2,10 +2,399 @@
 #include "serial.h"
 #include "osdp_server.h"
 #include "system.h"
+#include "wiegand.h"
 
+#define MAX_TIME_NOT_CONNECTION (8UL *1000UL)
+
+#define MAX_TIME_RATTLING (50UL)
+
+
+TConfigAP ConfigAP;
+
+
+unsigned char mode_autonomous = MODE_AUTONOMOUS_OFF;
+
+
+unsigned long time_rattling[TARGETS_COUNT] = {0,0,0,0,0,0,0,0};
+unsigned long time_open_door[RELAY_CHANNELS] = {0,0};
+unsigned long max_time_open_door[RELAY_CHANNELS] = {0,0};
+
+
+#define MAX_TIME_BEEP 100UL
+#define MAX_TIME_GREEN_LED 3000UL
+#define MAX_TIME_BLACK_LED 500UL
+
+
+unsigned long time_start_beep[READER_CHANNELS] = {0,0};
+unsigned long time_start_green_led[READER_CHANNELS] = {0,0};
+unsigned long time_start_black_led[READER_CHANNELS] = {0,0};
+
+
+
+void Process_Autonomous(void)
+{
+unsigned char ch;
+
+unsigned long tmp_ulong3;
+unsigned long tmp_ulong4;
+
+    tmp_ulong3 = good_packet_rx3_last_time;
+    tmp_ulong4 = good_packet_rx4_last_time;
+    #define NOT_CONNECTION() ( ((GetTickCount()-tmp_ulong3)>MAX_TIME_NOT_CONNECTION) && ((GetTickCount()-tmp_ulong4)>MAX_TIME_NOT_CONNECTION))
+
+    
+    if (NOT_CONNECTION()) MODE_AUTONOMOUS = MODE_AUTONOMOUS_ON; else MODE_AUTONOMOUS = MODE_AUTONOMOUS_OFF;
+    
+    if (MODE_AUTONOMOUS == MODE_AUTONOMOUS_ON)  
+    {  
+      // ---------------------- 0 ----------------------------------------------
+
+      if (ConfigAP.Group[TARGET_SENS1].Enable)
+      {
+        if (!time_rattling[TARGET_SENS1])// чтобы второй раз не войти - а дребезг распознать
+        {
+          // нажата кнопка
+          if (Istatr.di[ISTATR_BUF_IND_SENS1] == VAL_SENS_1) time_rattling[TARGET_SENS1] = GetTickCount();
+        }
+        else
+        {  
+          if ((GetTickCount() - time_rattling[TARGET_SENS1]) > MAX_TIME_RATTLING)// дребезг
+          {
+            time_rattling[TARGET_SENS1] = 0;// обнулим безусловно
+            if (Istatr.di[ISTATR_BUF_IND_SENS1] == VAL_SENS_1)
+            {  
+              
+              ch = ConfigAP.Group[TARGET_SENS1].Relay;
+              
+              if (ch < RELAY_CHANNELS)
+              {
+                time_open_door[ch] = GetTickCount();
+                max_time_open_door[ch] =ConfigAP.Group[TARGET_SENS1].Time*1000UL;
+                RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+              } 
+            }// VAL_xxxx_1
+          }// дребезг
+        }// else   
+      }// .Enable  
+      
+      // -----------------------------------------------------------------------
+      // ---------------------- 1 ----------------------------------------------
+      if (ConfigAP.Group[TARGET_EXIT1].Enable)
+      {
+
+        if (!time_rattling[TARGET_EXIT1])// чтобы второй раз не войти - а дребезг распознать
+        {
+          // нажата кнопка
+          if (Istatr.di[ISTATR_BUF_IND_EXIT1] == VAL_EXIT_1) time_rattling[TARGET_EXIT1] = GetTickCount();
+        }
+        else
+        {  
+          if ((GetTickCount() - time_rattling[TARGET_EXIT1]) > MAX_TIME_RATTLING)// дребезг
+          {
+            time_rattling[TARGET_EXIT1] = 0;// обнулим безусловно
+            if (Istatr.di[ISTATR_BUF_IND_EXIT1] == VAL_EXIT_1)
+            {  
+              
+              ch = ConfigAP.Group[TARGET_EXIT1].Relay;
+              
+              if (ch < RELAY_CHANNELS)
+              {
+                time_open_door[ch] = GetTickCount();
+                max_time_open_door[ch] =ConfigAP.Group[TARGET_EXIT1].Time*1000UL;
+                RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+              } 
+            }// VAL_xxxx_1
+          }// дребезг
+        }// else   
+      
+      }// .Enable   
+      // -----------------------------------------------------------------------
+      // ---------------------- 2 ----------------------------------------------
+      if (ConfigAP.Group[TARGET_DOOR1].Enable)
+      {
+
+        if (!time_rattling[TARGET_DOOR1])// чтобы второй раз не войти - а дребезг распознать
+        {
+          // нажата кнопка
+          if (Istatr.di[ISTATR_BUF_IND_DOOR1] == VAL_DOOR_1) time_rattling[TARGET_DOOR1] = GetTickCount();
+        }
+        else
+        {  
+          if ((GetTickCount() - time_rattling[TARGET_DOOR1]) > MAX_TIME_RATTLING)// дребезг
+          {
+            time_rattling[TARGET_DOOR1] = 0;// обнулим безусловно
+            if (Istatr.di[ISTATR_BUF_IND_DOOR1] == VAL_DOOR_1)
+            {  
+              
+              ch = ConfigAP.Group[TARGET_DOOR1].Relay;
+              
+              if (ch < RELAY_CHANNELS)
+              {
+                time_open_door[ch] = GetTickCount();
+                max_time_open_door[ch] =ConfigAP.Group[TARGET_DOOR1].Time*1000UL;
+                RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+              } 
+            }// VAL_xxxx_1
+          }// дребезг
+        }// else   
+        
+      
+      }// .Enable   
+      // -----------------------------------------------------------------------
+
+      // ---------------------- 3 ----------------------------------------------
+      if (ConfigAP.Group[TARGET_SENS2].Enable)
+      {
+
+        if (!time_rattling[TARGET_SENS2])// чтобы второй раз не войти - а дребезг распознать
+        {
+          // нажата кнопка
+          if (Istatr.di[ISTATR_BUF_IND_SENS2] == VAL_SENS_1) time_rattling[TARGET_SENS2] = GetTickCount();
+        }
+        else
+        {  
+          if ((GetTickCount() - time_rattling[TARGET_SENS2]) > MAX_TIME_RATTLING)// дребезг
+          {
+            time_rattling[TARGET_SENS2] = 0;// обнулим безусловно
+            if (Istatr.di[ISTATR_BUF_IND_SENS2] == VAL_SENS_1)
+            {  
+                           
+              ch =  ConfigAP.Group[TARGET_SENS2].Relay;
+                
+              if (ch < RELAY_CHANNELS)
+              {
+                time_open_door[ch] = GetTickCount();
+                max_time_open_door[ch] =ConfigAP.Group[TARGET_SENS2].Time*1000UL;
+                RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+              } 
+            }// VAL_xxxx_1
+          }// дребезг
+        }// else   
+        
+      
+      }// .Enable   
+      // -----------------------------------------------------------------------
+      // ---------------------- 4 ----------------------------------------------
+      if (ConfigAP.Group[TARGET_EXIT2].Enable)
+      {
+        
+        if (!time_rattling[TARGET_EXIT2])// чтобы второй раз не войти - а дребезг распознать
+        {
+          // нажата кнопка
+          if (Istatr.di[ISTATR_BUF_IND_EXIT2] == VAL_EXIT_1) time_rattling[TARGET_EXIT2] = GetTickCount();
+        }
+        else
+        {  
+          if ((GetTickCount() - time_rattling[TARGET_EXIT2]) > MAX_TIME_RATTLING)// дребезг
+          {
+            time_rattling[TARGET_EXIT2] = 0;// обнулим безусловно
+            if (Istatr.di[ISTATR_BUF_IND_EXIT2] == VAL_EXIT_1)
+            {  
+                           
+              ch = ConfigAP.Group[TARGET_EXIT2].Relay;
+                
+              if (ch < RELAY_CHANNELS)
+              {
+                time_open_door[ch] = GetTickCount();
+                max_time_open_door[ch] =ConfigAP.Group[TARGET_EXIT2].Time*1000UL;
+                RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+              } 
+            }// VAL_xxxx_1
+          }// дребезг
+        }// else   
+      
+      
+      }// .Enable   
+      // -----------------------------------------------------------------------
+      // ---------------------- 5 ----------------------------------------------
+      if (ConfigAP.Group[TARGET_DOOR2].Enable)
+      {
+      
+        if (!time_rattling[TARGET_DOOR2])// чтобы второй раз не войти - а дребезг распознать
+        {
+          // нажата кнопка
+          if (Istatr.di[ISTATR_BUF_IND_DOOR2] == VAL_DOOR_1) time_rattling[TARGET_DOOR2] = GetTickCount();
+        }
+        else
+        {  
+          if ((GetTickCount() - time_rattling[TARGET_DOOR2]) > MAX_TIME_RATTLING)// дребезг
+          {
+            time_rattling[TARGET_DOOR2] = 0;// обнулим безусловно
+            if (Istatr.di[ISTATR_BUF_IND_DOOR2] == VAL_DOOR_1)
+            {  
+                           
+              ch = ConfigAP.Group[TARGET_DOOR2].Relay;
+              
+              if (ch < RELAY_CHANNELS)
+              {
+                time_open_door[ch] = GetTickCount();
+                max_time_open_door[ch] =ConfigAP.Group[TARGET_DOOR2].Time*1000UL;
+                RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+              } 
+            }// VAL_xxxx_1
+          }// дребезг
+        }// else   
+      
+      }// .Enable   
+      // -----------------------------------------------------------------------
+
+
+      // ---------------------- 6 ----------------------------------------------
+      if (ConfigAP.Group[TARGET_READER1].Enable)
+      {
+        if (Any_Card_Connect[0])
+        {
+          unsigned char ch;
+          
+          Any_Card_Connect[0]    = 0;
+          time_card_present[0]   = 0;
+          Polling_Reason.card[0] = 0;
+
+          ch = ConfigAP.Group[TARGET_READER1].Relay; 
+          
+          if (ch < RELAY_CHANNELS)
+          {
+            time_open_door[ch] = GetTickCount();
+            max_time_open_door[ch] =ConfigAP.Group[TARGET_READER1].Time*1000UL;
+            RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+            
+            LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);
+            time_start_green_led[ch] = GetTickCount();
+            
+          } 
+          
+          
+        }  
+        
+      
+      }// .Enable   
+      // -----------------------------------------------------------------------
+      // ---------------------- 7 ----------------------------------------------
+      if (ConfigAP.Group[TARGET_READER2].Enable)
+      {
+        if (Any_Card_Connect[1])
+        {
+          unsigned char ch;
+          
+          Any_Card_Connect[1]    = 0;
+          time_card_present[1]   = 0;
+          Polling_Reason.card[1] = 0;
+
+          ch = ConfigAP.Group[TARGET_READER2].Relay;
+            
+          if (ch < RELAY_CHANNELS)
+          {
+            time_open_door[ch] = GetTickCount();
+            max_time_open_door[ch] =ConfigAP.Group[TARGET_READER2].Time*1000UL;
+            RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
+            
+            LED_CONTROL(SYSTEM_LED_COLOR_GREEN, ch, SYSTEM_LED_ON);
+            time_start_green_led[ch] = GetTickCount();
+            
+          } 
+          
+          
+        }  
+      
+      }// .Enable   
+      // -----------------------------------------------------------------------
+      
+      
+      
+    }// Автономус
+    else 
+    { // если появилась связь, то время обнулим - если реле включено - выключится само - потом уже не будет 
+      max_time_open_door[RELAY_NUMBER_ONE] = 0;
+      max_time_open_door[RELAY_NUMBER_TWO] = 0;
+    }  
+    
+    
+    
+    
+    // --------------- ВЫКЛЮЧЕНИЕ РЕЛЕ -----------------------------------------
+    // каждое из устройств продляет время (или устанавливает)
+    // 
+    
+      // RELAY OFF
+      // надо выключить реле   
+      for (unsigned char iii = 0; iii < RELAY_CHANNELS; iii++)   
+      if (time_open_door[iii])
+      if ((GetTickCount()-time_open_door[iii])>max_time_open_door[iii])
+      {
+        time_open_door[iii] = 0;
+        RELAY_CONTROL(iii,SYSTEM_RELAY_OFF,0);
+        
+        time_start_black_led[iii] = 0;
+        time_start_green_led[iii] = 0;
+        LED_CONTROL(SYSTEM_LED_COLOR_GREEN, iii, SYSTEM_LED_OFF);
+        
+        time_start_beep[iii] = 0;
+        BEEP_CONTROL(iii, SYSTEM_BEEP_OFF);
+      } // for RELAY_CHANNELS
+    // ---------------------------------------------------------------------
+    
+    // ---------------------------------------------------------------------
+      //////// Алгоритм  GREEN3000-BLACK500(BEEP100)
+      for (unsigned char iii = 0; iii < READER_CHANNELS; iii++)
+      {  
+         // GREEN       
+         if (time_start_green_led[iii])
+         if ((GetTickCount()-time_start_green_led[iii])>MAX_TIME_GREEN_LED)
+         {
+           LED_CONTROL(SYSTEM_LED_COLOR_GREEN, iii, SYSTEM_LED_OFF);
+           BEEP_CONTROL(iii, SYSTEM_BEEP_ON);
+        
+           time_start_green_led[iii] = 0;
+           time_start_black_led[iii] = GetTickCount();
+           time_start_beep[iii]      = GetTickCount();
+      
+         }  
+    
+         // BEEP
+         if (time_start_beep[iii])
+         if ((GetTickCount()-time_start_beep[iii])>MAX_TIME_BEEP)
+         {
+           BEEP_CONTROL(iii, SYSTEM_BEEP_OFF);
+           time_start_beep[iii] = 0;
+         }  
+
+         // BLACK         
+         if (time_start_black_led[iii])
+         if ((GetTickCount()-time_start_black_led[iii])>MAX_TIME_BLACK_LED)
+         {
+           LED_CONTROL(SYSTEM_LED_COLOR_GREEN, iii, SYSTEM_LED_ON);
+        
+           time_start_black_led[iii] = 0;
+           time_start_green_led[iii] = GetTickCount();
+      
+         }  
+         
+         
+     
+      }// for  READER_CHANNELS
+    
+      
+      
+      
+    
+    
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 26.03.2020 - убираем 
 #define MAX_TIME_NOT_CONNECTION (2UL *1000UL)
 #define NOT_CONNECTION() ( ((GetTickCount()-tmp_ulong3)>MAX_TIME_NOT_CONNECTION) && ((GetTickCount()-tmp_ulong4)>MAX_TIME_NOT_CONNECTION))
-
 
 #define MAX_TIME_FOR_OPEN_DOOR (3UL*1000UL)
 unsigned long time_open_door0 = 0UL;
@@ -15,6 +404,17 @@ unsigned long time_open_door1 = 0UL;
 unsigned long time_rattling0 = 0UL;
 unsigned long time_rattling1 = 0UL;
 
+// И так, сейчас работаем следующим образом:
+// 1) Определяем, что нет связи с верхним уровнем (2 секунды оставил).
+//    Учитываем трафик и на другие адреса.
+//    Т.е. Если нет активности по UART - ставим флаг отсутствия связи 
+// 
+// 2) Выпускаем людей по кнопке (первая кнопка - первое Реле) (вторая кнопка - второе Реле) - что нажмут. 
+//  Включаем на 3 секунды реле. Потом выключаем.
+
+   
+//Все. Остальные работы указано заморозить.
+// прошивку выложил в git. 
 
 void Process_Autonomous(void)
 {
@@ -93,3 +493,4 @@ unsigned long tmp_ulong4;
     
     
 }// Process
+*/

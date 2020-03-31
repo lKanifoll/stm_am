@@ -49,6 +49,9 @@ extern volatile unsigned char packet_rx4_started;
 extern volatile unsigned long packet_rx3_last_time;
 extern volatile unsigned long packet_rx4_last_time;
 
+extern volatile unsigned long good_packet_rx3_last_time;
+extern volatile unsigned long good_packet_rx4_last_time;
+
 extern volatile unsigned long reinit_rx3_last_time;
 extern volatile unsigned long reinit_rx4_last_time;
 
