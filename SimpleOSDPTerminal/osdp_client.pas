@@ -145,7 +145,12 @@ const osdp_MFGREP   = $90;//  Manufacturer Specific Reply  Any
 const osdp_BUSY     = $79;//  PD is Busy reply
 const osdp_XRD      = $B1;//  See appendix  Defined in Appendix E
 
-
+// MFG DEFINED  SUBCOMMAND
+const osdp_MFG_Command_ID_Read_KeyCalib  = $01;
+const osdp_MFG_Command_ID_Write_KeyCalib = $02;
+const osdp_MFG_Command_ID_GetPollCounter = $03;
+const osdp_MFG_Command_ID_Read_ConfigAP  = $04;
+const osdp_MFG_Command_ID_Write_ConfigAP = $05;
 
 var OSDP_ADDR:byte=0;
     SQN:byte=0;

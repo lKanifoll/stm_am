@@ -209,6 +209,19 @@ type
     Label61: TLabel;
     Label62: TLabel;
     LabelCardNumber: TLabel;
+    Panel3AP: TPanel;
+    Label63: TLabel;
+    Button20: TButton;
+    Button21: TButton;
+    Button22: TButton;
+    Button23: TButton;
+    Label64: TLabel;
+    Label65: TLabel;
+    Label66: TLabel;
+    SG_MFG_AP: TStringGrid;
+    UpDownAP: TUpDown;
+    Edit23: TEdit;
+    Label_NO_AP: TLabel;
 
 
     procedure FormCreate(Sender: TObject);
@@ -278,6 +291,10 @@ type
     procedure BitBtn1Click(Sender: TObject);
     procedure Button18Click(Sender: TObject);
     procedure Button19Click(Sender: TObject);
+    procedure Button22Click(Sender: TObject);
+    procedure Button21Click(Sender: TObject);
+    procedure Button23Click(Sender: TObject);
+    procedure UpDownAPClick(Sender: TObject; Button: TUDBtnType);
 
   private
     { Private declarations }
@@ -378,9 +395,24 @@ var
 begin
     error := 0;
 
+    if ((len = 24) or (len = 32) or (len = 40) or (len = 48) or (len = 56) )
+     then begin
+
+            for iii:=0 to len-1 do
+            begin
+              outbuf[iii] := buf[iii];
+            end;
+            lng := len div 8;
+            error := 0; result:=true; exit;
+
+           end;
+
+
     if ((len<>26)and(len<>34)and(len<>42)and(len<>50)and(len<>58))
     then
     begin error := 1; result:=false; exit; end; // (  |  )
+
+
 
     if (len > MAX_WIGAND_ARRAY_SIZE) then begin error := 1;result:=false; exit; end;
 
@@ -718,9 +750,9 @@ begin
 
 
   self.SetCaption(BIGSTAND_NAME);
-
-
-
+  self.Button22.Caption := CAPTION_BUTTON_MODE_AP;
+  self.Panel3AP.Visible := false;
+  self.Panel3MFG.Visible := false;
 end;
 
 {
@@ -1882,7 +1914,10 @@ end;
 
 procedure TMainForm.Button18MFGClick(Sender: TObject);
 begin
-  Panel3MFG.Visible := not Panel3MFG.Visible;  
+  Panel3MFG.Visible := not Panel3MFG.Visible;
+  self.Panel3AP.Visible := false;
+  self.Button22.Caption := CAPTION_BUTTON_MODE_AP;
+
 end;
 
 procedure TMainForm.BitBtn1Click(Sender: TObject);
@@ -1937,7 +1972,7 @@ begin
   if (err<>0) then begin messageBox(handle,'Неправильный VENDOR ID', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
   vendor := f;
 
-  SubCMD := $01;
+  SubCMD := osdp_MFG_Command_ID_Read_KeyCalib;// $01;
 
   b[0]:=UpDown1.Position; // reader num
 
@@ -2049,7 +2084,7 @@ begin
   if (err<>0) then begin messageBox(handle,'Неправильный VENDOR ID', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
   vendor := f;
 
-  SubCMD := $02;
+  SubCMD := osdp_MFG_Command_ID_Write_KeyCalib;//$02;
 
   b[0]:=UpDown1.Position; // reader num
 
@@ -2135,6 +2170,271 @@ end;
 
 
 
+
+procedure TMainForm.Button22Click(Sender: TObject);
+begin
+  Label_NO_AP.Visible := false;
+
+  if (self.Button22.Caption = CAPTION_BUTTON_MODE_AP)
+  then begin
+         self.Button22.Caption := CAPTION_BUTTON_MODE_KEY;
+         self.Panel3AP.Visible := true;
+       end
+   else begin
+          self.Button22.Caption := CAPTION_BUTTON_MODE_AP;
+          self.Panel3AP.Visible := false;
+        end;
+
+
+
+end;
+
+procedure TMainForm.Button21Click(Sender: TObject);
+var dw:DWORD;
+    OK:boolean;
+    werr:word;
+
+    p:array[0..512] of byte;
+    b:array[0..512] of byte;
+
+    f:integer;
+    err:integer;
+
+    vendor:longword;
+    SubCMD:byte;
+
+    buflen:byte;
+    AddLng:byte;
+
+    iii:integer;
+
+begin
+
+
+
+//
+// _____________________________________________________________________________
+  if m_prot=nil then begin exit;end;
+  if not m_prot.m_osdp.Started then exit;
+// _____________________________________________________________________________
+
+   Label_NO_AP.Visible := false;
+  
+
+  if not GetADDRGetSQN() then begin messageBox(handle,'Неправильный адрес', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+
+  val('$'+Edit23Vendor.Text,f,err);
+  if (err<>0) then begin messageBox(handle,'Неправильный VENDOR ID', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+  vendor := f;
+
+  SubCMD := osdp_MFG_Command_ID_Write_ConfigAP;
+
+
+
+  if Sender = Button20 then
+  begin
+    AddLng :=0;
+  end;
+
+  if Sender = Button21 then
+  begin
+          {
+  val(self.EditAP_Taget0.Text,f,err);
+  if (err<>0) then begin messageBox(handle,'Неправильное устройство 0', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+  b[0] := f;
+
+  val(self.EditAP_Relay0.Text,f,err);
+  if (err<>0) then begin messageBox(handle,'Неправильное реле 0', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+  b[1] := f;
+
+  val(self.EditAP_Time0.Text,f,err);
+  if (err<>0) then begin messageBox(handle,'Неправильное время 0', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+  b[2] := f;
+
+           }
+   for iii := 0 to UpdownAP.Position-1 do
+   begin
+     val(self.SG_MFG_AP.Cells[0,iii],f,err);
+     if (err<>0) then begin messageBox(handle,PAnsiChar('Неправильное устройство '+ inttostr (iii+1)), 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+     if ((f<0)or ((f>5) and (f<32)) or (f>33))then begin messageBox(handle,PAnsiChar('Неправильное устройство '+ inttostr (iii+1)), 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+
+
+     b[0 + iii*3] := f;
+
+     val(self.SG_MFG_AP.Cells[1,iii],f,err);
+     if (err<>0) then begin messageBox(handle,PAnsiChar('Неправильное реле '+ inttostr (iii+1)), 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+     if ((f < 0) or ( f > 1)) then begin messageBox(handle,PAnsiChar('Неправильное реле '+ inttostr (iii+1)), 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+     b[1 + iii*3] := f;
+
+     val(self.SG_MFG_AP.Cells[2,iii],f,err);
+     if (err<>0) then begin messageBox(handle,PAnsiChar('Неправильное время ' + inttostr (iii+1)), 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+     b[2 + iii*3] := f;
+
+
+   end;
+
+
+   AddLng:= UpdownAP.Position * 3;
+  end;
+
+
+
+
+
+
+  buflen := AddLng;
+
+
+  (Sender as TButton).Enabled:=false;
+
+  self.m_prot.Disable_RX:=true;
+  sleep(SLEEP_WAIT_THREAD);
+
+  werr:=m_prot.m_osdp.client_osdp_MFG(OSDP_ADDR,sqn+CTRL_MASK_CRC16,vendor,SubCMD, b, buflen,p);
+
+  /////////showmessage(inttostr(werr));
+
+  OK:=(werr=ERR_OK);
+  self.m_prot.Disable_RX:=false;
+  if (not OK)
+    then begin
+               //messageBox(handle,'Команда не записана', 'Ошибка',MB_OK+MB_ICONEXCLAMATION);
+               INFO('Команда не записана',MB_ICONEXCLAMATION);
+         end
+    else begin
+               //messagebox(handle,'Команда записана','OK',MB_OK+MB_ICONINFORMATION);
+               INFO('Команда записана',MB_ICONINFORMATION);
+         end;
+
+  (Sender as TButton).Enabled:=true;
+
+
+end;
+
+procedure TMainForm.Button23Click(Sender: TObject);
+var dw:DWORD;
+    OK:boolean;
+    werr:word;
+
+    p:array[0..512] of byte;
+    b:array[0..12] of byte;
+
+    f:integer;
+    err:integer;
+
+    vendor:longword;
+    SubCMD:byte;
+
+    buflen:byte;
+    offset:integer;
+
+    iii:integer;
+
+begin
+//
+// _____________________________________________________________________________
+  if m_prot=nil then begin exit;end;
+  if not m_prot.m_osdp.Started then exit;
+// _____________________________________________________________________________
+
+  Label_NO_AP.Visible := false;
+
+  if not GetADDRGetSQN() then begin messageBox(handle,'Неправильный адрес', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+
+  val('$'+Edit23Vendor.Text,f,err);
+  if (err<>0) then begin messageBox(handle,'Неправильный VENDOR ID', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+  vendor := f;
+
+  SubCMD := osdp_MFG_Command_ID_Read_ConfigAP;
+
+
+  buflen := 0;
+
+
+  (Sender as TButton).Enabled:=false;
+
+  self.m_prot.Disable_RX:=true;
+  sleep(SLEEP_WAIT_THREAD);
+
+  werr:=m_prot.m_osdp.client_osdp_MFG(OSDP_ADDR,sqn+CTRL_MASK_CRC16,vendor,SubCMD, b, buflen,p);
+
+  /////////showmessage(inttostr(werr));
+
+  OK:=(werr=ERR_OK);
+  self.m_prot.Disable_RX:=false;
+  if (not OK)
+    then begin
+               //messageBox(handle,'Команда не записана', 'Ошибка',MB_OK+MB_ICONEXCLAMATION);
+               INFO('Команда не записана',MB_ICONEXCLAMATION);
+         end
+    else begin
+               //messagebox(handle,'Команда записана','OK',MB_OK+MB_ICONINFORMATION);
+               INFO('Команда записана',MB_ICONINFORMATION);
+
+
+               offset:=10;
+
+               buflen := WORD(p[2]) + (WORD(p[3])shl 8);
+               buflen := buflen - 12;
+               if (buflen = 0)
+               then
+               begin
+                 Label_NO_AP.Visible := true;
+                 self.UpDownAP.Position := 1;
+                 SG_MFG_AP.RowCount := UpDownAP.Position;
+                 self.SG_MFG_AP.Cells[0,0]:='';
+                 self.SG_MFG_AP.Cells[1,0]:='';
+                 self.SG_MFG_AP.Cells[2,0]:='';
+
+               end
+               else
+               begin
+                  buflen := buflen div 3;
+
+                  if ((buflen>0) and (buflen<=8))
+                  then
+                  begin
+                    self.UpDownAP.Position := buflen;
+                    SG_MFG_AP.RowCount := UpDownAP.Position;
+
+                    
+                    for iii:=0 to buflen-1 do
+                    begin
+                      self.SG_MFG_AP.Cells[0,iii] := inttostr(p[offset + 3*iii]);
+                      self.SG_MFG_AP.Cells[1,iii] := inttostr(p[offset + 3*iii + 1]);
+                      self.SG_MFG_AP.Cells[2,iii] := inttostr(p[offset + 3*iii + 2]);
+                    end;
+
+                  end;
+
+               end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         end;
+
+  (Sender as TButton).Enabled:=true;
+
+// ***
+end;
+
+
+procedure TMainForm.UpDownAPClick(Sender: TObject; Button: TUDBtnType);
+begin
+  SG_MFG_AP.RowCount := UpDownAP.Position;
+end;
 
 end.
 

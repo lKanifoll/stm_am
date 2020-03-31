@@ -6,7 +6,7 @@ uses Com_32m, classes,StdCtrls;
 
 
 
-const PROGRAMVERSION='17.02.2020';
+const PROGRAMVERSION='30.03.2020';
 
 //const PROGRAM_INI='SimpleOSDPTerminal.ini';
 
@@ -23,6 +23,8 @@ const BIGSTAND_NAME='Simple OSDP Terminal';
 //const DONT_SAVE_DATA=true;
 
 
+const CAPTION_BUTTON_MODE_AP  = '–ежим работы с AP';
+const CAPTION_BUTTON_MODE_KEY = '–ежим работы с KEY';
 
 const AUTORUN_SECTION='SOFTWARE\Microsoft\Windows\CurrentVersion\Run\';
 const AUTORUN_KEY='OSDP_TERMINAL';

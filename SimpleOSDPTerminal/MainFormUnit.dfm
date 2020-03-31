@@ -168,8 +168,8 @@ object MainForm: TMainForm
   end
   object Panel6: TPanel
     Left = 0
-    Top = 721
-    Width = 1340
+    Top = 709
+    Width = 1332
     Height = 31
     Align = alBottom
     TabOrder = 0
@@ -212,14 +212,14 @@ object MainForm: TMainForm
     object LabelCardNumber: TLabel
       Left = 206
       Top = 3
-      Width = 17
+      Width = 91
       Height = 24
       Caption = ' '
     end
     object Button17: TButton
       Left = 719
       Top = 2
-      Width = 296
+      Width = 274
       Height = 27
       Caption = #1047#1072#1087#1080#1089#1072#1090#1100' '#1089#1077#1088#1080#1081#1085#1099#1081' '#1085#1086#1084#1077#1088
       TabOrder = 0
@@ -228,14 +228,14 @@ object MainForm: TMainForm
     end
     object Edit22: TEdit
       Left = 551
-      Top = 1
+      Top = -1
       Width = 154
       Height = 32
       TabOrder = 1
       Visible = False
     end
     object Button18MFG: TButton
-      Left = 1024
+      Left = 992
       Top = 3
       Width = 85
       Height = 25
@@ -1606,6 +1606,118 @@ object MainForm: TMainForm
         Width = 57
         Height = 32
         TabOrder = 29
+      end
+      object Panel3AP: TPanel
+        Left = 0
+        Top = 80
+        Width = 613
+        Height = 480
+        Color = clMedGray
+        TabOrder = 30
+        object Label63: TLabel
+          Left = 8
+          Top = 8
+          Width = 163
+          Height = 24
+          Caption = 'AccessPoint (AP)'
+        end
+        object Label64: TLabel
+          Left = 16
+          Top = 56
+          Width = 54
+          Height = 24
+          Caption = #1059#1089#1090#1088'.'
+        end
+        object Label65: TLabel
+          Left = 80
+          Top = 56
+          Width = 49
+          Height = 24
+          Caption = #1056#1077#1083#1077
+        end
+        object Label66: TLabel
+          Left = 144
+          Top = 56
+          Width = 63
+          Height = 24
+          Caption = #1042#1088#1077#1084#1103
+        end
+        object Label_NO_AP: TLabel
+          Left = 312
+          Top = 160
+          Width = 215
+          Height = 24
+          Caption = #1050#1086#1085#1092#1080#1075#1091#1088#1072#1094#1080#1103' '#1087#1091#1089#1090#1072#1103
+          Visible = False
+        end
+        object Button20: TButton
+          Left = 312
+          Top = 8
+          Width = 121
+          Height = 33
+          Caption = #1057#1073#1088#1086#1089
+          TabOrder = 0
+          OnClick = Button21Click
+        end
+        object Button21: TButton
+          Left = 312
+          Top = 81
+          Width = 121
+          Height = 33
+          Caption = #1047#1072#1087#1080#1089#1072#1090#1100
+          TabOrder = 1
+          OnClick = Button21Click
+        end
+        object Button23: TButton
+          Left = 312
+          Top = 121
+          Width = 121
+          Height = 33
+          Caption = #1057#1095#1080#1090#1072#1090#1100
+          TabOrder = 2
+          OnClick = Button23Click
+        end
+        object SG_MFG_AP: TStringGrid
+          Left = 16
+          Top = 80
+          Width = 225
+          Height = 209
+          ColCount = 3
+          FixedCols = 0
+          RowCount = 1
+          FixedRows = 0
+          Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goEditing]
+          TabOrder = 3
+        end
+        object UpDownAP: TUpDown
+          Left = 281
+          Top = 81
+          Width = 16
+          Height = 32
+          Associate = Edit23
+          Min = 1
+          Max = 8
+          Position = 1
+          TabOrder = 4
+          OnClick = UpDownAPClick
+        end
+        object Edit23: TEdit
+          Left = 248
+          Top = 80
+          Width = 33
+          Height = 32
+          TabOrder = 5
+          Text = '1'
+        end
+      end
+      object Button22: TButton
+        Left = 336
+        Top = 8
+        Width = 257
+        Height = 57
+        Caption = #1056#1077#1078#1080#1084' '#1088#1072#1073#1086#1090#1099' '#1089' AP'
+        TabOrder = 31
+        OnClick = Button22Click
       end
     end
   end
