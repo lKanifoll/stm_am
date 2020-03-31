@@ -5,36 +5,6 @@
     <configuration>
         <name>Debug</name>
         <outputs>
-            <file>$PROJ_DIR$\config\linker\stm32f030xc_flash.icf</file>
-            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Include\stm32f0xx.h</file>
-            <file>$PROJ_DIR$\config\startup_stm32f030xc.s</file>
-            <file>$PROJ_DIR$\Debug\List\AccessCtrl_stm32F030RC_HAL.map</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_pwr_ex.__cstat.et</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_pcd.o</file>
-            <file>$PROJ_DIR$\Debug\Exe\AccessCtrl_stm32F030RC_HAL.hex</file>
-            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Include\stm32f030xc.h</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_rcc.h</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_tim.__cstat.et</file>
-            <file>$PROJ_DIR$\drivers\CMSIS\Include\core_cmFunc.h</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_rcc.__cstat.et</file>
-            <file>$TOOLKIT_DIR$\inc\c\stdint.h</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal.h</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_uart.__cstat.et</file>
-            <file>$TOOLKIT_DIR$\inc\c\DLib_Config_Full.h</file>
-            <file>$TOOLKIT_DIR$\inc\c\DLib_Product.h</file>
-            <file>$TOOLKIT_DIR$\inc\c\stdio.h</file>
-            <file>$PROJ_DIR$\Debug\Obj\AccessCtrl_stm32F030RC_HAL.pbd</file>
-            <file>$PROJ_DIR$\Debug\Obj\system_stm32f0xx.__cstat.et</file>
-            <file>$PROJ_DIR$\Debug\Obj\osdp_crc16.__cstat.et</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_pwr.o</file>
-            <file>$PROJ_DIR$\src\stm32f0xx_it.h</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_def.h</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_tim_ex.__cstat.et</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_flash_ex.__cstat.et</file>
-            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_flash.__cstat.et</file>
-            <file>$PROJ_DIR$\Debug\Obj\osdp_client.pbi</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_dma_ex.h</file>
-            <file>$PROJ_DIR$\Debug\Obj\adc.o</file>
             <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_pwr.h</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_rcc_ex.__cstat.et</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal.__cstat.et</file>
@@ -161,6 +131,76 @@
             <file>$PROJ_DIR$\src\wdt.h</file>
             <file>$PROJ_DIR$\Debug\Obj\rs485.pbi</file>
             <file>$PROJ_DIR$\Debug\Obj\osdp_checksum.__cstat.et</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_adc_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_cortex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_dma.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_gpio.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pwr.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pwr_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim_ex.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tsc.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_uart.c</file>
+            <file>$PROJ_DIR$\src\adc.c</file>
+            <file>$PROJ_DIR$\src\flash.c</file>
+            <file>$PROJ_DIR$\src\main.c</file>
+            <file>$PROJ_DIR$\src\osdp_checksum.c</file>
+            <file>$PROJ_DIR$\src\osdp_client.c</file>
+            <file>$PROJ_DIR$\src\osdp_crc16.c</file>
+            <file>$PROJ_DIR$\src\osdp_executor.c</file>
+            <file>$PROJ_DIR$\src\osdp_server.c</file>
+            <file>$PROJ_DIR$\src\rs485.c</file>
+            <file>$PROJ_DIR$\src\serial.c</file>
+            <file>$PROJ_DIR$\src\stm32f0xx_hal_conf.h</file>
+            <file>$PROJ_DIR$\src\stm32f0xx_hal_msp.c</file>
+            <file>$PROJ_DIR$\src\stm32f0xx_it.c</file>
+            <file>$PROJ_DIR$\src\system.c</file>
+            <file>$PROJ_DIR$\src\uart.c</file>
+            <file>$PROJ_DIR$\src\wdt.c</file>
+            <file>$PROJ_DIR$\Debug\List\AccessCtrl_stm32F030RC_HAL.map</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_pwr_ex.__cstat.et</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_pcd.o</file>
+            <file>$PROJ_DIR$\Debug\Exe\AccessCtrl_stm32F030RC_HAL.hex</file>
+            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Include\stm32f030xc.h</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_rcc.h</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_tim.__cstat.et</file>
+            <file>$PROJ_DIR$\drivers\CMSIS\Include\core_cmFunc.h</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_rcc.__cstat.et</file>
+            <file>$TOOLKIT_DIR$\inc\c\stdint.h</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal.h</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_uart.__cstat.et</file>
+            <file>$TOOLKIT_DIR$\inc\c\DLib_Config_Full.h</file>
+            <file>$TOOLKIT_DIR$\inc\c\DLib_Product.h</file>
+            <file>$TOOLKIT_DIR$\inc\c\stdio.h</file>
+            <file>$PROJ_DIR$\Debug\Obj\AccessCtrl_stm32F030RC_HAL.pbd</file>
+            <file>$PROJ_DIR$\Debug\Obj\system_stm32f0xx.__cstat.et</file>
+            <file>$PROJ_DIR$\Debug\Obj\osdp_crc16.__cstat.et</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_pwr.o</file>
+            <file>$PROJ_DIR$\src\stm32f0xx_it.h</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_def.h</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_tim_ex.__cstat.et</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_flash_ex.__cstat.et</file>
+            <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_flash.__cstat.et</file>
+            <file>$PROJ_DIR$\Debug\Obj\osdp_client.pbi</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_dma_ex.h</file>
+            <file>$PROJ_DIR$\Debug\Obj\adc.o</file>
+            <file>$PROJ_DIR$\config\linker\stm32f030xc_flash.icf</file>
+            <file>$PROJ_DIR$\config\startup_stm32f030xc.s</file>
+            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Include\stm32f0xx.h</file>
+            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Include\system_stm32f0xx.h</file>
+            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Source\system_stm32f0xx.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal.c</file>
+            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_adc.c</file>
             <file>$PROJ_DIR$\src\osdp_server.h</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_flash_ex.o</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_gpio.pbi</file>
@@ -182,93 +222,35 @@
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_tim_ex.o</file>
             <file>$PROJ_DIR$\src\bootloader_app.c</file>
             <file>$PROJ_DIR$\Debug\Obj\system.pbi</file>
-            <file>$PROJ_DIR$\src\rs485.c</file>
             <file>$PROJ_DIR$\Debug\Obj\main.__cstat.et</file>
-            <file>$PROJ_DIR$\src\stm32f0xx_hal_conf.h</file>
-            <file>$PROJ_DIR$\src\uart.c</file>
             <file>$PROJ_DIR$\Debug\Obj\osdp_executor.__cstat.et</file>
-            <file>$PROJ_DIR$\src\osdp_server.c</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_rcc_ex.o</file>
             <file>$PROJ_DIR$\src\serial.h</file>
             <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_gpio_ex.h</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_tsc.o</file>
             <file>$PROJ_DIR$\Debug\Obj\flash.__cstat.et</file>
-            <file>$PROJ_DIR$\src\system.c</file>
-            <file>$PROJ_DIR$\src\stm32f0xx_it.c</file>
-            <file>$PROJ_DIR$\src\serial.c</file>
-            <file>$PROJ_DIR$\src\wdt.c</file>
             <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_flash.h</file>
-            <file>$PROJ_DIR$\src\stm32f0xx_hal_msp.c</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_i2c.pbi</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_spi_ex.pbi</file>
             <file>$TOOLKIT_DIR$\lib\shb_l.a</file>
             <file>$PROJ_DIR$\Debug\Obj\stm32f0xx_hal_msp.pbi</file>
-            <file>$PROJ_DIR$\src\adc.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi.c</file>
-            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Source\system_stm32f0xx.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c_ex.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_adc_ex.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_adc.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd_ex.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim_ex.c</file>
-            <file>$PROJ_DIR$\src\flash.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_uart.c</file>
-            <file>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Include\system_stm32f0xx.h</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_cortex.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash_ex.c</file>
-            <file>$PROJ_DIR$\src\main.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc_ex.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi_ex.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pwr.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_gpio.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tsc.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pwr_ex.c</file>
-            <file>$PROJ_DIR$\src\osdp_client.c</file>
-            <file>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_dma.c</file>
-            <file>$PROJ_DIR$\src\osdp_crc16.c</file>
-            <file>$PROJ_DIR$\src\osdp_executor.c</file>
-            <file>$PROJ_DIR$\src\osdp_checksum.c</file>
         </outputs>
-        <file>
-            <name>[ROOT_NODE]</name>
-            <outputs>
-                <tool>
-                    <name>ILINK</name>
-                    <file> 60 3</file>
-                </tool>
-            </outputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\config\startup_stm32f030xc.s</name>
-            <outputs>
-                <tool>
-                    <name>AARM</name>
-                    <file> 106</file>
-                </tool>
-            </outputs>
-        </file>
         <file>
             <name>$PROJ_DIR$\Debug\Exe\AccessCtrl_stm32F030RC_HAL.out</name>
             <outputs>
                 <tool>
                     <name>ILINK</name>
-                    <file> 3</file>
+                    <file> 162</file>
                 </tool>
                 <tool>
                     <name>OBJCOPY</name>
-                    <file> 6</file>
+                    <file> 165</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ILINK</name>
-                    <file> 0 29 69 55 163 59 47 146 81 148 54 106 119 169 75 129 77 160 157 102 162 73 52 5 114 21 101 41 183 95 172 171 174 186 135 39 149 71 128 152 196 166 68 100</file>
+                    <file> 189 188 39 25 203 29 17 116 51 118 24 76 89 209 45 99 47 200 197 72 202 43 22 164 84 180 71 11 219 65 212 211 214 222 105 9 119 41 98 122 227 206 38 70</file>
                 </tool>
             </inputs>
         </file>
@@ -277,394 +259,11 @@
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 63</file>
+                    <file> 33</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 99</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 147</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 118</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 118</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\config\startup_stm32f072xb.s</name>
-            <outputs>
-                <tool>
-                    <name>AARM</name>
-                    <file> 126</file>
-                </tool>
-            </outputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\bootloader_app.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 145</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 159</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 133</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 1 7 56 12 49 142 173 15 16 161 79 37 10 212 13 179 48 8 23 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 127 109 120 62 184 58 91 45 110 89</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 173 12 142 23 89 179 28 184 7 15 13 109 45 56 161 1 127 62 58 110 212 10 49 16 144 76 82 91 79 37 48 8 40 165 105 85 192 30 98 90 17 151 185 86 80 150 120</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\rs485.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 148</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 154</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 143</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 46</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 46</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\uart.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 128</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 130</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 57</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 110 1 7 56 12 49 142 173 15 16 161 79 37 10 212 13 179 48 8 23 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 184 45 62</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 49 23 98 16 184 212 12 10 144 76 82 13 1 45 62 7 56 161 142 173 15 179 28 110 79 37 48 8 40 165 105 85 192 30 90 17 151 185 86 80 150</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\osdp_server.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 81</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 103</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 92</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 156 91 58 132 113 45 62 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 184 110</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 12 185 56 23 13 151 45 179 144 16 132 184 1 7 10 86 80 58 113 62 110 91 48 8 40 165 105 85 192 30 98 90 17 212 49 173 15 142 150 156 161 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\system.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 149</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 176</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 123</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 62 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 22 110 167</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 12 23 1 16 179 7 151 185 110 13 144 56 161 86 80 22 167 48 8 40 165 105 85 192 30 98 90 17 212 10 49 173 15 142 150 62 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\stm32f0xx_it.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 39</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 43</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 107</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 22 62 184 156 91 110</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 12 151 1 185 23 184 7 16 13 22 110 179 144 56 161 86 80 91 62 156 48 8 40 165 105 85 192 30 98 90 17 212 10 49 173 15 142 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\serial.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 54</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 64</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 84</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 184 109 49 142 173 15 16 151 120 58 91 110 156</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 49 156 120 58 151 109 110 142 173 184 15 16 91</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\wdt.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 152</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 136</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 153 62 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 165 48 212 12 151 30 185 23 8 85 90 10 16 40 105 192 98 17 86 80 62 13 179 144 1 7 56 161 49 173 15 142 150 153 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\stm32f0xx_hal_msp.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 52</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 197</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 115</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 212 48 165 12 151 30 185 23 8 85 90 10 16 40 105 192 98 17 49 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\adc.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 29</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 83</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 140</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 167 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 156 91</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 30 48 165 212 12 142 23 76 8 85 90 10 49 82 156 40 105 192 98 17 91 13 179 144 1 7 56 161 79 37 28 167 173 15 16 151 185 86 80 150</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 95</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 168</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 34</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Source\system_stm32f0xx.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 71</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 131</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 19</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 1 7 56 12 49 142 173 15 16 161 79 37 10 212 13 179 48 8 23 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 12 212 151 16 192 185 23 10 40 49 173 15 79 105 98 17 86 80 7 13 56 161 142 37 48 8 165 85 30 90 150 1 179 144 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 162</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 194</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 65</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c_ex.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 73</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 50</file>
+                    <file> 69</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
@@ -674,254 +273,47 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 88</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
+                    <file> 88</file>
                 </tool>
             </inputs>
         </file>
         <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd.c</name>
+            <name>$PROJ_DIR$\config\startup_stm32f072xb.s</name>
             <outputs>
                 <tool>
-                    <name>ICCARM</name>
-                    <file> 5</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 93</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 112</file>
+                    <name>AARM</name>
+                    <file> 96</file>
                 </tool>
             </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_adc_ex.c</name>
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 75</file>
+                    <file> 45</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 138</file>
+                    <file> 108</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 122</file>
+                    <file> 92</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 85 151 8 90 10 185 23 48 165 30 212 12 16 40 105 192 98 17 86 80 179 144 1 7 13 56 161 49 173 15 142 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 160</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 66</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 26</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 17 98 151 105 185 23 40 192 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 49 173 15 142 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_adc.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 169</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 78</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 61</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 23 144 151 12 185 13 56 16 179 1 7 10 86 80 48 8 40 165 105 85 192 30 98 90 17 212 49 173 15 142 150 161 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd_ex.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 114</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 53</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 111</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 171</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 125</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 9</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim_ex.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 174</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 35</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 24</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\flash.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 69</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 116</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 187</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 89 1 7 56 12 49 142 173 15 16 161 79 37 10 212 13 179 48 8 23 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 110 58 91</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 23 12 48 165 7 30 110 13 56 161 142 8 85 90 49 150 91 1 58 212 10 173 15 16 79 37 40 105 192 98 17 151 185 86 80 89 179 144 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_uart.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 135</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 121</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 14</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 90 8 151 85 12 185 23 48 165 30 212 16 40 105 192 98 17 10 86 80 179 144 1 7 13 56 49 173 15 142 150 161 79 37 28 76 82</file>
+                    <file> 55 121 167 60 169 221 182 18 205 0 192 171 175 10 75 224 68 176 56 50 156 114 191 166 172 26 201 19 213 174 112 120 49 7 187 46 52</file>
                 </tool>
             </inputs>
         </file>
@@ -930,173 +322,38 @@
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 129</file>
+                    <file> 99</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 170</file>
+                    <file> 210</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 164</file>
+                    <file> 204</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 85 151 8 90 10 185 23 48 165 30 212 12 16 40 105 192 98 17 86 80 179 144 1 7 13 56 161 49 173 15 142 150 79 37 28 76 82</file>
+                    <file> 55 121 167 60 169 221 182 18 205 0 192 171 175 10 75 224 68 176 56 50 156 114 191 166 172 26 201 19 213 174 112 120 49 7 187 46 52</file>
                 </tool>
             </inputs>
         </file>
         <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc.c</name>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_dma.c</name>
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 41</file>
+                    <file> 47</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 74</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 11</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 179 151 7 12 185 23 1 16 144 13 56 10 86 80 48 8 40 165 105 85 192 30 98 90 17 212 49 173 15 142 150 161 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash_ex.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 157</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 88</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 25</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 98 17 151 105 185 23 40 192 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 49 173 15 142 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\main.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 55</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 36</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 178</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 48 62 13 179 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150 110 89 184 156 91 167 70 153 45 113</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 98 153 105 79 184 40 192 17 37 110 167 113 48 8 165 85 30 90 212 12 10 142 23 28 62 89 156 70 45 13 179 144 1 7 56 161 49 76 82 91 173 15 16 151 185 86 80 150</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 119</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 67</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 32</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 161 151 23 144 185 13 56 16 179 1 7 12 86 80 48 8 40 165 105 85 192 30 98 90 17 212 10 49 173 15 142 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc_ex.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 183</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 51</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 31</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 90 8 10 151 85 185 23 48 165 30 212 12 16 40 105 192 98 17 86 80 179 144 1 7 13 56 161 49 173 15 142 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi_ex.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 172</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 195</file>
+                    <file> 14</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
@@ -1106,38 +363,65 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
+                    <file> 60 167 169 121 55 221 182 18 205 0 192 171 175 10 75 224 68 176 56 50 156 114 191 166 172 26 201 19 213 174 112 120 49 7 187 46 52</file>
                 </tool>
             </inputs>
         </file>
         <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pwr.c</name>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash.c</name>
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 21</file>
+                    <file> 200</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 137</file>
+                    <file> 36</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 108</file>
+                    <file> 185</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 90 8 10 151 85 185 23 48 165 30 212 12 16 40 105 192 98 17 86 80 179 144 1 7 13 56 161 49 173 15 142 150 79 37 28 76 82</file>
+                    <file> 176 68 121 75 221 182 10 224 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 19 213 174 112 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_flash_ex.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 197</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 58</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 184</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 68 176 121 75 221 182 10 224 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 19 213 174 112 120 49 7 187 46 52</file>
                 </tool>
             </inputs>
         </file>
@@ -1146,52 +430,160 @@
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 102</file>
+                    <file> 72</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 158</file>
+                    <file> 198</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 96</file>
+                    <file> 66</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 13 151 56 185 23 144 161 16 179 1 7 12 86 80 48 8 40 165 105 85 192 30 98 90 17 212 10 49 173 15 142 150 79 37 28 76 82</file>
+                    <file> 172 121 26 221 182 114 201 175 156 191 166 171 56 50 18 167 10 205 75 55 224 0 68 60 176 192 169 19 213 174 112 120 49 7 187 46 52</file>
                 </tool>
             </inputs>
         </file>
         <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tsc.c</name>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c.c</name>
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 186</file>
+                    <file> 202</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 124</file>
+                    <file> 225</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 134</file>
+                    <file> 35</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 105 151 98 17 185 23 40 192 49 16 48 8 165 85 30 90 212 12 10 86 80 179 144 1 7 13 56 161 142 173 15 150 79 37 28 76 82</file>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_i2c_ex.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 43</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 20</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 87</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 164</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 63</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 82</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pcd_ex.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 84</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 23</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 81</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_pwr.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 180</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 107</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 78</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 60 167 169 121 55 221 182 18 205 0 192 171 175 10 75 224 68 176 56 50 156 114 191 166 172 26 201 19 213 174 112 120 49 7 187 46 52</file>
                 </tool>
             </inputs>
         </file>
@@ -1200,11 +592,92 @@
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 101</file>
+                    <file> 71</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 141</file>
+                    <file> 111</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 163</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 166 121 156 221 182 191 171 175 114 172 26 201 112 56 50 18 167 10 205 75 55 224 0 68 60 176 192 169 19 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 11</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 44</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 170</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 156 121 166 171 221 182 191 175 114 172 26 169 56 50 18 167 10 205 75 55 224 0 68 60 176 192 19 213 174 112 120 201 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_rcc_ex.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 219</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 21</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 1</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 60 167 169 121 55 221 182 18 205 0 192 171 175 10 75 224 68 176 56 50 156 114 191 166 172 26 201 19 213 174 112 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 65</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 208</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
@@ -1214,119 +687,227 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 7 151 179 185 23 1 12 16 144 13 56 161 142 86 80 48 8 40 165 105 85 192 30 98 90 17 212 10 49 173 15 150 79 37 28 76 82</file>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
                 </tool>
             </inputs>
         </file>
         <file>
-            <name>$PROJ_DIR$\src\osdp_client.c</name>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_spi_ex.c</name>
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 59</file>
+                    <file> 212</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 27</file>
+                    <file> 226</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
+                    <file> 12</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 211</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 95</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 168</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tim_ex.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 214</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 5</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 183</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_tsc.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 222</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
                     <file> 94</file>
                 </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 38 91 58 113 62 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 91 165 48 212 151 30 12 185 23 8 85 90 16 113 40 105 192 98 17 10 86 80 58 62 13 179 144 1 7 56 49 173 15 142 150 38 161 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_dma.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 77</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 44</file>
-                </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 72</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 90 8 10 151 85 185 23 48 165 30 212 12 16 40 105 192 98 17 86 80 179 144 1 7 13 56 161 49 173 15 142 150 79 37 28 76 82</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\osdp_crc16.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 47</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 33</file>
-                </tool>
-                <tool>
-                    <name>__cstat</name>
-                    <file> 20</file>
-                </tool>
-            </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 58 91</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
-                    <file> 58 91</file>
-                </tool>
-            </inputs>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\src\osdp_executor.c</name>
-            <outputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 146</file>
-                </tool>
-                <tool>
-                    <name>BICOMP</name>
                     <file> 104</file>
                 </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 75 121 68 176 221 182 10 224 19 175 18 167 205 55 0 60 192 171 169 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_uart.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 105</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 91</file>
+                </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 181</file>
+                    <file> 173</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 70 156 91 110 89 113 167 62 13 179 48 8 23 1 7 56 12 49 142 173 15 16 161 79 37 10 212 17 151 144 40 185 165 28 105 85 86 192 76 30 82 98 80 90 150</file>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 192 151 40 12 185 23 113 105 98 17 16 110 62 91 48 8 165 85 30 90 212 10 86 80 156 89 167 13 179 144 1 7 56 49 173 15 142 150 70 161 79 37 28 76 82</file>
+                    <file> 60 167 121 55 171 221 182 18 205 0 192 175 10 75 224 68 176 169 56 50 156 114 191 166 172 26 19 213 174 112 120 201 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\adc.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 188</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 53</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 110</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 207 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 196 61</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 0 18 205 192 171 112 182 46 167 55 60 169 19 52 196 10 75 224 68 176 61 172 156 114 191 166 26 201 49 7 187 207 213 174 175 121 221 56 50 120</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\flash.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 39</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 86</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 223</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 59 191 166 26 171 19 112 213 174 175 201 49 7 169 192 172 156 18 167 182 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 80 28 61</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 182 171 18 205 166 0 80 172 26 201 112 167 55 60 19 120 61 191 28 192 169 213 174 175 49 7 10 75 224 68 176 121 221 56 50 59 156 114 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\main.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 25</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 6</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 217</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 18 32 172 156 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 80 59 220 196 61 207 40 123 15 83</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 68 123 75 49 220 10 224 176 7 80 207 83 18 167 205 55 0 60 192 171 169 112 182 187 32 59 196 40 15 172 156 114 191 166 26 201 19 46 52 61 213 174 175 121 221 56 50 120</file>
                 </tool>
             </inputs>
         </file>
@@ -1335,25 +916,444 @@
             <outputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 163</file>
+                    <file> 203</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 139</file>
+                    <file> 109</file>
                 </tool>
                 <tool>
                     <name>__cstat</name>
-                    <file> 155</file>
+                    <file> 125</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 132 91</file>
+                    <file> 102 61</file>
                 </tool>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 132 91</file>
+                    <file> 102 61</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\osdp_client.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 29</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 186</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 64</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 8 61 28 83 32 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 61 205 18 192 121 0 171 221 182 167 55 60 175 83 10 75 224 68 176 169 56 50 28 32 172 156 114 191 166 26 19 213 174 112 120 8 201 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\osdp_crc16.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 17</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 3</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 179</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 28 61</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 28 61</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\osdp_executor.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 116</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 74</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 218</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 40 196 61 80 59 83 207 32 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 224 121 10 171 221 182 83 75 68 176 175 80 32 61 18 167 205 55 0 60 192 169 56 50 196 59 207 172 156 114 191 166 26 19 213 174 112 120 40 201 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\osdp_server.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 51</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 73</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 62</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 196 61 28 102 83 15 32 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 220 80</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 171 221 10 182 224 121 15 61 75 68 176 175 102 220 18 167 205 55 0 60 192 169 56 50 28 83 32 80 172 156 114 191 166 26 19 213 174 112 120 196 201 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\rs485.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 118</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 124</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 113</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 16</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 16</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\serial.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 24</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 34</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 54</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 220 79 19 112 213 174 175 121 90 28 61 80 196</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 19 196 90 28 121 79 80 112 213 220 174 175 61</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\stm32f0xx_hal_msp.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 22</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 228</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 85</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 192 18 205 171 121 0 221 182 167 55 60 169 175 10 75 224 68 176 19 56 50 156 114 191 166 172 26 201 112 213 174 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\stm32f0xx_it.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 9</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 13</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 77</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 181 32 220 196 61 80</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 171 121 191 221 182 220 166 175 172 181 80 156 114 26 201 56 50 61 32 196 18 167 10 205 75 55 224 0 68 60 176 192 169 19 213 174 112 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\system.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 119</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 216</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 93</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 32 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 181 80 207</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 171 182 191 175 156 166 121 221 80 172 114 26 201 56 50 181 207 18 167 10 205 75 55 224 0 68 60 176 192 169 19 213 174 112 120 32 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\uart.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 98</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 100</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 27</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 80 191 166 26 171 19 112 213 174 175 201 49 7 169 192 172 156 18 167 182 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 220 15 32</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 19 182 68 175 220 192 171 169 114 46 52 172 191 15 32 166 26 201 112 213 174 156 187 80 49 7 18 167 10 205 75 55 224 0 60 176 121 221 56 50 120</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\wdt.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 122</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 106</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 123 32 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 205 18 192 171 121 0 221 182 167 55 60 169 175 10 75 224 68 176 56 50 32 172 156 114 191 166 26 201 19 213 174 112 120 123 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>[ROOT_NODE]</name>
+            <outputs>
+                <tool>
+                    <name>ILINK</name>
+                    <file> 30 162</file>
+                </tool>
+            </outputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\config\startup_stm32f030xc.s</name>
+            <outputs>
+                <tool>
+                    <name>AARM</name>
+                    <file> 76</file>
+                </tool>
+            </outputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\CMSIS\Device\ST\STM32F0xx\Source\system_stm32f0xx.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 41</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 101</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 178</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 191 166 26 171 19 112 213 174 175 201 49 7 169 192 172 156 18 167 182 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 171 192 121 175 224 221 182 169 10 19 213 174 49 75 68 176 56 50 166 172 26 201 112 7 18 167 205 55 0 60 120 191 156 114 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 89</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 37</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 2</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 201 121 182 114 221 172 26 175 156 191 166 171 56 50 18 167 10 205 75 55 224 0 68 60 176 192 169 19 213 174 112 120 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_adc.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 209</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 48</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 31</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 172 156 18 167 182 191 166 26 171 19 112 213 174 175 201 49 7 169 192 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 182 114 121 171 221 172 26 175 156 191 166 169 56 50 18 167 10 205 75 55 224 0 68 60 176 192 19 213 174 112 120 201 49 7 187 46 52</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\bootloader_app.c</name>
+            <outputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 115</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 199</file>
+                </tool>
+                <tool>
+                    <name>__cstat</name>
+                    <file> 103</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 191 166 26 171 19 112 213 174 175 201 49 7 169 192 172 156 18 167 182 176 121 114 10 221 205 187 75 55 56 224 46 0 52 68 50 60 120 97 79 90 32 220 28 61 15 80 59</file>
+                </tool>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 213 171 112 182 59 156 187 220 166 174 172 79 15 26 201 191 97 32 28 80 192 169 19 175 114 46 52 61 49 7 18 167 10 205 75 55 224 0 68 60 176 121 221 56 50 120 90</file>
                 </tool>
             </inputs>
         </file>

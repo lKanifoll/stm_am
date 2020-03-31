@@ -52,8 +52,11 @@ void osdp_Executor(BYTE* buf, WORD lng);
 	   
 
 #define ZERO_OSDP_ADR 0
+#define NONZERO_OSDP_ADR 0x7E
 
-BYTE OSDP_LOCAL_ADDR=ZERO_OSDP_ADR;
+
+
+BYTE OSDP_LOCAL_ADDR=NONZERO_OSDP_ADR;
 BYTE SERVER_SQN=0;
 
 #define OSDP_BUF_SIZE 256
@@ -207,12 +210,18 @@ void Process_OSDP(BYTE* buf, WORD* buflng, BYTE* nonZeroAdr)
       {
           ////server_osdp_err++;                                          // статистика
           
+        
+         /* // 0.19.1
           // -------------------------- Implementing different protocols -----------
          // 1FEB2020 - если плохой пакет - то ретранслируем
-         //*buflng = 0;
+         // *buflng = 0;
          *nonZeroAdr = 1;
          // -----------------------------------------------------------------------
-          
+         */ 
+        
+        // 0.20.1
+        *buflng = 0;
+        
 		  // ответим osdp_NAK а возможно и не нак, а просто не ответим
 		  
 		  //mbexc_ILLEGAL_FUNCTION;
