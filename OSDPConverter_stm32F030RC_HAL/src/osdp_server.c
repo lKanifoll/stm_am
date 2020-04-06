@@ -1291,6 +1291,15 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
          unsigned char tmptime = 0;
          unsigned char tmpbufindex;
          
+          for (unsigned char iii = 0; iii < TARGETS_COUNT; iii++)
+          {
+            ConfigAP.Group[iii].Enable = 0;
+            ConfigAP.Group[iii].Target = 0;
+            ConfigAP.Group[iii].Relay  = 0;
+            ConfigAP.Group[iii].Time   = 0;
+          }  
+         
+         
            #define SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC (sizeof(THeaderRX) + 4+2)
            // по размеру определим и число записей и вообще их наличие
            tmplng = BYTES2WORD(buf[2],buf[3]);
