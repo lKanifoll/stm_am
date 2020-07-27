@@ -305,11 +305,12 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
   {
     case osdp_POLL:  
 
-
-              if (Polling_Reason.power) {server_osdp_LSTATR(buf, buflng);Polling_Reason.power=0;break;}
+              if (buf == RxBuf1)// Функциональными ответами  - делаем Reply только по первому порту 27.07.2020
+              {  
+                if (Polling_Reason.power) {server_osdp_LSTATR(buf, buflng);Polling_Reason.power=0;break;}
       
-              if (Polling_Reason.ai) {server_osdp_ISTATR(buf, buflng);Polling_Reason.ai=0;break;}
-
+                if (Polling_Reason.ai) {server_osdp_ISTATR(buf, buflng);Polling_Reason.ai=0;break;}
+              }
       
               server_osdp_ACK(buf, buflng);
               
