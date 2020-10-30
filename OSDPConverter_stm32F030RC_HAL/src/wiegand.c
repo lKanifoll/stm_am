@@ -33,10 +33,17 @@ unsigned char Be_Raw[READER_CHANNELS] = {0,0}; // пусть хоть RAW-дата отдаст
 
 
 
+unsigned short back_calib_bits_length[READER_CHANNELS] = {0,0}; // запомнить для калибровки длину послыки KEY 
+
+
 // -------------------------- для клавиатуры -----------------------------------
 // признак клавиатуры - количество символов - возьмем 2 байта - обычно 1, но сделаем запас, вдруг
 // будут какие нить чумные уникод-клавы
-#define LIMIT_KEYBOARD_DETECTING 16
+#define LIMIT_KEYBOARD_DETECTING_HI 16
+
+
+
+
 
 #define TTL_KEY 5000UL
 
@@ -409,6 +416,12 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
   
   if (IS_VIRGIN)
   {
+
+    if (
+        (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_4) ||
+        (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_6) ||
+        (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_8) 
+       )
     // BCD
     switch (key) 
     {
@@ -422,7 +435,8 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
   }// if
   else // OWN CALIB
   {
-    
+    if (back_card_array_length[idx] != KeyPadCalib[idx].bits_length) *error = 1;// если размер посылки не соответсвует требуемому (при калибровке)
+    else
     for (unsigned char iii = 0; iii < KEY_COUNT; iii++)
     {
       if (key == KeyPadCalib[idx].key[iii])
@@ -468,7 +482,7 @@ void Process_Wiegand(void)
     
     
     // ----------------------------- Карточная часть ----------------------------------------------------------
-    if (back_card_array_length[idx]>LIMIT_KEYBOARD_DETECTING)
+    if (back_card_array_length[idx]>LIMIT_KEYBOARD_DETECTING_HI)
     {
       wiegand_keyboard_digits_count[idx] = 0; // если пришла карта, а ввод не закончили - то сами себе злобные буратины
       time_key_sequence_present[idx] = 0;
@@ -498,7 +512,9 @@ void Process_Wiegand(void)
       unsigned short tmp_key = 0;
       unsigned char recognition_key = 0;
       
-      
+    
+
+
       // ----------- из 0 и 1 - получаем число
       for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
       { 
@@ -523,10 +539,13 @@ void Process_Wiegand(void)
       }// Card_Error  
       else // не распознали ни калиброванный кейпад, ни ВDC
       {
-        // - делать нечего - попробуем RAW
-        time_card_present[idx] = GetTickCount(); // запомним время для TTL
-        Polling_Reason.card[idx] = 1;
-        
+        // 30.11.2020
+        if (back_card_array_length[idx] >= LIMIT_KEYBOARD_DETECTING_LO_4)
+        {
+          // - делать нечего - попробуем RAW
+          time_card_present[idx] = GetTickCount(); // запомним время для TTL
+          Polling_Reason.card[idx] = 1;
+        }
         
       }  
 
@@ -539,6 +558,11 @@ void Process_Wiegand(void)
         unsigned char modulo; // остаток от деления
         unsigned char non_unique = 0;
         
+        // ----- 30.10.2020 // все одинаковые? даваете запомним - проверять все длины 
+        back_calib_bits_length[idx] = back_card_array_length[idx];
+        // ----------------
+
+
         if (wiegand_keyboard_calib_digits_count[idx] < FULL_SEQUENCE_KEY_COUNT_IN_CALIB)
         wiegand_keyboard_calib_sequence_data[idx][wiegand_keyboard_calib_digits_count[idx]++] = tmp_key;
         
@@ -677,6 +701,9 @@ void Process_KEY_Calib(void)
     KeyPadCalib[idx].key[0]  = wiegand_keyboard_calib_sequence_data[idx][20];     // "0"
     KeyPadCalib[idx].key[11] = wiegand_keyboard_calib_sequence_data[idx][22];     // "#" 
    
+    KeyPadCalib[idx].bits_length = back_calib_bits_length[idx];
+
+
     Save_KeyPad_Calib(idx);
     calib_restore_succesful[idx] = 1; // теперь можно пользоваться калибровками 
     

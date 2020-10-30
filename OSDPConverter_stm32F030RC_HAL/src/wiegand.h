@@ -14,6 +14,12 @@
 
 
 // ----------------------- KEYS ------------------------------------------------
+
+#define LIMIT_KEYBOARD_DETECTING_LO_4 4
+#define LIMIT_KEYBOARD_DETECTING_LO_6 6
+#define LIMIT_KEYBOARD_DETECTING_LO_8 8
+
+
 #define KEY_COUNT 12
 
 

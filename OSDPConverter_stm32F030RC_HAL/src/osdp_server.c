@@ -1089,7 +1089,7 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
       {  
         unsigned char offs = 11; 
     
-        addlen = 1 + 12;// num + 12calibkey
+        addlen = 1 + KEY_COUNT + 1;// num + 12calibkey + bits_length
         buf[10] = mfg_rnum; // reader num
         if (mfg_rnum < READER_CHANNELS)
         {  
@@ -1111,6 +1111,9 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
             buf[offs+9] = KeyPadCalib[mfg_rnum].key[10];      // "*"
             buf[offs+10] = KeyPadCalib[mfg_rnum].key[0];     // "0"
             buf[offs+11] = KeyPadCalib[mfg_rnum].key[11];     // "#" 
+
+            buf[offs+12] = KeyPadCalib[mfg_rnum].bits_length;
+
           }// calib_restore_succesful
           else
           {
@@ -1127,6 +1130,8 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng)
             buf[offs+9]  = BCD_KEY_ESCAPE;    // "*"
             buf[offs+10] = BCD_KEY_0;         // "0"
             buf[offs+11] = BCD_KEY_ENTER;     // "#" 
+
+            buf[offs+12] = LIMIT_KEYBOARD_DETECTING_LO_8;
           }//  
           
            
@@ -1264,6 +1269,8 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
           KeyPadCalib[mfg_rnum].key[0]  = buf[offs+10];     // "0"
           KeyPadCalib[mfg_rnum].key[11] = buf[offs+11];     // "#" 
    
+          KeyPadCalib[mfg_rnum].bits_length = buf[offs+12];
+
           Save_KeyPad_Calib(mfg_rnum);
           calib_restore_succesful[mfg_rnum] = 1; // теперь можно пользоваться калибровками 
       }  

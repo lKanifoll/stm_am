@@ -48,7 +48,8 @@
 #pragma pack(push,1) 
 typedef struct 
 {
-  unsigned char key[KEY_COUNT];
+  unsigned char  key[KEY_COUNT];
+  unsigned short bits_length; 
   unsigned short crc16;
 }TKeyPadCalib;
 #pragma pack(pop)
