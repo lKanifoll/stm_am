@@ -209,19 +209,23 @@ type
     Label61: TLabel;
     Label62: TLabel;
     LabelCardNumber: TLabel;
+    Button22: TButton;
+    Label67: TLabel;
+    Label68: TLabel;
+    EditKey_BITS: TEdit;
+    EditKey_BITSCAL: TEdit;
     Panel3AP: TPanel;
     Label63: TLabel;
-    Button20: TButton;
-    Button21: TButton;
-    Button22: TButton;
-    Button23: TButton;
     Label64: TLabel;
     Label65: TLabel;
     Label66: TLabel;
+    Label_NO_AP: TLabel;
+    Button20: TButton;
+    Button21: TButton;
+    Button23: TButton;
     SG_MFG_AP: TStringGrid;
     UpDownAP: TUpDown;
     Edit23: TEdit;
-    Label_NO_AP: TLabel;
 
 
     procedure FormCreate(Sender: TObject);
@@ -1934,6 +1938,8 @@ begin
   EditKey_starCAL.Text := EditKey_star.Text;
   EditKey_0CAL.Text := EditKey_0.Text;
   EditKey_sharpCAL.Text := EditKey_sharp.Text;
+
+  EditKey_BITSCAL.Text := EditKey_BITS.Text;
 end;
 
 
@@ -1996,6 +2002,8 @@ begin
   EditKey_0.Text:='';
   EditKey_sharp.Text:='';
 
+  EditKey_BITS.Text:='';
+
 
 
   (Sender as TButton).Enabled:=false;
@@ -2033,6 +2041,7 @@ begin
                EditKey_0.Text:=inttohex(p[offset+10],2);
                EditKey_sharp.Text:=inttohex(p[offset+11],2);
 
+               EditKey_BITS.Text:=inttohex(p[offset+12],2);
 
 
 
@@ -2060,7 +2069,7 @@ var dw:DWORD;
     werr:word;
 
     p:array[0..512] of byte;
-    b:array[0..12] of byte;
+    b:array[0..(12+1)] of byte;
 
     f:integer;
     err:integer;
@@ -2138,8 +2147,11 @@ begin
   if (err<>0) then begin messageBox(handle,'Неправильная клавиша #', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
   b[12] := f;
 
+  val('$'+EditKey_BITSCAL.Text,f,err);
+  if (err<>0) then begin messageBox(handle,'Неправильная длина битов', 'Ошибка',MB_OK+MB_ICONEXCLAMATION); exit; end;
+  b[13] := f;
 
-  buflen := 12 + 1;
+  buflen := (12 +1) + 1;// 30.10.2020
 
 
   (Sender as TButton).Enabled:=false;

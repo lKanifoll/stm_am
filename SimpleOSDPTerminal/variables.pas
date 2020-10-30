@@ -6,7 +6,7 @@ uses Com_32m, classes,StdCtrls;
 
 
 
-const PROGRAMVERSION='30.03.2020';
+const PROGRAMVERSION='30.10.2020';// тыквенный Спас
 
 //const PROGRAM_INI='SimpleOSDPTerminal.ini';
 

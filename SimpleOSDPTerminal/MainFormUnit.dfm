@@ -3,7 +3,7 @@ object MainForm: TMainForm
   Top = 39
   Width = 1348
   Height = 779
-  Caption = #1055#1088#1086#1075#1088#1072#1084#1084#1072
+  Caption = '//'
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -168,8 +168,8 @@ object MainForm: TMainForm
   end
   object Panel6: TPanel
     Left = 0
-    Top = 709
-    Width = 1332
+    Top = 721
+    Width = 1340
     Height = 31
     Align = alBottom
     TabOrder = 0
@@ -207,12 +207,12 @@ object MainForm: TMainForm
       Top = 4
       Width = 140
       Height = 24
-      Caption = #1057#1072#1088#1072#1090#1086#1074', 2018'
+      Caption = #1057#1072#1088#1072#1090#1086#1074', 2020'
     end
     object LabelCardNumber: TLabel
       Left = 206
       Top = 3
-      Width = 91
+      Width = 7
       Height = 24
       Caption = ' '
     end
@@ -1195,185 +1195,199 @@ object MainForm: TMainForm
       end
       object Label36: TLabel
         Left = 16
-        Top = 169
+        Top = 145
         Width = 58
         Height = 24
         Caption = 'Key_1'
       end
       object Label38: TLabel
         Left = 16
-        Top = 201
+        Top = 177
         Width = 58
         Height = 24
         Caption = 'Key_2'
       end
       object Label39: TLabel
         Left = 16
-        Top = 233
+        Top = 209
         Width = 58
         Height = 24
         Caption = 'Key_3'
       end
       object Label40: TLabel
         Left = 16
-        Top = 265
+        Top = 241
         Width = 58
         Height = 24
         Caption = 'Key_4'
       end
       object Label41: TLabel
         Left = 16
-        Top = 297
+        Top = 273
         Width = 58
         Height = 24
         Caption = 'Key_5'
       end
       object Label42: TLabel
         Left = 16
-        Top = 329
+        Top = 305
         Width = 58
         Height = 24
         Caption = 'Key_6'
       end
       object Label43: TLabel
         Left = 16
-        Top = 361
+        Top = 337
         Width = 58
         Height = 24
         Caption = 'Key_7'
       end
       object Label44: TLabel
         Left = 16
-        Top = 393
+        Top = 369
         Width = 58
         Height = 24
         Caption = 'Key_8'
       end
       object Label45: TLabel
         Left = 16
-        Top = 425
+        Top = 401
         Width = 58
         Height = 24
         Caption = 'Key_9'
       end
       object Label46: TLabel
         Left = 16
-        Top = 457
+        Top = 433
         Width = 55
         Height = 24
         Caption = 'Key_*'
       end
       object Label47: TLabel
         Left = 16
-        Top = 489
+        Top = 465
         Width = 58
         Height = 24
         Caption = 'Key_0'
       end
       object Label48: TLabel
         Left = 16
-        Top = 521
+        Top = 497
         Width = 58
         Height = 24
         Caption = 'Key_#'
       end
       object Label37: TLabel
         Left = 432
-        Top = 169
+        Top = 145
         Width = 58
         Height = 24
         Caption = 'Key_1'
       end
       object Label49: TLabel
         Left = 432
-        Top = 201
+        Top = 177
         Width = 58
         Height = 24
         Caption = 'Key_2'
       end
       object Label50: TLabel
         Left = 432
-        Top = 233
+        Top = 209
         Width = 58
         Height = 24
         Caption = 'Key_3'
       end
       object Label51: TLabel
         Left = 432
-        Top = 265
+        Top = 241
         Width = 58
         Height = 24
         Caption = 'Key_4'
       end
       object Label52: TLabel
         Left = 432
-        Top = 297
+        Top = 273
         Width = 58
         Height = 24
         Caption = 'Key_5'
       end
       object Label53: TLabel
         Left = 432
-        Top = 329
+        Top = 305
         Width = 58
         Height = 24
         Caption = 'Key_6'
       end
       object Label54: TLabel
         Left = 432
-        Top = 361
+        Top = 337
         Width = 58
         Height = 24
         Caption = 'Key_7'
       end
       object Label55: TLabel
         Left = 432
-        Top = 393
+        Top = 369
         Width = 58
         Height = 24
         Caption = 'Key_8'
       end
       object Label56: TLabel
         Left = 432
-        Top = 425
+        Top = 401
         Width = 58
         Height = 24
         Caption = 'Key_9'
       end
       object Label58: TLabel
         Left = 432
-        Top = 457
+        Top = 433
         Width = 55
         Height = 24
         Caption = 'Key_*'
       end
       object Label59: TLabel
         Left = 432
-        Top = 489
+        Top = 465
         Width = 58
         Height = 24
         Caption = 'Key_0'
       end
       object Label60: TLabel
         Left = 432
-        Top = 521
+        Top = 497
         Width = 58
         Height = 24
         Caption = 'Key_#'
       end
       object Label61: TLabel
         Left = 88
-        Top = 137
+        Top = 113
         Width = 36
         Height = 24
         Caption = 'hex'
       end
       object Label62: TLabel
         Left = 504
-        Top = 137
+        Top = 113
         Width = 36
         Height = 24
         Caption = 'hex'
+      end
+      object Label67: TLabel
+        Left = 48
+        Top = 530
+        Width = 97
+        Height = 24
+        Caption = #1050#1086#1083'-'#1074#1086' Bit'
+      end
+      object Label68: TLabel
+        Left = 408
+        Top = 529
+        Width = 97
+        Height = 24
+        Caption = #1050#1086#1083'-'#1074#1086' Bit'
       end
       object Edit23Vendor: TEdit
         Left = 136
@@ -1420,7 +1434,7 @@ object MainForm: TMainForm
       end
       object EditKey_1: TEdit
         Left = 80
-        Top = 160
+        Top = 136
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1428,7 +1442,7 @@ object MainForm: TMainForm
       end
       object EditKey_2: TEdit
         Left = 80
-        Top = 192
+        Top = 168
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1436,7 +1450,7 @@ object MainForm: TMainForm
       end
       object EditKey_3: TEdit
         Left = 80
-        Top = 224
+        Top = 200
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1444,7 +1458,7 @@ object MainForm: TMainForm
       end
       object EditKey_4: TEdit
         Left = 80
-        Top = 256
+        Top = 232
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1452,7 +1466,7 @@ object MainForm: TMainForm
       end
       object EditKey_5: TEdit
         Left = 80
-        Top = 288
+        Top = 264
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1460,7 +1474,7 @@ object MainForm: TMainForm
       end
       object EditKey_6: TEdit
         Left = 80
-        Top = 320
+        Top = 296
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1468,7 +1482,7 @@ object MainForm: TMainForm
       end
       object EditKey_7: TEdit
         Left = 80
-        Top = 352
+        Top = 328
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1476,7 +1490,7 @@ object MainForm: TMainForm
       end
       object EditKey_8: TEdit
         Left = 80
-        Top = 384
+        Top = 360
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1484,7 +1498,7 @@ object MainForm: TMainForm
       end
       object EditKey_9: TEdit
         Left = 80
-        Top = 416
+        Top = 392
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1492,7 +1506,7 @@ object MainForm: TMainForm
       end
       object EditKey_star: TEdit
         Left = 80
-        Top = 448
+        Top = 424
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1500,7 +1514,7 @@ object MainForm: TMainForm
       end
       object EditKey_0: TEdit
         Left = 80
-        Top = 480
+        Top = 456
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1508,7 +1522,7 @@ object MainForm: TMainForm
       end
       object EditKey_sharp: TEdit
         Left = 80
-        Top = 512
+        Top = 488
         Width = 57
         Height = 32
         ReadOnly = True
@@ -1525,95 +1539,119 @@ object MainForm: TMainForm
       end
       object EditKey_1CAL: TEdit
         Left = 496
-        Top = 160
+        Top = 136
         Width = 57
         Height = 32
         TabOrder = 18
       end
       object EditKey_2CAL: TEdit
         Left = 496
-        Top = 192
+        Top = 168
         Width = 57
         Height = 32
         TabOrder = 19
       end
       object EditKey_3CAL: TEdit
         Left = 496
-        Top = 224
+        Top = 200
         Width = 57
         Height = 32
         TabOrder = 20
       end
       object EditKey_4CAL: TEdit
         Left = 496
-        Top = 256
+        Top = 232
         Width = 57
         Height = 32
         TabOrder = 21
       end
       object EditKey_5CAL: TEdit
         Left = 496
-        Top = 288
+        Top = 264
         Width = 57
         Height = 32
         TabOrder = 22
       end
       object EditKey_6CAL: TEdit
         Left = 496
-        Top = 320
+        Top = 296
         Width = 57
         Height = 32
         TabOrder = 23
       end
       object EditKey_7CAL: TEdit
         Left = 496
-        Top = 352
+        Top = 328
         Width = 57
         Height = 32
         TabOrder = 24
       end
       object EditKey_8CAL: TEdit
         Left = 496
-        Top = 384
+        Top = 360
         Width = 57
         Height = 32
         TabOrder = 25
       end
       object EditKey_9CAL: TEdit
         Left = 496
-        Top = 416
+        Top = 392
         Width = 57
         Height = 32
         TabOrder = 26
       end
       object EditKey_starCAL: TEdit
         Left = 496
-        Top = 448
+        Top = 424
         Width = 57
         Height = 32
         TabOrder = 27
       end
       object EditKey_0CAL: TEdit
         Left = 496
-        Top = 480
+        Top = 456
         Width = 57
         Height = 32
         TabOrder = 28
       end
       object EditKey_sharpCAL: TEdit
         Left = 496
-        Top = 512
+        Top = 488
         Width = 57
         Height = 32
         TabOrder = 29
       end
+      object Button22: TButton
+        Left = 336
+        Top = 8
+        Width = 257
+        Height = 57
+        Caption = #1056#1077#1078#1080#1084' '#1088#1072#1073#1086#1090#1099' '#1089' AP'
+        TabOrder = 30
+        OnClick = Button22Click
+      end
+      object EditKey_BITS: TEdit
+        Left = 152
+        Top = 520
+        Width = 57
+        Height = 32
+        ReadOnly = True
+        TabOrder = 31
+      end
+      object EditKey_BITSCAL: TEdit
+        Left = 344
+        Top = 520
+        Width = 57
+        Height = 32
+        TabOrder = 32
+      end
       object Panel3AP: TPanel
         Left = 0
-        Top = 80
+        Top = 104
         Width = 613
         Height = 480
         Color = clMedGray
-        TabOrder = 30
+        TabOrder = 33
         object Label63: TLabel
           Left = 8
           Top = 8
@@ -1691,8 +1729,8 @@ object MainForm: TMainForm
         end
         object UpDownAP: TUpDown
           Left = 281
-          Top = 81
-          Width = 16
+          Top = 80
+          Width = 15
           Height = 32
           Associate = Edit23
           Min = 1
@@ -1709,15 +1747,6 @@ object MainForm: TMainForm
           TabOrder = 5
           Text = '1'
         end
-      end
-      object Button22: TButton
-        Left = 336
-        Top = 8
-        Width = 257
-        Height = 57
-        Caption = #1056#1077#1078#1080#1084' '#1088#1072#1073#1086#1090#1099' '#1089' AP'
-        TabOrder = 31
-        OnClick = Button22Click
       end
     end
   end
