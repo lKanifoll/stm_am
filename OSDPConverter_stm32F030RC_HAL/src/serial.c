@@ -11,14 +11,14 @@
 unsigned char Address = 1;
 
 // -----------------------------------------------------------------------------
-// буфера для приема/отправки пакета
+// Р±СѓС„РµСЂР° РґР»СЏ РїСЂРёРµРјР°/РѕС‚РїСЂР°РІРєРё РїР°РєРµС‚Р°
 unsigned char Rx3Buf[BUFFER_SIZE_RX];
 unsigned char Tx3Buf[BUFFER_SIZE_TX];
 
 unsigned char Rx4Buf[BUFFER_SIZE_RX];
 unsigned char Tx4Buf[BUFFER_SIZE_TX];
 // -----------------------------------------------------------------------------
-// указатели на след.байт в пакете
+// СѓРєР°Р·Р°С‚РµР»Рё РЅР° СЃР»РµРґ.Р±Р°Р№С‚ РІ РїР°РєРµС‚Рµ
 volatile unsigned char Rx3Bufptr = 0;
 volatile unsigned char Tx3Bufptr = 0;
 
@@ -29,14 +29,14 @@ volatile unsigned char Tx4Bufptr = 0;
 
 
 // -----------------------------------------------------------------------------
-volatile unsigned char gCompletePacket3 = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
-         unsigned long long packet_rx3_last_time_us = 0; // время последнего приема пакета
-volatile unsigned char packet_rx3_started = 0;   // пакет принят 
+volatile unsigned char gCompletePacket3 = 0;     // РїР°РєРµС‚ РіРѕС‚РѕРІ, РјРѕР¶РЅРѕ СЂР°Р·Р±РёСЂР°С‚СЊ - РґР»СЏ РґСЂСѓРіРёС… - РїРѕРєР° РЅРµ СЂР°Р·РѕР±СЂР°Р»Рё
+         unsigned long long packet_rx3_last_time_us = 0; // РІСЂРµРјСЏ РїРѕСЃР»РµРґРЅРµРіРѕ РїСЂРёРµРјР° РїР°РєРµС‚Р°
+volatile unsigned char packet_rx3_started = 0;   // РїР°РєРµС‚ РїСЂРёРЅСЏС‚ 
 
 
-volatile unsigned char gCompletePacket4 = 0;     // пакет готов, можно разбирать - для других - пока не разобрали
-         unsigned long long packet_rx4_last_time_us = 0; // время последнего приема пакета
-volatile unsigned char packet_rx4_started = 0;   // пакет принят 
+volatile unsigned char gCompletePacket4 = 0;     // РїР°РєРµС‚ РіРѕС‚РѕРІ, РјРѕР¶РЅРѕ СЂР°Р·Р±РёСЂР°С‚СЊ - РґР»СЏ РґСЂСѓРіРёС… - РїРѕРєР° РЅРµ СЂР°Р·РѕР±СЂР°Р»Рё
+         unsigned long long packet_rx4_last_time_us = 0; // РІСЂРµРјСЏ РїРѕСЃР»РµРґРЅРµРіРѕ РїСЂРёРµРјР° РїР°РєРµС‚Р°
+volatile unsigned char packet_rx4_started = 0;   // РїР°РєРµС‚ РїСЂРёРЅСЏС‚ 
 
 
 volatile unsigned long packet_rx3_last_time = 0;
@@ -50,7 +50,7 @@ volatile unsigned long reinit_rx4_last_time = 0;
 
 
 
-unsigned short g_pcktcnt;              // размер 
+unsigned short g_pcktcnt;              // СЂР°Р·РјРµСЂ 
 // -----------------------------------------------------------------------------
 
 unsigned char buf_ptr_serial;
@@ -67,7 +67,7 @@ unsigned char* p_data;
 
 
 // -----------------------------------------------------------------------------
-// обработка пакета 
+// РѕР±СЂР°Р±РѕС‚РєР° РїР°РєРµС‚Р° 
 void Process_Serial(void)
 {
   if (gCompletePacket3) 

@@ -39,30 +39,30 @@
 #define BCD_KEY_ENTER  0x0B
 // -----------------------------------------------------------------------------
 
-// количество бит четности (при упаковке - вычитаем, т.к. их проверили и не взяли)
+// РєРѕР»РёС‡РµСЃС‚РІРѕ Р±РёС‚ С‡РµС‚РЅРѕСЃС‚Рё (РїСЂРё СѓРїР°РєРѕРІРєРµ - РІС‹С‡РёС‚Р°РµРј, С‚.Рє. РёС… РїСЂРѕРІРµСЂРёР»Рё Рё РЅРµ РІР·СЏР»Рё)
 #define ODD_BITS_COUNT 2
 
 
-extern unsigned char complete_card[READER_CHANNELS];// измерение закончено
+extern unsigned char complete_card[READER_CHANNELS];// РёР·РјРµСЂРµРЅРёРµ Р·Р°РєРѕРЅС‡РµРЅРѕ
 
-extern unsigned long time_start_card[READER_CHANNELS];// время начала измерения
-extern unsigned long time_last_card[READER_CHANNELS];// время последнего бита
+extern unsigned long time_start_card[READER_CHANNELS];// РІСЂРµРјСЏ РЅР°С‡Р°Р»Р° РёР·РјРµСЂРµРЅРёСЏ
+extern unsigned long time_last_card[READER_CHANNELS];// РІСЂРµРјСЏ РїРѕСЃР»РµРґРЅРµРіРѕ Р±РёС‚Р°
 
-extern unsigned char card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// массив с битами
+extern unsigned char card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// РјР°СЃСЃРёРІ СЃ Р±РёС‚Р°РјРё
 
-extern unsigned char back_card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// держим архив запасной
-
-
-extern unsigned short card_array_length[READER_CHANNELS]; // длина архива реальная
-
-extern unsigned short back_card_array_length[READER_CHANNELS];// запасная длина
+extern unsigned char back_card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// РґРµСЂР¶РёРј Р°СЂС…РёРІ Р·Р°РїР°СЃРЅРѕР№
 
 
-extern unsigned char Card[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE/8]; // распознанная карта
+extern unsigned short card_array_length[READER_CHANNELS]; // РґР»РёРЅР° Р°СЂС…РёРІР° СЂРµР°Р»СЊРЅР°СЏ
 
-extern unsigned char Card_Error[READER_CHANNELS];// ошибка бита четности/нечетности
+extern unsigned short back_card_array_length[READER_CHANNELS];// Р·Р°РїР°СЃРЅР°СЏ РґР»РёРЅР°
 
-extern unsigned char Be_Raw[READER_CHANNELS]; // пусть хоть RAW-дата отдаст
+
+extern unsigned char Card[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE/8]; // СЂР°СЃРїРѕР·РЅР°РЅРЅР°СЏ РєР°СЂС‚Р°
+
+extern unsigned char Card_Error[READER_CHANNELS];// РѕС€РёР±РєР° Р±РёС‚Р° С‡РµС‚РЅРѕСЃС‚Рё/РЅРµС‡РµС‚РЅРѕСЃС‚Рё
+
+extern unsigned char Be_Raw[READER_CHANNELS]; // РїСѓСЃС‚СЊ С…РѕС‚СЊ RAW-РґР°С‚Р° РѕС‚РґР°СЃС‚
 
 
 
@@ -77,7 +77,7 @@ extern unsigned char calib_restore_succesful[READER_CHANNELS];
 
 
 extern unsigned long time_card_present[READER_CHANNELS];
-extern unsigned char Any_Card_Connect[READER_CHANNELS];// приложили карту - проверили, что норм по четности 
+extern unsigned char Any_Card_Connect[READER_CHANNELS];// РїСЂРёР»РѕР¶РёР»Рё РєР°СЂС‚Сѓ - РїСЂРѕРІРµСЂРёР»Рё, С‡С‚Рѕ РЅРѕСЂРј РїРѕ С‡РµС‚РЅРѕСЃС‚Рё 
 
 
 void Process_Wiegand(void);

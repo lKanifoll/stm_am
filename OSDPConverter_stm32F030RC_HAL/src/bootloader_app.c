@@ -1,6 +1,6 @@
 // -----------------------------------------------------------------------------
 //
-//               Кусок для перехода в бутлодер
+//               В СѓСЃРѕРє РґР»В¤ РїРµСЂРµС…РѕРґР° РІ Р±СѓС‚Р»РѕРґРµСЂ
 //
 // -----------------------------------------------------------------------------
 
@@ -30,22 +30,22 @@
 
 
 
-unsigned char g_bootloader_error = 0;// глобальные ошибки бутлодера [отдаем при запросе] 
+unsigned char g_bootloader_error = 0;// РіР»РѕР±Р°Р»СЊРЅС‹Рµ РѕС€РёР±РєРё Р±СѓС‚Р»РѕРґРµСЂР° [РѕС‚РґР°РµРј РїСЂРё Р·Р°РїСЂРѕСЃРµ] 
 
-unsigned long Flash_Addr_Offset = 0UL; // Глобальный оффсет
+unsigned long Flash_Addr_Offset = 0UL; // в€љР»РѕР±Р°Р»СЊРЅС‹Р№ РѕС„С„СЃРµС‚
 
-unsigned char bootloader_mode = 0;// режим работы бутлодера 
+unsigned char bootloader_mode = 0;// СЂРµР¶РёРј СЂР°Р±РѕС‚С‹ Р±СѓС‚Р»РѕРґРµСЂР° 
 
 
 void Remap_Table(void)
 {
   
   // Copy interrupt vector table to the RAM.
-  // копируем таблицу векторов прерываний в начало оперативной памяти 
+  // РєРѕРїРёСЂСѓРµРј С‚Р°Р±Р»РёС†Сѓ РІРµРєС‚РѕСЂРѕРІ РїСЂРµСЂС‹РІР°РЅРёР№ РІ РЅР°С‡Р°Р»Рѕ РѕРїРµСЂР°С‚РёРІРЅРѕР№ РїР°РјВ¤С‚Рё 
   memcpy((void*)RAM_START_ADDR, (const void*)MAIN_PROGRAM_START_ADDRESS, (COUNT_INTERRUPTS*4UL));
   
   
-  /* // работает и без HAL 
+  /* // СЂР°Р±РѕС‚Р°РµС‚ Рё Р±РµР· HAL 
   __enable_irq();
   SYSCFG->CFGR1 |= SYSCFG_CFGR1_MEM_MODE;  
   RCC->APB2ENR |= RCC_APB2ENR_SYSCFGCOMPEN;
@@ -69,24 +69,24 @@ void Remap_Table(void)
 
 
 // -----------------------------------------------------------------------------
-// Переход из бутлодера в пользовательское приложение
+// С•РµСЂРµС…РѕРґ РёР· Р±СѓС‚Р»РѕРґРµСЂР° РІ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊСЃРєРѕРµ РїСЂРёР»РѕР¶РµРЅРёРµ
 void Jump_To_Bootloader(void)
 {
   
   /*
   unsigned long Jump_Address;
   typedef void (*pFunction)(void);
-  pFunction pJump_To_Application;// определим функцию
+  pFunction pJump_To_Application;// РѕРїСЂРµРґРµР»РёРј С„СѓРЅРєС†РёСЋ
   
   
-  // этим кусочком заменим, для отладки, чтобы видно было в debugger
+  // СЌС‚РёРј РєСѓСЃРѕС‡РєРѕРј Р·Р°РјРµРЅРёРј, РґР»В¤ РѕС‚Р»Р°РґРєРё, С‡С‚РѕР±С‹ РІРёРґРЅРѕ Р±С‹Р»Рѕ РІ debugger
   //uint32_t *pMem = (uint32_t *)MAIN_PROGRAM_START_ADDRESS;
   //  __set_MSP(*pMem);
   //  pMem++;
   //  void (*pJump_To_Application)(void) = (void (*)(void))(*pMem);
 
   
-  // выключил все прерывания  
+  // РІС‹РєР»СЋС‡РёР» РІСЃРµ РїСЂРµСЂС‹РІР°РЅРёВ¤  
   __disable_irq();
   NVIC_DisableIRQ(SysTick_IRQn);
   NVIC_DisableIRQ(USART3_6_IRQn);
@@ -98,7 +98,7 @@ void Jump_To_Bootloader(void)
   
   
   
-  // важно ! ---------------------------------
+  // РІР°Р¶РЅРѕ ! ---------------------------------
    SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk;
   // -----------------------------------------
   
@@ -107,14 +107,14 @@ void Jump_To_Bootloader(void)
   
   
   
-  Jump_Address = *(__IO uint32_t*) (MAIN_PROGRAM_START_ADDRESS + 4UL);// +4 байта = указатель на reset handler
+  Jump_Address = *(__IO uint32_t*) (MAIN_PROGRAM_START_ADDRESS + 4UL);// +4 Р±Р°Р№С‚Р° = СѓРєР°Р·Р°С‚РµР»СЊ РЅР° reset handler
   
   pJump_To_Application = (pFunction) Jump_Address;
   
   // Initialize user application's Stack Pointer 
   __set_MSP(*(__IO unsigned long*) MAIN_PROGRAM_START_ADDRESS);
   
-  pJump_To_Application();// Yahhooo мы свободны!
+  pJump_To_Application();// Yahhooo РјС‹ СЃРІРѕР±РѕРґРЅС‹!
   
 */
     typedef void (*pFunction)(void);

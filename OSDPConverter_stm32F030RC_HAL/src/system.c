@@ -18,7 +18,7 @@ unsigned char Need_Stop_RS485_LED1 = 0;
 unsigned char Need_Stop_RS485_LED2 = 0;
 
 
-// Серийный номер
+// РЎРµСЂРёР№РЅС‹Р№ РЅРѕРјРµСЂ
 unsigned long serial_number = 0;
 
 
@@ -182,7 +182,7 @@ void _Error_Handler(char *file, int line)
 
 
 // -----------------------------------------------------------------------------
-// выключение всех USER LEDs
+// РІС‹РєР»СЋС‡РµРЅРёРµ РІСЃРµС… USER LEDs
 void SwitchOffLEDs()
 {
   LED_ERROR_OFF();
@@ -194,7 +194,7 @@ void SwitchOffLEDs()
 // -----------------------------------------------------------------------------
 
 // -----------------------------------------------------------------------------
-// Включение всех USER LEDs
+// Р’РєР»СЋС‡РµРЅРёРµ РІСЃРµС… USER LEDs
 void SwitchOnLEDs()
 {
   LED_ERROR_ON();
@@ -245,7 +245,7 @@ void BEEP_CONTROL(unsigned char num, unsigned char onoff)
 
 
 
-                                                           // все вызовы из osdp_server надо с 1 - остальные с 0
+                                                           // РІСЃРµ РІС‹Р·РѕРІС‹ РёР· osdp_server РЅР°РґРѕ СЃ 1 - РѕСЃС‚Р°Р»СЊРЅС‹Рµ СЃ 0
 void RELAY_CONTROL(unsigned char num, unsigned char onoff, unsigned char supress_reason)
 {
 
@@ -281,7 +281,7 @@ void Process_Tamper(void)
   
   
   tmp_tamper = TAMPER();
-  ////if (tmp_tamper)// сработала защита
+  ////if (tmp_tamper)// СЃСЂР°Р±РѕС‚Р°Р»Р° Р·Р°С‰РёС‚Р°
   ////{
     
     if (tmp_tamper != tamper_state)
@@ -296,7 +296,7 @@ void Process_Tamper(void)
   
   ////}  
 
-  tamper_state = tmp_tamper;// актуализируем состояние защелки
+  tamper_state = tmp_tamper;// Р°РєС‚СѓР°Р»РёР·РёСЂСѓРµРј СЃРѕСЃС‚РѕСЏРЅРёРµ Р·Р°С‰РµР»РєРё
 
 }
 
@@ -317,10 +317,10 @@ unsigned char LowPower(void)
 // 
 //    U_in = (U_adc *3.3)/4096     * (1/0.0996)
 //
-//    ERROR = U < 9 В
+//    ERROR = U < 9 Р’
 
-//  в единицах АЦП =>    123.6247*U_in = U_adc
-//  1112 ед. АЦП соотв. 9 В
+//  РІ РµРґРёРЅРёС†Р°С… РђР¦Рџ =>    123.6247*U_in = U_adc
+//  1112 РµРґ. РђР¦Рџ СЃРѕРѕС‚РІ. 9 Р’
 
 #define CRITICAL_U_POWER_ADC 1112
 #define DELTA_CRITICAL_U_POWER_ADC 50
@@ -331,14 +331,14 @@ unsigned char LowPower(void)
 {
   unsigned char res = POWER_STATE_NORMAL;
   
-  if (U_Power<(CRITICAL_U_POWER_ADC)) {critical_power = res = POWER_STATE_FAILURE;} // абсолютно ставим низкое питание
-  else {// выше 9 вольт
+  if (U_Power<(CRITICAL_U_POWER_ADC)) {critical_power = res = POWER_STATE_FAILURE;} // Р°Р±СЃРѕР»СЋС‚РЅРѕ СЃС‚Р°РІРёРј РЅРёР·РєРѕРµ РїРёС‚Р°РЅРёРµ
+  else {// РІС‹С€Рµ 9 РІРѕР»СЊС‚
           if (critical_power) 
           {  
-            if (U_Power > (CRITICAL_U_POWER_ADC + DELTA_CRITICAL_U_POWER_ADC)) // проверяем гистерезис
-            {critical_power = res = POWER_STATE_NORMAL;} // если выше 9 с копейками - то отсутствие питания снимаем
+            if (U_Power > (CRITICAL_U_POWER_ADC + DELTA_CRITICAL_U_POWER_ADC)) // РїСЂРѕРІРµСЂСЏРµРј РіРёСЃС‚РµСЂРµР·РёСЃ
+            {critical_power = res = POWER_STATE_NORMAL;} // РµСЃР»Рё РІС‹С€Рµ 9 СЃ РєРѕРїРµР№РєР°РјРё - С‚Рѕ РѕС‚СЃСѓС‚СЃС‚РІРёРµ РїРёС‚Р°РЅРёСЏ СЃРЅРёРјР°РµРј
             else
-            {                 res = POWER_STATE_FAILURE;} // считаем что хоть и выше 9 вольт, но не сильно и не снимаем флаг  
+            {                 res = POWER_STATE_FAILURE;} // СЃС‡РёС‚Р°РµРј С‡С‚Рѕ С…РѕС‚СЊ Рё РІС‹С€Рµ 9 РІРѕР»СЊС‚, РЅРѕ РЅРµ СЃРёР»СЊРЅРѕ Рё РЅРµ СЃРЅРёРјР°РµРј С„Р»Р°Рі  
           }  
        }// else
   

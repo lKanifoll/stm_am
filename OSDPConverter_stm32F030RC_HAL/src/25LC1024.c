@@ -1,7 +1,7 @@
 // ************************************** ****************** //
-//             		Модуль для работы с EEPROM-памятью   //
-//                  		25LС1024                     //
-//                  	      Рубеж (Саратов)                //
+//             		С›РѕРґСѓР»СЊ РґР»В¤ СЂР°Р±РѕС‚С‹ СЃ EEPROM-РїР°РјВ¤С‚СЊСЋ   //
+//                  		25LвЂ”1024                     //
+//                  	      вЂ“СѓР±РµР¶ (вЂ”Р°СЂР°С‚РѕРІ)                //
 //                 	      kirillovalex             	     //
 // ********************************************************  //
 #include "25LC1024.h"
@@ -35,7 +35,7 @@
 
 
 
-  // OP-codes для работы с памятью 25LC1024
+  // OP-codes РґР»В¤ СЂР°Р±РѕС‚С‹ СЃ РїР°РјВ¤С‚СЊСЋ 25LC1024
 #define EEPROM_READ  0x03
 #define EEPROM_WRITE 0x02
 #define EEPROM_WREN  0x06
@@ -70,7 +70,7 @@ void ReadData(unsigned long adr, unsigned char* buf, unsigned long lng)
    SPI1_Write((adr&0x00FF0000)>>16);
    SPI1_Write((adr&0x0000FF00)>>8);
    SPI1_Write((adr&0x000000FF));
-   // 3. собственно сам read - бесконечно по кругу, если надо
+   // 3. СЃРѕР±СЃС‚РІРµРЅРЅРѕ СЃР°Рј read - Р±РµСЃРєРѕРЅРµС‡РЅРѕ РїРѕ РєСЂСѓРіСѓ, РµСЃР»Рё РЅР°РґРѕ
    for (unsigned long iii = 0; iii<lng; iii++)
    {
      buf[iii] = SPI1_Read();
@@ -239,7 +239,7 @@ void WriteStatusReg(unsigned char sr)
 
 
 // -----------------------------------------------------------------------------
-// Page Erase – erase one page in memory array
+// Page Erase Р¦ erase one page in memory array
 // -----------------------------------------------------------------------------
 void PageErase(unsigned long adr)
 {
@@ -269,7 +269,7 @@ void PageErase(unsigned long adr)
 // -----------------------------------------------------------------------------
 
 // -----------------------------------------------------------------------------
-// Sector Erase – erase one sector in memory array
+// Sector Erase Р¦ erase one sector in memory array
 // -----------------------------------------------------------------------------
 void SectorErase(unsigned long adr)
 {
@@ -301,7 +301,7 @@ void SectorErase(unsigned long adr)
 
 
 // -----------------------------------------------------------------------------
-// Chip Erase – erase all sectors in memory array
+// Chip Erase Р¦ erase all sectors in memory array
 // -----------------------------------------------------------------------------
 void ChipErase(void)
 {

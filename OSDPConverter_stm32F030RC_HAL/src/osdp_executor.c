@@ -80,17 +80,17 @@ void Process_Executor(void)
   
   
   // ---------------------------------------------------------------------------
-  for (unsigned char iii = 0; iii < READER_CHANNELS; iii++) // для каждого канала из READER_CHANNELS
+  for (unsigned char iii = 0; iii < READER_CHANNELS; iii++) // РґР»СЏ РєР°Р¶РґРѕРіРѕ РєР°РЅР°Р»Р° РёР· READER_CHANNELS
   //////////////////////////////////////// TEMP ////////////////////////////////  
-  if (need_led_temp[iii])// проверка на отработку или TEMP- или PERM-секции 
+  if (need_led_temp[iii])// РїСЂРѕРІРµСЂРєР° РЅР° РѕС‚СЂР°Р±РѕС‚РєСѓ РёР»Рё TEMP- РёР»Рё PERM-СЃРµРєС†РёРё 
   {
     
-    // принятие решения о выходе из TEMP-секции
+    // РїСЂРёРЅСЏС‚РёРµ СЂРµС€РµРЅРёСЏ Рѕ РІС‹С…РѕРґРµ РёР· TEMP-СЃРµРєС†РёРё
     if ((GetTickCount()-led_temp_time[iii])>(LEDSettings[iii].Temp_Timer * 100UL))
     {
       need_led_temp[iii] = 0;
 
-      // если не NOP 
+      // РµСЃР»Рё РЅРµ NOP 
       if (LEDSettings[iii].Perm_Control_Code)
       {
         led_time[iii] = GetTickCount();
@@ -260,17 +260,17 @@ void Process_Executor(void)
   
 // osdp_OUT   
 //#define CTRL_CODE_NOP                    0x00
-// сценарий 1  
+// СЃС†РµРЅР°СЂРёР№ 1  
 //#define CTRL_CODE_PERM_OFF_TIME_ABORT    0x01
 //#define CTRL_CODE_PERM_ON_TIME_ABORT     0x02
-// сценарий 2  
+// СЃС†РµРЅР°СЂРёР№ 2  
 //#define CTRL_CODE_PERM_OFF_TIME_ALLOW    0x03
 //#define CTRL_CODE_PERM_ON_TIME_ALLOW     0x04
-// сценарий 3  
+// СЃС†РµРЅР°СЂРёР№ 3  
 //#define CTRL_CODE_TEMP_ON_RESUME_PERM    0x05
 //#define CTRL_CODE_TEMP_OFF_RESUME_PERM   0x06    
   // ------------ OUT ----------------------------------------------------------
-  // по сути обрабатываем тут только 3-й сценарий
+  // РїРѕ СЃСѓС‚Рё РѕР±СЂР°Р±Р°С‚С‹РІР°РµРј С‚СѓС‚ С‚РѕР»СЊРєРѕ 3-Р№ СЃС†РµРЅР°СЂРёР№
   for (unsigned char iii = 0; iii < RELAY_CHANNELS; iii++)
   if (out_temp_time[iii])
   if ((GetTickCount()-out_temp_time[iii])>(OUTSettings[iii].Timer*100UL))
@@ -392,7 +392,7 @@ void Process_Executor(void)
     
     
 
-    // обработаем первоначальный старт
+    // РѕР±СЂР°Р±РѕС‚Р°РµРј РїРµСЂРІРѕРЅР°С‡Р°Р»СЊРЅС‹Р№ СЃС‚Р°СЂС‚
     if (need_first_AI)
     {
       need_first_AI = 0;
@@ -419,8 +419,8 @@ void Process_Executor(void)
   if (need_first_DI)
   {
     need_first_DI = 0;
-    // по сути у нас нет обратной связи, и мы сами храним положение реле.
-    // изначально оно нулевое, выкл.
+    // РїРѕ СЃСѓС‚Рё Сѓ РЅР°СЃ РЅРµС‚ РѕР±СЂР°С‚РЅРѕР№ СЃРІСЏР·Рё, Рё РјС‹ СЃР°РјРё С…СЂР°РЅРёРј РїРѕР»РѕР¶РµРЅРёРµ СЂРµР»Рµ.
+    // РёР·РЅР°С‡Р°Р»СЊРЅРѕ РѕРЅРѕ РЅСѓР»РµРІРѕРµ, РІС‹РєР».
     Polling_Reason.relay = 1;
   }  
   

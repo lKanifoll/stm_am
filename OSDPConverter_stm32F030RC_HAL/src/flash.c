@@ -140,7 +140,7 @@ void Save_KeyPad_Calib(unsigned char idx)
   if (idx >= READER_CHANNELS) {return;}
   if (0 == idx) adr = ADR_KEYPAD_CALIB1;
   if (1 == idx) adr = ADR_KEYPAD_CALIB2;  
-  // KeyPadCalib - должен уже быть заполнен к этому моменту
+  // KeyPadCalib - РґРѕР»Р¶РµРЅ СѓР¶Рµ Р±С‹С‚СЊ Р·Р°РїРѕР»РЅРµРЅ Рє СЌС‚РѕРјСѓ РјРѕРјРµРЅС‚Сѓ
   
   KeyPadCalib[idx].crc16 = Calc_CRC16_OSDP((uint08*)&KeyPadCalib[idx],sizeof(TKeyPadCalib)-sizeof(unsigned short));
    
@@ -190,7 +190,7 @@ void Load_KeyPad_Calib(unsigned char idx)
 // -----------------------------------------------------------------------------
 void Save_ConfigAP(void)
 {
-  // ConfigAP - должен уже быть заполнен к этому моменту
+  // ConfigAP - РґРѕР»Р¶РµРЅ СѓР¶Рµ Р±С‹С‚СЊ Р·Р°РїРѕР»РЅРµРЅ Рє СЌС‚РѕРјСѓ РјРѕРјРµРЅС‚Сѓ
   
   ConfigAP.crc16 = Calc_CRC16_OSDP((uint08*)&ConfigAP,sizeof(TConfigAP)-sizeof(unsigned short));
    
@@ -345,7 +345,7 @@ void Flash_Mass_Erase(void)
 
 
 // -----------------------------------------------------------------------------
-//  количество записываемых байт, должно быть кратно 2
+//  РєРѕР»РёС‡РµСЃС‚РІРѕ Р·Р°РїРёСЃС‹РІР°РµРјС‹С… Р±Р°Р№С‚, РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ РєСЂР°С‚РЅРѕ 2
 // -----------------------------------------------------------------------------
 void Flash_Write(unsigned long addr, unsigned char* data, unsigned short dataLen) 
 {

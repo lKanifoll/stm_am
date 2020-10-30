@@ -16,7 +16,7 @@
 #define RELAY_NUMBER_ONE 0
 #define RELAY_NUMBER_TWO 1
 
-#define READER_TARGET_NUMBER_ADD 26 // ( = 32 - 6) // ридеры начнем с 32 
+#define READER_TARGET_NUMBER_ADD 26 // ( = 32 - 6) // СЂРёРґРµСЂС‹ РЅР°С‡РЅРµРј СЃ 32 
 
 
 

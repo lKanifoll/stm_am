@@ -35,7 +35,7 @@ unsigned char first_time_in_connection_mode = 0;
 void Process_Green3000_Black500(void)
 {
      
-   // Выясним . какие ридеры есть в конфиге   
+   // Р’С‹СЏСЃРЅРёРј . РєР°РєРёРµ СЂРёРґРµСЂС‹ РµСЃС‚СЊ РІ РєРѕРЅС„РёРіРµ   
    Need_Green3000_Black500[0] = 0;
    Need_Green3000_Black500[1] = 0;
    
@@ -50,7 +50,7 @@ void Process_Green3000_Black500(void)
    }   
       
    // ---------------------------------------------------------------------
-      //////// Алгоритм  GREEN3000-BLACK500(BEEP100)
+      //////// РђР»РіРѕСЂРёС‚Рј  GREEN3000-BLACK500(BEEP100)
   if (Need_Green3000_Black500[0] + Need_Green3000_Black500[1]) 
   switch (Fase_Green3000_Black500)
   {
@@ -129,17 +129,17 @@ unsigned char val;
 
       if (ConfigAP.Group[TARGET_SENS1].Enable)
       {
-        if (!time_rattling[TARGET_SENS1])// чтобы второй раз не войти - а дребезг распознать
+        if (!time_rattling[TARGET_SENS1])// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
         {
-          // нажата кнопка
+          // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР°
           val = Istatr.di[ISTATR_BUF_IND_SENS1]; 
           if ((val == VAL_SENS_1)||(val == VAL_SENS_SHORTCUT)) time_rattling[TARGET_SENS1] = GetTickCount();
         }
         else
         {  
-          if ((GetTickCount() - time_rattling[TARGET_SENS1]) > MAX_TIME_RATTLING)// дребезг
+          if ((GetTickCount() - time_rattling[TARGET_SENS1]) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
           {
-            time_rattling[TARGET_SENS1] = 0;// обнулим безусловно
+            time_rattling[TARGET_SENS1] = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
             val = Istatr.di[ISTATR_BUF_IND_SENS1];
             if ((val == VAL_SENS_1) || (val == VAL_SENS_SHORTCUT))
             {  
@@ -153,7 +153,7 @@ unsigned char val;
                 RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
               } 
             }// VAL_xxxx_1
-          }// дребезг
+          }// РґСЂРµР±РµР·Рі
         }// else   
       }// .Enable  
       
@@ -162,17 +162,17 @@ unsigned char val;
       if (ConfigAP.Group[TARGET_EXIT1].Enable)
       {
 
-        if (!time_rattling[TARGET_EXIT1])// чтобы второй раз не войти - а дребезг распознать
+        if (!time_rattling[TARGET_EXIT1])// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
         {
-          // нажата кнопка
+          // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР°
           val = Istatr.di[ISTATR_BUF_IND_EXIT1];
           if ((val == VAL_EXIT_1)||(val == VAL_EXIT_SHORTCUT)) time_rattling[TARGET_EXIT1] = GetTickCount();
         }
         else
         {  
-          if ((GetTickCount() - time_rattling[TARGET_EXIT1]) > MAX_TIME_RATTLING)// дребезг
+          if ((GetTickCount() - time_rattling[TARGET_EXIT1]) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
           {
-            time_rattling[TARGET_EXIT1] = 0;// обнулим безусловно
+            time_rattling[TARGET_EXIT1] = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
             val = Istatr.di[ISTATR_BUF_IND_EXIT1];
             if ((val == VAL_EXIT_1)||(val == VAL_EXIT_SHORTCUT))
             {  
@@ -186,7 +186,7 @@ unsigned char val;
                 RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
               } 
             }// VAL_xxxx_1
-          }// дребезг
+          }// РґСЂРµР±РµР·Рі
         }// else   
       
       }// .Enable   
@@ -195,17 +195,17 @@ unsigned char val;
       if (ConfigAP.Group[TARGET_DOOR1].Enable)
       {
 
-        if (!time_rattling[TARGET_DOOR1])// чтобы второй раз не войти - а дребезг распознать
+        if (!time_rattling[TARGET_DOOR1])// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
         {
-          // нажата кнопка
+          // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР°
           val = Istatr.di[ISTATR_BUF_IND_DOOR1];
           if ((val == VAL_DOOR_1)||(val == VAL_DOOR_SHORTCUT)) time_rattling[TARGET_DOOR1] = GetTickCount();
         }
         else
         {  
-          if ((GetTickCount() - time_rattling[TARGET_DOOR1]) > MAX_TIME_RATTLING)// дребезг
+          if ((GetTickCount() - time_rattling[TARGET_DOOR1]) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
           {
-            time_rattling[TARGET_DOOR1] = 0;// обнулим безусловно
+            time_rattling[TARGET_DOOR1] = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
             val = Istatr.di[ISTATR_BUF_IND_DOOR1];
             if ((val == VAL_DOOR_1)||(val == VAL_DOOR_SHORTCUT))
             {  
@@ -219,7 +219,7 @@ unsigned char val;
                 RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
               } 
             }// VAL_xxxx_1
-          }// дребезг
+          }// РґСЂРµР±РµР·Рі
         }// else   
         
       
@@ -230,17 +230,17 @@ unsigned char val;
       if (ConfigAP.Group[TARGET_SENS2].Enable)
       {
 
-        if (!time_rattling[TARGET_SENS2])// чтобы второй раз не войти - а дребезг распознать
+        if (!time_rattling[TARGET_SENS2])// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
         {
-          // нажата кнопка
+          // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР°
           val = Istatr.di[ISTATR_BUF_IND_SENS2];
           if ((val == VAL_SENS_1)||(val == VAL_SENS_SHORTCUT)) time_rattling[TARGET_SENS2] = GetTickCount();
         }
         else
         {  
-          if ((GetTickCount() - time_rattling[TARGET_SENS2]) > MAX_TIME_RATTLING)// дребезг
+          if ((GetTickCount() - time_rattling[TARGET_SENS2]) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
           {
-            time_rattling[TARGET_SENS2] = 0;// обнулим безусловно
+            time_rattling[TARGET_SENS2] = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
             val = Istatr.di[ISTATR_BUF_IND_SENS2];
             if ((val == VAL_SENS_1)||(val == VAL_SENS_SHORTCUT))
             {  
@@ -254,7 +254,7 @@ unsigned char val;
                 RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
               } 
             }// VAL_xxxx_1
-          }// дребезг
+          }// РґСЂРµР±РµР·Рі
         }// else   
         
       
@@ -264,17 +264,17 @@ unsigned char val;
       if (ConfigAP.Group[TARGET_EXIT2].Enable)
       {
         
-        if (!time_rattling[TARGET_EXIT2])// чтобы второй раз не войти - а дребезг распознать
+        if (!time_rattling[TARGET_EXIT2])// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
         {
-          // нажата кнопка
+          // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР°
           val = Istatr.di[ISTATR_BUF_IND_EXIT2];
           if ((val == VAL_EXIT_1)||(val == VAL_EXIT_SHORTCUT)) time_rattling[TARGET_EXIT2] = GetTickCount();
         }
         else
         {  
-          if ((GetTickCount() - time_rattling[TARGET_EXIT2]) > MAX_TIME_RATTLING)// дребезг
+          if ((GetTickCount() - time_rattling[TARGET_EXIT2]) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
           {
-            time_rattling[TARGET_EXIT2] = 0;// обнулим безусловно
+            time_rattling[TARGET_EXIT2] = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
             val = Istatr.di[ISTATR_BUF_IND_EXIT2];
             if ((val == VAL_EXIT_1)||(val == VAL_EXIT_SHORTCUT))
             {  
@@ -288,7 +288,7 @@ unsigned char val;
                 RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
               } 
             }// VAL_xxxx_1
-          }// дребезг
+          }// РґСЂРµР±РµР·Рі
         }// else   
       
       
@@ -298,17 +298,17 @@ unsigned char val;
       if (ConfigAP.Group[TARGET_DOOR2].Enable)
       {
       
-        if (!time_rattling[TARGET_DOOR2])// чтобы второй раз не войти - а дребезг распознать
+        if (!time_rattling[TARGET_DOOR2])// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
         {
-          // нажата кнопка
+          // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР°
           val = Istatr.di[ISTATR_BUF_IND_DOOR2];
           if ((val == VAL_DOOR_1)||(val == VAL_DOOR_SHORTCUT)) time_rattling[TARGET_DOOR2] = GetTickCount();
         }
         else
         {  
-          if ((GetTickCount() - time_rattling[TARGET_DOOR2]) > MAX_TIME_RATTLING)// дребезг
+          if ((GetTickCount() - time_rattling[TARGET_DOOR2]) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
           {
-            time_rattling[TARGET_DOOR2] = 0;// обнулим безусловно
+            time_rattling[TARGET_DOOR2] = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
             val = Istatr.di[ISTATR_BUF_IND_DOOR2];
             if ((val == VAL_DOOR_1)||(val == VAL_DOOR_SHORTCUT))
             {  
@@ -322,7 +322,7 @@ unsigned char val;
                 RELAY_CONTROL(ch,SYSTEM_RELAY_ON,0);
               } 
             }// VAL_xxxx_1
-          }// дребезг
+          }// РґСЂРµР±РµР·Рі
         }// else   
       
       }// .Enable   
@@ -397,9 +397,9 @@ unsigned char val;
      first_time_in_connection_mode = 1; 
       
       
-    }// Автономус
+    }// РђРІС‚РѕРЅРѕРјСѓСЃ
     else 
-    { // если появилась связь, то время обнулим - если реле включено - выключится само - потом уже не будет 
+    { // РµСЃР»Рё РїРѕСЏРІРёР»Р°СЃСЊ СЃРІСЏР·СЊ, С‚Рѕ РІСЂРµРјСЏ РѕР±РЅСѓР»РёРј - РµСЃР»Рё СЂРµР»Рµ РІРєР»СЋС‡РµРЅРѕ - РІС‹РєР»СЋС‡РёС‚СЃСЏ СЃР°РјРѕ - РїРѕС‚РѕРј СѓР¶Рµ РЅРµ Р±СѓРґРµС‚ 
       max_time_open_door[RELAY_NUMBER_ONE] = 0;
       max_time_open_door[RELAY_NUMBER_TWO] = 0;
       
@@ -424,12 +424,12 @@ unsigned char val;
     
     
     
-    // --------------- ВЫКЛЮЧЕНИЕ РЕЛЕ -----------------------------------------
-    // каждое из устройств продляет время (или устанавливает)
+    // --------------- Р’Р«РљР›Р®Р§Р•РќРР• Р Р•Р›Р• -----------------------------------------
+    // РєР°Р¶РґРѕРµ РёР· СѓСЃС‚СЂРѕР№СЃС‚РІ РїСЂРѕРґР»СЏРµС‚ РІСЂРµРјСЏ (РёР»Рё СѓСЃС‚Р°РЅР°РІР»РёРІР°РµС‚)
     // 
     
       // RELAY OFF
-      // надо выключить реле   
+      // РЅР°РґРѕ РІС‹РєР»СЋС‡РёС‚СЊ СЂРµР»Рµ   
       for (unsigned char iii = 0; iii < RELAY_CHANNELS; iii++)   
       if (time_open_door[iii])
       if ((GetTickCount()-time_open_door[iii])>max_time_open_door[iii])
@@ -455,7 +455,7 @@ unsigned char val;
 
 
 
-/* 26.03.2020 - убираем 
+/* 26.03.2020 - СѓР±РёСЂР°РµРј 
 #define MAX_TIME_NOT_CONNECTION (2UL *1000UL)
 #define NOT_CONNECTION() ( ((GetTickCount()-tmp_ulong3)>MAX_TIME_NOT_CONNECTION) && ((GetTickCount()-tmp_ulong4)>MAX_TIME_NOT_CONNECTION))
 
@@ -467,17 +467,17 @@ unsigned long time_open_door1 = 0UL;
 unsigned long time_rattling0 = 0UL;
 unsigned long time_rattling1 = 0UL;
 
-// И так, сейчас работаем следующим образом:
-// 1) Определяем, что нет связи с верхним уровнем (2 секунды оставил).
-//    Учитываем трафик и на другие адреса.
-//    Т.е. Если нет активности по UART - ставим флаг отсутствия связи 
+// Р С‚Р°Рє, СЃРµР№С‡Р°СЃ СЂР°Р±РѕС‚Р°РµРј СЃР»РµРґСѓСЋС‰РёРј РѕР±СЂР°Р·РѕРј:
+// 1) РћРїСЂРµРґРµР»СЏРµРј, С‡С‚Рѕ РЅРµС‚ СЃРІСЏР·Рё СЃ РІРµСЂС…РЅРёРј СѓСЂРѕРІРЅРµРј (2 СЃРµРєСѓРЅРґС‹ РѕСЃС‚Р°РІРёР»).
+//    РЈС‡РёС‚С‹РІР°РµРј С‚СЂР°С„РёРє Рё РЅР° РґСЂСѓРіРёРµ Р°РґСЂРµСЃР°.
+//    Рў.Рµ. Р•СЃР»Рё РЅРµС‚ Р°РєС‚РёРІРЅРѕСЃС‚Рё РїРѕ UART - СЃС‚Р°РІРёРј С„Р»Р°Рі РѕС‚СЃСѓС‚СЃС‚РІРёСЏ СЃРІСЏР·Рё 
 // 
-// 2) Выпускаем людей по кнопке (первая кнопка - первое Реле) (вторая кнопка - второе Реле) - что нажмут. 
-//  Включаем на 3 секунды реле. Потом выключаем.
+// 2) Р’С‹РїСѓСЃРєР°РµРј Р»СЋРґРµР№ РїРѕ РєРЅРѕРїРєРµ (РїРµСЂРІР°СЏ РєРЅРѕРїРєР° - РїРµСЂРІРѕРµ Р РµР»Рµ) (РІС‚РѕСЂР°СЏ РєРЅРѕРїРєР° - РІС‚РѕСЂРѕРµ Р РµР»Рµ) - С‡С‚Рѕ РЅР°Р¶РјСѓС‚. 
+//  Р’РєР»СЋС‡Р°РµРј РЅР° 3 СЃРµРєСѓРЅРґС‹ СЂРµР»Рµ. РџРѕС‚РѕРј РІС‹РєР»СЋС‡Р°РµРј.
 
    
-//Все. Остальные работы указано заморозить.
-// прошивку выложил в git. 
+//Р’СЃРµ. РћСЃС‚Р°Р»СЊРЅС‹Рµ СЂР°Р±РѕС‚С‹ СѓРєР°Р·Р°РЅРѕ Р·Р°РјРѕСЂРѕР·РёС‚СЊ.
+// РїСЂРѕС€РёРІРєСѓ РІС‹Р»РѕР¶РёР» РІ git. 
 
 void Process_Autonomous(void)
 {
@@ -490,42 +490,42 @@ unsigned long tmp_ulong4;
     if (NOT_CONNECTION())
     {
       // RELAY 1  ON    
-      if (!time_rattling0)// чтобы второй раз не войти - а дребезг распознать
+      if (!time_rattling0)// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
       {
-        // нажата кнопка 0 - включаю реле 0 на 3 сек    
+        // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР° 0 - РІРєР»СЋС‡Р°СЋ СЂРµР»Рµ 0 РЅР° 3 СЃРµРє    
         if (Istatr.di[ISTATR_BUF_IND_EXIT1] == VAL_EXIT_1) time_rattling0 = GetTickCount();
       }
       else
       {  
-        if ((GetTickCount() - time_rattling0) > MAX_TIME_RATTLING)// дребезг
+        if ((GetTickCount() - time_rattling0) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
         {
-          time_rattling0 = 0;// обнулим безусловно
+          time_rattling0 = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
           if (Istatr.di[ISTATR_BUF_IND_EXIT1] == VAL_EXIT_1)
           {  
             time_open_door0 = GetTickCount();
             RELAY_CONTROL(0,SYSTEM_RELAY_ON,0);
          }
-        }// дребезг
+        }// РґСЂРµР±РµР·Рі
       }// else   
         
       
       // RELAY 2 ON
-      if (!time_rattling1)// чтобы второй раз не войти - а дребезг распознать
+      if (!time_rattling1)// С‡С‚РѕР±С‹ РІС‚РѕСЂРѕР№ СЂР°Р· РЅРµ РІРѕР№С‚Рё - Р° РґСЂРµР±РµР·Рі СЂР°СЃРїРѕР·РЅР°С‚СЊ
       {
-        // нажата кнопка 0 - включаю реле 0 на 3 сек    
+        // РЅР°Р¶Р°С‚Р° РєРЅРѕРїРєР° 0 - РІРєР»СЋС‡Р°СЋ СЂРµР»Рµ 0 РЅР° 3 СЃРµРє    
         if (Istatr.di[ISTATR_BUF_IND_EXIT2] == VAL_EXIT_1) time_rattling1 = GetTickCount();
       }
       else
       {  
-        if ((GetTickCount() - time_rattling1) > MAX_TIME_RATTLING)// дребезг
+        if ((GetTickCount() - time_rattling1) > MAX_TIME_RATTLING)// РґСЂРµР±РµР·Рі
         {
-          time_rattling1 = 0;// обнулим безусловно
+          time_rattling1 = 0;// РѕР±РЅСѓР»РёРј Р±РµР·СѓСЃР»РѕРІРЅРѕ
           if (Istatr.di[ISTATR_BUF_IND_EXIT2] == VAL_EXIT_1)
           {  
             time_open_door1 = GetTickCount();
             RELAY_CONTROL(1,SYSTEM_RELAY_ON,0);
          }
-        }// дребезг
+        }// РґСЂРµР±РµР·Рі
       }// else   
       
       
@@ -535,7 +535,7 @@ unsigned long tmp_ulong4;
       
       
       // RELAY 1 OFF
-      // надо выключить реле 0      
+      // РЅР°РґРѕ РІС‹РєР»СЋС‡РёС‚СЊ СЂРµР»Рµ 0      
       if (time_open_door0)
       if ((GetTickCount()-time_open_door0)>MAX_TIME_FOR_OPEN_DOOR)
       {
@@ -544,7 +544,7 @@ unsigned long tmp_ulong4;
       }  
       
       // RELAY 2 OFF
-      // надо выключить реле 1
+      // РЅР°РґРѕ РІС‹РєР»СЋС‡РёС‚СЊ СЂРµР»Рµ 1
       if (time_open_door1)
       if ((GetTickCount()-time_open_door1)>MAX_TIME_FOR_OPEN_DOOR)
       {

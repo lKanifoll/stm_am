@@ -74,14 +74,14 @@ typedef struct
 #define COUNT_DI 6
 
 // -----------------------------------------------------------------------------
-// Таблица соответствия
+// РўР°Р±Р»РёС†Р° СЃРѕРѕС‚РІРµС‚СЃС‚РІРёСЏ
 // Sens1 = 0 , Ext1 = 1, Door1 = 2  , Sens2 = 3 , Ext2 = 4,  Door2 = 5 
 //     PC0        PC4       PC2           PC1        PB0        PC5
 //     AI10       AI14      AI12          AI11       AI8        AI15
 // -----------------------------------------------------------------------------
 
 
-// так договорились
+// С‚Р°Рє РґРѕРіРѕРІРѕСЂРёР»РёСЃСЊ
 #define ISTATR_BUF_IND_SENS1 0
 #define ISTATR_BUF_IND_EXIT1 1
 #define ISTATR_BUF_IND_DOOR1 2
@@ -98,45 +98,45 @@ typedef struct
 #define ISTATR_BUF_IND_AI15 ISTATR_BUF_IND_DOOR2
 
 
- // --------------- в ед ацп ----------------------------
+ // --------------- РІ РµРґ Р°С†Рї ----------------------------
 
-// обрыв
+// РѕР±СЂС‹РІ
 #define ADC_SENS_BREAK     ((0.0f*4095.0f)/3.3f)
 #define VAL_SENS_BREAK 3
-// Линия замкнута
+// Р›РёРЅРёСЏ Р·Р°РјРєРЅСѓС‚Р°
 #define ADC_SENS_0         ((1.95f*4095.0f)/3.3f)
 #define VAL_SENS_0         0
-// Линия разомкнута 
+// Р›РёРЅРёСЏ СЂР°Р·РѕРјРєРЅСѓС‚Р° 
 #define ADC_SENS_1         ((2.6f*4095.0f)/3.3f)
 #define VAL_SENS_1         1
-// КЗ
+// РљР—
 #define ADC_SENS_SHORTCUT  ((3.3f*4095.0f)/3.3f)
 #define VAL_SENS_SHORTCUT 2
 
 
-// КЗ
+// РљР—
 #define ADC_EXIT_SHORTCUT (unsigned short)((0.0f*4095.0f)/3.3f)
 #define VAL_EXIT_SHORTCUT 2
-// Линия замкнута
+// Р›РёРЅРёСЏ Р·Р°РјРєРЅСѓС‚Р°
 #define ADC_EXIT_1        (unsigned short)((1.66f*4095.0f)/3.3f)
 #define VAL_EXIT_1        1
-// Линия разомкнута
+// Р›РёРЅРёСЏ СЂР°Р·РѕРјРєРЅСѓС‚Р°
 #define ADC_EXIT_0        (unsigned short)((2.5f*4095.0f)/3.3f)
 #define VAL_EXIT_0        0
-// обрыв
+// РѕР±СЂС‹РІ
 #define ADC_EXIT_BREAK    (unsigned short)((3.3f*4095.0f)/3.3f)
 #define VAL_EXIT_BREAK    3
 
-// КЗ
+// РљР—
 #define ADC_DOOR_SHORTCUT (unsigned short)((0.0f*4095.0f)/3.3f)
 #define VAL_DOOR_SHORTCUT 2
-// Линия замкнута
+// Р›РёРЅРёСЏ Р·Р°РјРєРЅСѓС‚Р°
 #define ADC_DOOR_1        (unsigned short)((1.66f*4095.0f)/3.3f)
 #define VAL_DOOR_1        1
-// Линия разомкнута 
+// Р›РёРЅРёСЏ СЂР°Р·РѕРјРєРЅСѓС‚Р° 
 #define ADC_DOOR_0        (unsigned short)((2.5f*4095.0f)/3.3f)  
 #define VAL_DOOR_0        0
-// обрыв
+// РѕР±СЂС‹РІ
 #define ADC_DOOR_BREAK    (unsigned short)((3.3f*4095.0f)/3.3f)
 #define VAL_DOOR_BREAK 3
 
@@ -191,7 +191,7 @@ extern BYTE need_out[READER_CHANNELS];
 extern BYTE need_led_temp[READER_CHANNELS];
 extern BYTE need_buzzer[READER_CHANNELS];
 extern BYTE need_datetime;
-extern BYTE need_baudrate;//[RS485CHANNELS]; - смена на обоих портах
+extern BYTE need_baudrate;//[RS485CHANNELS]; - СЃРјРµРЅР° РЅР° РѕР±РѕРёС… РїРѕСЂС‚Р°С…
 extern BYTE need_bootloader;
 extern BYTE need_serial;
 

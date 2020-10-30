@@ -39,7 +39,7 @@ void Init_Timer1(void)
   GPIO_InitTypeDef GPIO_InitStruct;
   
 
-  // включаем тактирование портов и таймера
+  // РІРєР»СЋС‡Р°РµРј С‚Р°РєС‚РёСЂРѕРІР°РЅРёРµ РїРѕСЂС‚РѕРІ Рё С‚Р°Р№РјРµСЂР°
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_TIM1_CLK_ENABLE();
 
@@ -55,28 +55,28 @@ void Init_Timer1(void)
   
 
   // TIM1
-  // прилинкуем 3 4 каналы
-  TIM1->CCMR2 |= TIM_CCMR2_CC3S_0 + TIM_CCMR2_CC4S_0; //| TIM_CCMR1_IC1F_0 | TIM_CCMR1_IC1F_1; /* (1)*/ - без фильтров
+  // РїСЂРёР»РёРЅРєСѓРµРј 3 4 РєР°РЅР°Р»С‹
+  TIM1->CCMR2 |= TIM_CCMR2_CC3S_0 + TIM_CCMR2_CC4S_0; //| TIM_CCMR1_IC1F_0 | TIM_CCMR1_IC1F_1; /* (1)*/ - Р±РµР· С„РёР»СЊС‚СЂРѕРІ
 
-  TIM1->CCER |= TIM_CCER_CC3E + TIM_CCER_CC4E;  // разрешим по 3 4 каналу
+  TIM1->CCER |= TIM_CCER_CC3E + TIM_CCER_CC4E;  // СЂР°Р·СЂРµС€РёРј РїРѕ 3 4 РєР°РЅР°Р»Сѓ
 
-  TIM1->DIER |= TIM_DIER_CC3IE + TIM_DIER_CC4IE;  // разрешим прерывание
+  TIM1->DIER |= TIM_DIER_CC3IE + TIM_DIER_CC4IE;  // СЂР°Р·СЂРµС€РёРј РїСЂРµСЂС‹РІР°РЅРёРµ
 
-  TIM1->PSC =48-1;//CPU_F / ();// прескалер 
+  TIM1->PSC =48-1;//CPU_F / ();// РїСЂРµСЃРєР°Р»РµСЂ 
 
   
   //TIM1 ->
   
-  TIM1->CCER |= TIM_CCER_CC3P+TIM_CCER_CC3NP; // оба фронта
-  TIM1->CCER |= TIM_CCER_CC4P+TIM_CCER_CC4NP; // оба фронта
+  TIM1->CCER |= TIM_CCER_CC3P+TIM_CCER_CC3NP; // РѕР±Р° С„СЂРѕРЅС‚Р°
+  TIM1->CCER |= TIM_CCER_CC4P+TIM_CCER_CC4NP; // РѕР±Р° С„СЂРѕРЅС‚Р°
   
   
-  TIM1->CR1 |= TIM_CR1_CEN; // энабля
+  TIM1->CR1 |= TIM_CR1_CEN; // СЌРЅР°Р±Р»СЏ
   
 
 
   
-  // теперь прерывание и приоритет
+  // С‚РµРїРµСЂСЊ РїСЂРµСЂС‹РІР°РЅРёРµ Рё РїСЂРёРѕСЂРёС‚РµС‚
   
   NVIC_EnableIRQ(TIM1_CC_IRQn); 
 
@@ -93,7 +93,7 @@ void Init_Timer15(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct;
   
-  // включаем тактирование портов и таймера
+  // РІРєР»СЋС‡Р°РµРј С‚Р°РєС‚РёСЂРѕРІР°РЅРёРµ РїРѕСЂС‚РѕРІ Рё С‚Р°Р№РјРµСЂР°
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_TIM15_CLK_ENABLE();
@@ -120,20 +120,20 @@ void Init_Timer15(void)
   
   
   // TIM15
-  // прилинкуем 1 2 каналы
-  TIM15->CCMR1 |= TIM_CCMR1_CC1S_0 + TIM_CCMR1_CC2S_0; //| TIM_CCMR1_IC1F_0 | TIM_CCMR1_IC1F_1;  - без фильтров
+  // РїСЂРёР»РёРЅРєСѓРµРј 1 2 РєР°РЅР°Р»С‹
+  TIM15->CCMR1 |= TIM_CCMR1_CC1S_0 + TIM_CCMR1_CC2S_0; //| TIM_CCMR1_IC1F_0 | TIM_CCMR1_IC1F_1;  - Р±РµР· С„РёР»СЊС‚СЂРѕРІ
 
-  TIM15->CCER |= TIM_CCER_CC1E + TIM_CCER_CC2E;  // разрешим по 1 2 каналу
+  TIM15->CCER |= TIM_CCER_CC1E + TIM_CCER_CC2E;  // СЂР°Р·СЂРµС€РёРј РїРѕ 1 2 РєР°РЅР°Р»Сѓ
 
   TIM15->CCER &= ~ (TIM_CCER_CC1P | TIM_CCER_CC2P);
   
   
-  TIM15->CCER |= TIM_CCER_CC1P+TIM_CCER_CC1NP; // оба фронта
-  TIM15->CCER |= TIM_CCER_CC2P+TIM_CCER_CC2NP; // оба фронта
+  TIM15->CCER |= TIM_CCER_CC1P+TIM_CCER_CC1NP; // РѕР±Р° С„СЂРѕРЅС‚Р°
+  TIM15->CCER |= TIM_CCER_CC2P+TIM_CCER_CC2NP; // РѕР±Р° С„СЂРѕРЅС‚Р°
   
-  TIM15->DIER |= TIM_DIER_CC1IE + TIM_DIER_CC2IE;  // разрешим прерывание
+  TIM15->DIER |= TIM_DIER_CC1IE + TIM_DIER_CC2IE;  // СЂР°Р·СЂРµС€РёРј РїСЂРµСЂС‹РІР°РЅРёРµ
 
-  TIM15->CR1 |= TIM_CR1_CEN; // энабля
+  TIM15->CR1 |= TIM_CR1_CEN; // СЌРЅР°Р±Р»СЏ
     
   NVIC_EnableIRQ(TIM15_IRQn); 
 
@@ -160,9 +160,9 @@ void Init_Timer15(void)
 void Init_Timers(void)
 {
   
-  Init_Timer15(); // это первый ридер
+  Init_Timer15(); // СЌС‚Рѕ РїРµСЂРІС‹Р№ СЂРёРґРµСЂ
   
-  Init_Timer1(); // это второй ридер
+  Init_Timer1(); // СЌС‚Рѕ РІС‚РѕСЂРѕР№ СЂРёРґРµСЂ
   
 }
 
@@ -222,7 +222,7 @@ unsigned short delta;
     
     
     //counter = TIM15->CCR1;
-    // --------- защита от от small width pulse ------------
+    // --------- Р·Р°С‰РёС‚Р° РѕС‚ РѕС‚ small width pulse ------------
     if (!rise1)
     {
       rise1 = 1;
@@ -250,7 +250,7 @@ unsigned short delta;
   }// int 1  
   
     
-  // --------- защита от от small width pulse ------------  
+  // --------- Р·Р°С‰РёС‚Р° РѕС‚ РѕС‚ small width pulse ------------  
   if ((TIM15->SR & TIM_SR_CC2IF) != 0)
   {
     if ((TIM15->SR & TIM_SR_CC2OF) != 0) // Check the overflow 
@@ -317,7 +317,7 @@ unsigned short delta;
     TIM1->SR &= ~TIM_SR_CC3IF;
     
     //counter = TIM1->CCR3;
-    // --------- защита от от small width pulse ------------
+    // --------- Р·Р°С‰РёС‚Р° РѕС‚ РѕС‚ small width pulse ------------
     if (!rise3)
     {
       rise3 = 1;
@@ -360,7 +360,7 @@ unsigned short delta;
     
     //counter = TIM1->CCR4;
   
-    // --------- защита от от small width pulse ------------
+    // --------- Р·Р°С‰РёС‚Р° РѕС‚ РѕС‚ small width pulse ------------
     if (!rise4)
     {
       rise4 = 1;

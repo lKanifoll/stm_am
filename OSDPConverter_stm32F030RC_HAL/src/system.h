@@ -37,7 +37,7 @@
 #define TAMPER_PORT GPIOB   
 #define TAMPER_PIN  GPIO_PIN_2
    
-// â RESET = îòæàò    
+// Ð² RESET = Ð¾Ñ‚Ð¶Ð°Ñ‚    
 //#define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_RESET)
 // v.29
 #define TAMPER() (HAL_GPIO_ReadPin(TAMPER_PORT, TAMPER_PIN) == GPIO_PIN_SET)   

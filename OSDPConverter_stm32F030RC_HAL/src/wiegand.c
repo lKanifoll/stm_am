@@ -6,39 +6,39 @@
 
 #define TTL_CARD 5000UL
 
-unsigned long time_card_present[READER_CHANNELS] = {0,0};// сколько времени прошло с момента активации карты, если ее никто не запросил
-unsigned char Any_Card_Connect[READER_CHANNELS] = {0,0};// приложили карту - проверили, что норм по четности 
+unsigned long time_card_present[READER_CHANNELS] = {0,0};// СЃРєРѕР»СЊРєРѕ РІСЂРµРјРµРЅРё РїСЂРѕС€Р»Рѕ СЃ РјРѕРјРµРЅС‚Р° Р°РєС‚РёРІР°С†РёРё РєР°СЂС‚С‹, РµСЃР»Рё РµРµ РЅРёРєС‚Рѕ РЅРµ Р·Р°РїСЂРѕСЃРёР»
+unsigned char Any_Card_Connect[READER_CHANNELS] = {0,0};// РїСЂРёР»РѕР¶РёР»Рё РєР°СЂС‚Сѓ - РїСЂРѕРІРµСЂРёР»Рё, С‡С‚Рѕ РЅРѕСЂРј РїРѕ С‡РµС‚РЅРѕСЃС‚Рё 
 
 
-unsigned char complete_card[READER_CHANNELS] = {0,0};// измерение закончено
+unsigned char complete_card[READER_CHANNELS] = {0,0};// РёР·РјРµСЂРµРЅРёРµ Р·Р°РєРѕРЅС‡РµРЅРѕ
 
-unsigned long time_start_card[READER_CHANNELS] = {0,0};// время начала измерения
-unsigned long time_last_card[READER_CHANNELS] = {0,0};// время последнего принятого бита
+unsigned long time_start_card[READER_CHANNELS] = {0,0};// РІСЂРµРјСЏ РЅР°С‡Р°Р»Р° РёР·РјРµСЂРµРЅРёСЏ
+unsigned long time_last_card[READER_CHANNELS] = {0,0};// РІСЂРµРјСЏ РїРѕСЃР»РµРґРЅРµРіРѕ РїСЂРёРЅСЏС‚РѕРіРѕ Р±РёС‚Р°
 
-unsigned char card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// массив с битами
+unsigned char card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// РјР°СЃСЃРёРІ СЃ Р±РёС‚Р°РјРё
 
-unsigned char back_card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// держим архив запасной
-
-
-unsigned short card_array_length[READER_CHANNELS] = {0,0}; // длина архива реальная
-
-unsigned short back_card_array_length[READER_CHANNELS] = {0,0};// запасная длина
+unsigned char back_card_array_channel[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE];// РґРµСЂР¶РёРј Р°СЂС…РёРІ Р·Р°РїР°СЃРЅРѕР№
 
 
-unsigned char Card[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE/8]; // распознанная карта
+unsigned short card_array_length[READER_CHANNELS] = {0,0}; // РґР»РёРЅР° Р°СЂС…РёРІР° СЂРµР°Р»СЊРЅР°СЏ
 
-unsigned char Card_Error[READER_CHANNELS] = {0,0};// ошибка бита четности/нечетности
-
-unsigned char Be_Raw[READER_CHANNELS] = {0,0}; // пусть хоть RAW-дата отдаст
+unsigned short back_card_array_length[READER_CHANNELS] = {0,0};// Р·Р°РїР°СЃРЅР°СЏ РґР»РёРЅР°
 
 
+unsigned char Card[READER_CHANNELS][MAX_WIGAND_ARRAY_SIZE/8]; // СЂР°СЃРїРѕР·РЅР°РЅРЅР°СЏ РєР°СЂС‚Р°
 
-unsigned short back_calib_bits_length[READER_CHANNELS] = {0,0}; // запомнить для калибровки длину послыки KEY 
+unsigned char Card_Error[READER_CHANNELS] = {0,0};// РѕС€РёР±РєР° Р±РёС‚Р° С‡РµС‚РЅРѕСЃС‚Рё/РЅРµС‡РµС‚РЅРѕСЃС‚Рё
+
+unsigned char Be_Raw[READER_CHANNELS] = {0,0}; // РїСѓСЃС‚СЊ С…РѕС‚СЊ RAW-РґР°С‚Р° РѕС‚РґР°СЃС‚
 
 
-// -------------------------- для клавиатуры -----------------------------------
-// признак клавиатуры - количество символов - возьмем 2 байта - обычно 1, но сделаем запас, вдруг
-// будут какие нить чумные уникод-клавы
+
+unsigned short back_calib_bits_length[READER_CHANNELS] = {0,0}; // Р·Р°РїРѕРјРЅРёС‚СЊ РґР»СЏ РєР°Р»РёР±СЂРѕРІРєРё РґР»РёРЅСѓ РїРѕСЃР»С‹РєРё KEY 
+
+
+// -------------------------- РґР»СЏ РєР»Р°РІРёР°С‚СѓСЂС‹ -----------------------------------
+// РїСЂРёР·РЅР°Рє РєР»Р°РІРёР°С‚СѓСЂС‹ - РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРёРјРІРѕР»РѕРІ - РІРѕР·СЊРјРµРј 2 Р±Р°Р№С‚Р° - РѕР±С‹С‡РЅРѕ 1, РЅРѕ СЃРґРµР»Р°РµРј Р·Р°РїР°СЃ, РІРґСЂСѓРі
+// Р±СѓРґСѓС‚ РєР°РєРёРµ РЅРёС‚СЊ С‡СѓРјРЅС‹Рµ СѓРЅРёРєРѕРґ-РєР»Р°РІС‹
 #define LIMIT_KEYBOARD_DETECTING_HI 16
 
 
@@ -48,7 +48,7 @@ unsigned short back_calib_bits_length[READER_CHANNELS] = {0,0}; // запомнить для
 #define TTL_KEY 5000UL
 
 
-// т.к. у нас есть с битами четности и нечетности, а есть без них, то будем просто по длине искать
+// С‚.Рє. Сѓ РЅР°СЃ РµСЃС‚СЊ СЃ Р±РёС‚Р°РјРё С‡РµС‚РЅРѕСЃС‚Рё Рё РЅРµС‡РµС‚РЅРѕСЃС‚Рё, Р° РµСЃС‚СЊ Р±РµР· РЅРёС…, С‚Рѕ Р±СѓРґРµРј РїСЂРѕСЃС‚Рѕ РїРѕ РґР»РёРЅРµ РёСЃРєР°С‚СЊ
 #define LIMIT_CARD_AUTONOMOUS_DETECTING 24
 
 
@@ -61,24 +61,24 @@ unsigned short back_calib_bits_length[READER_CHANNELS] = {0,0}; // запомнить для
 
 
 unsigned char wiegand_keyboard_digits_count[READER_CHANNELS] = {0,0};
-unsigned char wiegand_keyboard_sequence_data[READER_CHANNELS][MAX_WIGAND_KEYBOARD_ARRAY_SIZE];// буфер для последовательности чисел
+unsigned char wiegand_keyboard_sequence_data[READER_CHANNELS][MAX_WIGAND_KEYBOARD_ARRAY_SIZE];// Р±СѓС„РµСЂ РґР»СЏ РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚Рё С‡РёСЃРµР»
 
 unsigned char wiegand_keyboard_calib_digits_count[READER_CHANNELS] = {0,0};
-unsigned char wiegand_keyboard_calib_sequence_data[READER_CHANNELS][FULL_SEQUENCE_KEY_COUNT_IN_CALIB];// буфер для последовательности чисел
+unsigned char wiegand_keyboard_calib_sequence_data[READER_CHANNELS][FULL_SEQUENCE_KEY_COUNT_IN_CALIB];// Р±СѓС„РµСЂ РґР»СЏ РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚Рё С‡РёСЃРµР»
 
 
 
 
-unsigned long time_key_sequence_present[READER_CHANNELS] = {0,0};// сколько времени прошло с момента активации карты, если ее никто не запросил
+unsigned long time_key_sequence_present[READER_CHANNELS] = {0,0};// СЃРєРѕР»СЊРєРѕ РІСЂРµРјРµРЅРё РїСЂРѕС€Р»Рѕ СЃ РјРѕРјРµРЅС‚Р° Р°РєС‚РёРІР°С†РёРё РєР°СЂС‚С‹, РµСЃР»Рё РµРµ РЅРёРєС‚Рѕ РЅРµ Р·Р°РїСЂРѕСЃРёР»
 
 
-// детектировали нахождение в режиме калибровки
+// РґРµС‚РµРєС‚РёСЂРѕРІР°Р»Рё РЅР°С…РѕР¶РґРµРЅРёРµ РІ СЂРµР¶РёРјРµ РєР°Р»РёР±СЂРѕРІРєРё
 unsigned char need_keys_calib[READER_CHANNELS] = {0,0};// CALIBMODE
 
-// восстановили из flash настройки
+// РІРѕСЃСЃС‚Р°РЅРѕРІРёР»Рё РёР· flash РЅР°СЃС‚СЂРѕР№РєРё
 unsigned char calib_restore_succesful[READER_CHANNELS] = {0,0};
 
-// девственно-чистые калибровки
+// РґРµРІСЃС‚РІРµРЅРЅРѕ-С‡РёСЃС‚С‹Рµ РєР°Р»РёР±СЂРѕРІРєРё
 #define IS_VIRGIN (!calib_restore_succesful[idx])
 
 #define TIME_START_CALIB_AFTER_RESTART (10UL*60UL*1000UL)
@@ -113,7 +113,7 @@ void Wiegand_26_Converting(unsigned char* buf, unsigned char len, unsigned char*
       if (iii<half) sum1+=buf[iii]; else sum2+=buf[iii];
       // -----------------------------------------------------------------------
       
-      if (iii<9) // первый байт
+      if (iii<9) // РїРµСЂРІС‹Р№ Р±Р°Р№С‚
       {
         outbuf[0] += (buf[iii] << (7-(iii-1)));
       } 
@@ -159,7 +159,7 @@ void Wiegand_34_Converting(unsigned char* buf, unsigned char len, unsigned char*
       if (iii<half) sum1+=buf[iii]; else sum2+=buf[iii];
       // -----------------------------------------------------------------------
 
-      if (iii<9) // первый байт
+      if (iii<9) // РїРµСЂРІС‹Р№ Р±Р°Р№С‚
       {
         outbuf[0] += (buf[iii] << (7-(iii-1)));
       } 
@@ -212,7 +212,7 @@ void Wiegand_42_Converting(unsigned char* buf, unsigned char len, unsigned char*
       if (iii<half) sum1+=buf[iii]; else sum2+=buf[iii];
       // -----------------------------------------------------------------------
 
-      if (iii<9) // первый байт
+      if (iii<9) // РїРµСЂРІС‹Р№ Р±Р°Р№С‚
       {
         outbuf[0] += (buf[iii] << (7-(iii-1)));
       } 
@@ -271,7 +271,7 @@ void Wiegand_58_Converting(unsigned char* buf, unsigned char len, unsigned char*
       if (iii<half) sum1+=buf[iii]; else sum2+=buf[iii];
       // -----------------------------------------------------------------------
 
-      if (iii<9) // первый байт
+      if (iii<9) // РїРµСЂРІС‹Р№ Р±Р°Р№С‚
       {
         outbuf[0] += (buf[iii] << (7-(iii-1)));
       } 
@@ -325,8 +325,8 @@ void Wiegand_58_Converting(unsigned char* buf, unsigned char len, unsigned char*
 
 
 
-// универсальный Wiegand с проверкой четности
-// 0 - все OK           1 - не распознано
+// СѓРЅРёРІРµСЂСЃР°Р»СЊРЅС‹Р№ Wiegand СЃ РїСЂРѕРІРµСЂРєРѕР№ С‡РµС‚РЅРѕСЃС‚Рё
+// 0 - РІСЃРµ OK           1 - РЅРµ СЂР°СЃРїРѕР·РЅР°РЅРѕ
 unsigned char Wiegand_Converting(unsigned char* buf, unsigned char len, unsigned char* outbuf, unsigned char* error)
 {
 
@@ -346,15 +346,15 @@ unsigned char Wiegand_Converting(unsigned char* buf, unsigned char len, unsigned
     {
 
       // -----------------------------------------------------------------------
-      if (iii<half) sum1+=buf[iii]; else sum2+=buf[iii];// для подсчета четности/нечетности
+      if (iii<half) sum1+=buf[iii]; else sum2+=buf[iii];// РґР»СЏ РїРѕРґСЃС‡РµС‚Р° С‡РµС‚РЅРѕСЃС‚Рё/РЅРµС‡РµС‚РЅРѕСЃС‚Рё
       // -----------------------------------------------------------------------
         
       
         outbuf[iii/8 - (iii%8 ? 0 : 1)] += buf[iii] << ((8*(iii/8 + (iii%8 ? 1 : 0))) - iii);
     }
     
-  if ((sum1 % 2) != buf[0]) *error = 1;    // Первый бит чётности (старшей половины кода) ставится в 1 если количество единиц в его половине кода нечётное. 
-  if ((sum2 % 2) == buf[len-1]) *error = 1;// Последний бит чётности (младшей половины кода) ставится в 1 если количество единиц в его половине кода чётное. 
+  if ((sum1 % 2) != buf[0]) *error = 1;    // РџРµСЂРІС‹Р№ Р±РёС‚ С‡С‘С‚РЅРѕСЃС‚Рё (СЃС‚Р°СЂС€РµР№ РїРѕР»РѕРІРёРЅС‹ РєРѕРґР°) СЃС‚Р°РІРёС‚СЃСЏ РІ 1 РµСЃР»Рё РєРѕР»РёС‡РµСЃС‚РІРѕ РµРґРёРЅРёС† РІ РµРіРѕ РїРѕР»РѕРІРёРЅРµ РєРѕРґР° РЅРµС‡С‘С‚РЅРѕРµ. 
+  if ((sum2 % 2) == buf[len-1]) *error = 1;// РџРѕСЃР»РµРґРЅРёР№ Р±РёС‚ С‡С‘С‚РЅРѕСЃС‚Рё (РјР»Р°РґС€РµР№ РїРѕР»РѕРІРёРЅС‹ РєРѕРґР°) СЃС‚Р°РІРёС‚СЃСЏ РІ 1 РµСЃР»Рё РєРѕР»РёС‡РµСЃС‚РІРѕ РµРґРёРЅРёС† РІ РµРіРѕ РїРѕР»РѕРІРёРЅРµ РєРѕРґР° С‡С‘С‚РЅРѕРµ. 
     
   return 0;
 } 
@@ -369,13 +369,13 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
 /*
 
   *error = 0;
-  /// ТУПО ЗАБИЛИ НЕКОТОРЫЕ РИДЕРЫ дя отладки osdp отдачи  osdp_KEYPAD
+  /// РўРЈРџРћ Р—РђР‘РР›Р РќР•РљРћРўРћР Р«Р• Р РР”Р•Р Р« РґСЏ РѕС‚Р»Р°РґРєРё osdp РѕС‚РґР°С‡Рё  osdp_KEYPAD
   switch (key)
   {
-    // принцип такой - пробую распознать известные мне коды считывателей
+    // РїСЂРёРЅС†РёРї С‚Р°РєРѕР№ - РїСЂРѕР±СѓСЋ СЂР°СЃРїРѕР·РЅР°С‚СЊ РёР·РІРµСЃС‚РЅС‹Рµ РјРЅРµ РєРѕРґС‹ СЃС‡РёС‚С‹РІР°С‚РµР»РµР№
 
     // ------------------- HID -------------------------------------------------
-    // на самом деле тут 4 бита прямо и 4 инверсно - но мне то один хрен 
+    // РЅР° СЃР°РјРѕРј РґРµР»Рµ С‚СѓС‚ 4 Р±РёС‚Р° РїСЂСЏРјРѕ Рё 4 РёРЅРІРµСЂСЃРЅРѕ - РЅРѕ РјРЅРµ С‚Рѕ РѕРґРёРЅ С…СЂРµРЅ 
     case 0xF0: res = 0; break;
     case 0xE1: res = 1; break;
     case 0xD2: res = 2; break;
@@ -435,7 +435,7 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
   }// if
   else // OWN CALIB
   {
-    if (back_card_array_length[idx] != KeyPadCalib[idx].bits_length) *error = 1;// если размер посылки не соответсвует требуемому (при калибровке)
+    if (back_card_array_length[idx] != KeyPadCalib[idx].bits_length) *error = 1;// РµСЃР»Рё СЂР°Р·РјРµСЂ РїРѕСЃС‹Р»РєРё РЅРµ СЃРѕРѕС‚РІРµС‚СЃРІСѓРµС‚ С‚СЂРµР±СѓРµРјРѕРјСѓ (РїСЂРё РєР°Р»РёР±СЂРѕРІРєРµ)
     else
     for (unsigned char iii = 0; iii < KEY_COUNT; iii++)
     {
@@ -445,7 +445,7 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
         
         res = iii;
         
-        break;// 1 раз нашли - выходим из FOR
+        break;// 1 СЂР°Р· РЅР°С€Р»Рё - РІС‹С…РѕРґРёРј РёР· FOR
         
       }// if
     }// for
@@ -462,7 +462,7 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
 void Process_Wiegand(void)
 {
 // -----------------------------------------------------------------------------
-// канал 1-2
+// РєР°РЅР°Р» 1-2
   
   for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
   if (complete_card[idx])
@@ -481,10 +481,10 @@ void Process_Wiegand(void)
     
     
     
-    // ----------------------------- Карточная часть ----------------------------------------------------------
+    // ----------------------------- РљР°СЂС‚РѕС‡РЅР°СЏ С‡Р°СЃС‚СЊ ----------------------------------------------------------
     if (back_card_array_length[idx]>LIMIT_KEYBOARD_DETECTING_HI)
     {
-      wiegand_keyboard_digits_count[idx] = 0; // если пришла карта, а ввод не закончили - то сами себе злобные буратины
+      wiegand_keyboard_digits_count[idx] = 0; // РµСЃР»Рё РїСЂРёС€Р»Р° РєР°СЂС‚Р°, Р° РІРІРѕРґ РЅРµ Р·Р°РєРѕРЅС‡РёР»Рё - С‚Рѕ СЃР°РјРё СЃРµР±Рµ Р·Р»РѕР±РЅС‹Рµ Р±СѓСЂР°С‚РёРЅС‹
       time_key_sequence_present[idx] = 0;
       Polling_Reason.key_sequence[idx] = 0;
       
@@ -506,7 +506,7 @@ void Process_Wiegand(void)
     
     }// card
     // -------------------------------------------------------------------------
-    // ---------------------------- Клавиатурная часть ---------------------------------------------------------
+    // ---------------------------- РљР»Р°РІРёР°С‚СѓСЂРЅР°СЏ С‡Р°СЃС‚СЊ ---------------------------------------------------------
     else
     {
       unsigned short tmp_key = 0;
@@ -515,7 +515,7 @@ void Process_Wiegand(void)
     
 
 
-      // ----------- из 0 и 1 - получаем число
+      // ----------- РёР· 0 Рё 1 - РїРѕР»СѓС‡Р°РµРј С‡РёСЃР»Рѕ
       for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
       { 
         if (back_card_array_channel[idx][iii]) tmp_key|=(1 << ((back_card_array_length[idx]-1)-(iii%8)));
@@ -528,8 +528,8 @@ void Process_Wiegand(void)
       if (!Card_Error[idx]) 
       {
         // -----------------------------------------------------------------------
-        //запоминаем в буфер ANY KEY
-        if (wiegand_keyboard_digits_count[idx] == MAX_WIGAND_KEYBOARD_ARRAY_SIZE) wiegand_keyboard_digits_count[idx] = 0; // чтобы переполнения не было
+        //Р·Р°РїРѕРјРёРЅР°РµРј РІ Р±СѓС„РµСЂ ANY KEY
+        if (wiegand_keyboard_digits_count[idx] == MAX_WIGAND_KEYBOARD_ARRAY_SIZE) wiegand_keyboard_digits_count[idx] = 0; // С‡С‚РѕР±С‹ РїРµСЂРµРїРѕР»РЅРµРЅРёСЏ РЅРµ Р±С‹Р»Рѕ
         wiegand_keyboard_sequence_data[idx][wiegand_keyboard_digits_count[idx]++] = recognition_key; 
         
         
@@ -537,13 +537,13 @@ void Process_Wiegand(void)
         
         // -----------------------------------------------------------------------
       }// Card_Error  
-      else // не распознали ни калиброванный кейпад, ни ВDC
+      else // РЅРµ СЂР°СЃРїРѕР·РЅР°Р»Рё РЅРё РєР°Р»РёР±СЂРѕРІР°РЅРЅС‹Р№ РєРµР№РїР°Рґ, РЅРё Р’DC
       {
         // 30.11.2020
         if (back_card_array_length[idx] >= LIMIT_KEYBOARD_DETECTING_LO_4)
         {
-          // - делать нечего - попробуем RAW
-          time_card_present[idx] = GetTickCount(); // запомним время для TTL
+          // - РґРµР»Р°С‚СЊ РЅРµС‡РµРіРѕ - РїРѕРїСЂРѕР±СѓРµРј RAW
+          time_card_present[idx] = GetTickCount(); // Р·Р°РїРѕРјРЅРёРј РІСЂРµРјСЏ РґР»СЏ TTL
           Polling_Reason.card[idx] = 1;
         }
         
@@ -553,12 +553,12 @@ void Process_Wiegand(void)
       
       
       // -----------------------------------------------------------------------
-      if (CAN_CALIB) // условие для калибровки подходящие, погода, время суток
+      if (CAN_CALIB) // СѓСЃР»РѕРІРёРµ РґР»СЏ РєР°Р»РёР±СЂРѕРІРєРё РїРѕРґС…РѕРґСЏС‰РёРµ, РїРѕРіРѕРґР°, РІСЂРµРјСЏ СЃСѓС‚РѕРє
       { // ------------ calib sequence -----------------------------------------  
-        unsigned char modulo; // остаток от деления
+        unsigned char modulo; // РѕСЃС‚Р°С‚РѕРє РѕС‚ РґРµР»РµРЅРёСЏ
         unsigned char non_unique = 0;
         
-        // ----- 30.10.2020 // все одинаковые? даваете запомним - проверять все длины 
+        // ----- 30.10.2020 // РІСЃРµ РѕРґРёРЅР°РєРѕРІС‹Рµ? РґР°РІР°РµС‚Рµ Р·Р°РїРѕРјРЅРёРј - РїСЂРѕРІРµСЂСЏС‚СЊ РІСЃРµ РґР»РёРЅС‹ 
         back_calib_bits_length[idx] = back_card_array_length[idx];
         // ----------------
 
@@ -566,23 +566,23 @@ void Process_Wiegand(void)
         if (wiegand_keyboard_calib_digits_count[idx] < FULL_SEQUENCE_KEY_COUNT_IN_CALIB)
         wiegand_keyboard_calib_sequence_data[idx][wiegand_keyboard_calib_digits_count[idx]++] = tmp_key;
         
-        // проверяем четность/нечетность 
-        modulo = wiegand_keyboard_calib_digits_count[idx] % 2;// 0 или 1
+        // РїСЂРѕРІРµСЂСЏРµРј С‡РµС‚РЅРѕСЃС‚СЊ/РЅРµС‡РµС‚РЅРѕСЃС‚СЊ 
+        modulo = wiegand_keyboard_calib_digits_count[idx] % 2;// 0 РёР»Рё 1
 
         
         
-        // проверяем только четные количества - именно это вторые числа
+        // РїСЂРѕРІРµСЂСЏРµРј С‚РѕР»СЊРєРѕ С‡РµС‚РЅС‹Рµ РєРѕР»РёС‡РµСЃС‚РІР° - РёРјРµРЅРЅРѕ СЌС‚Рѕ РІС‚РѕСЂС‹Рµ С‡РёСЃР»Р°
         if (!modulo)
-        {// четное    2 4 6 8 10 12
+        {// С‡РµС‚РЅРѕРµ    2 4 6 8 10 12
           
-          // проверка на равенство предыдущему (все ранние уже проверены тут же на прошлых шагах)
+          // РїСЂРѕРІРµСЂРєР° РЅР° СЂР°РІРµРЅСЃС‚РІРѕ РїСЂРµРґС‹РґСѓС‰РµРјСѓ (РІСЃРµ СЂР°РЅРЅРёРµ СѓР¶Рµ РїСЂРѕРІРµСЂРµРЅС‹ С‚СѓС‚ Р¶Рµ РЅР° РїСЂРѕС€Р»С‹С… С€Р°РіР°С…)
           if (wiegand_keyboard_calib_sequence_data[idx][wiegand_keyboard_calib_digits_count[idx]-1] != 
               wiegand_keyboard_calib_sequence_data[idx][wiegand_keyboard_calib_digits_count[idx]-2])
               wiegand_keyboard_calib_digits_count[idx] = 0;
           
           
-          // уникальность
-          if (wiegand_keyboard_calib_digits_count[idx] > 2)// ниже нет смысла
+          // СѓРЅРёРєР°Р»СЊРЅРѕСЃС‚СЊ
+          if (wiegand_keyboard_calib_digits_count[idx] > 2)// РЅРёР¶Рµ РЅРµС‚ СЃРјС‹СЃР»Р°
             for (unsigned char iii = wiegand_keyboard_calib_digits_count[idx]; iii > 0; iii -= 2)
             {
               if (non_unique) break;
@@ -595,13 +595,13 @@ void Process_Wiegand(void)
           
           
           if (FULL_SEQUENCE_KEY_COUNT_IN_CALIB == wiegand_keyboard_calib_digits_count[idx])
-          {// последовательность соблюдена
+          {// РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚СЊ СЃРѕР±Р»СЋРґРµРЅР°
             need_keys_calib[idx] = 1;     
           }  
           
           
         } 
-        // нечетное  1 3 5 7 9 11
+        // РЅРµС‡РµС‚РЅРѕРµ  1 3 5 7 9 11
         //else {}      
         
 
@@ -617,7 +617,7 @@ void Process_Wiegand(void)
     count_ch3_1 = 0;
     count_ch4_0 = 0;
       
-    __NOP();// брейкпоинт ставить тут
+    __NOP();// Р±СЂРµР№РєРїРѕРёРЅС‚ СЃС‚Р°РІРёС‚СЊ С‚СѓС‚
     
     
   }// if complete_card
@@ -625,11 +625,11 @@ void Process_Wiegand(void)
 
   
             
-   // --------------- TTL Карт -------------------------------------------------     
+   // --------------- TTL РљР°СЂС‚ -------------------------------------------------     
    for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
    if (time_card_present[idx]) // 
    {
-     if ((GetTickCount()-time_card_present[idx])>TTL_CARD)// карта просрочена, а ее еще не опросили
+     if ((GetTickCount()-time_card_present[idx])>TTL_CARD)// РєР°СЂС‚Р° РїСЂРѕСЃСЂРѕС‡РµРЅР°, Р° РµРµ РµС‰Рµ РЅРµ РѕРїСЂРѕСЃРёР»Рё
      {
        time_card_present[idx]   = 0;
        Any_Card_Connect[idx]    = 0;
@@ -643,16 +643,16 @@ void Process_Wiegand(void)
      }  
    }// if  
   // ---------------------------------------------------------------------------
-   // --------------- TTL Клавиш -------------------------------------------------     
+   // --------------- TTL РљР»Р°РІРёС€ -------------------------------------------------     
    for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
    if (time_key_sequence_present[idx]) // 
    {
-     if ((GetTickCount()-time_key_sequence_present[idx])>TTL_KEY)// клавиатура просрочена, а еще не ввели ENTER
+     if ((GetTickCount()-time_key_sequence_present[idx])>TTL_KEY)// РєР»Р°РІРёР°С‚СѓСЂР° РїСЂРѕСЃСЂРѕС‡РµРЅР°, Р° РµС‰Рµ РЅРµ РІРІРµР»Рё ENTER
      {
-       time_key_sequence_present[idx] = 0;    // время обнулили
+       time_key_sequence_present[idx] = 0;    // РІСЂРµРјСЏ РѕР±РЅСѓР»РёР»Рё
        
-       wiegand_keyboard_digits_count[idx] = 0;// количество обнулили
-       wiegand_keyboard_calib_digits_count[idx] = 0; // количество калибровочное тоже
+       wiegand_keyboard_digits_count[idx] = 0;// РєРѕР»РёС‡РµСЃС‚РІРѕ РѕР±РЅСѓР»РёР»Рё
+       wiegand_keyboard_calib_digits_count[idx] = 0; // РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°Р»РёР±СЂРѕРІРѕС‡РЅРѕРµ С‚РѕР¶Рµ
          
        Polling_Reason.key_sequence[idx] = 0;  
        
@@ -679,7 +679,7 @@ unsigned char fase_success_calib_illumination[READER_CHANNELS] = {0,0};
 void Process_KEY_Calib(void)
 {
   
-  if (CAN_CALIB)// проверим тупо есть ли разрешение на калибровку (временное) - если нет - то и нафиг
+  if (CAN_CALIB)// РїСЂРѕРІРµСЂРёРј С‚СѓРїРѕ РµСЃС‚СЊ Р»Рё СЂР°Р·СЂРµС€РµРЅРёРµ РЅР° РєР°Р»РёР±СЂРѕРІРєСѓ (РІСЂРµРјРµРЅРЅРѕРµ) - РµСЃР»Рё РЅРµС‚ - С‚Рѕ Рё РЅР°С„РёРі
   for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
   if (need_keys_calib[idx])
   {  
@@ -705,7 +705,7 @@ void Process_KEY_Calib(void)
 
 
     Save_KeyPad_Calib(idx);
-    calib_restore_succesful[idx] = 1; // теперь можно пользоваться калибровками 
+    calib_restore_succesful[idx] = 1; // С‚РµРїРµСЂСЊ РјРѕР¶РЅРѕ РїРѕР»СЊР·РѕРІР°С‚СЊСЃСЏ РєР°Р»РёР±СЂРѕРІРєР°РјРё 
     
     // illumination 
     time_success_calib_illumination[idx] = GetTickCount();
@@ -717,21 +717,21 @@ void Process_KEY_Calib(void)
   
   // ---------------------------------------------------------------------------
   for (unsigned char idx = 0;idx < READER_CHANNELS; idx++)
-  if (time_success_calib_illumination[idx])// 0 - ничего не надо
+  if (time_success_calib_illumination[idx])// 0 - РЅРёС‡РµРіРѕ РЅРµ РЅР°РґРѕ
   if ((GetTickCount()-time_success_calib_illumination[idx])>LIMIT_TIME_SUCCESS_CALIB_ILLUMINATION)
   {
     time_success_calib_illumination[idx] = GetTickCount();
     
     switch (fase_success_calib_illumination[idx])
     {
-      case 0: case 2: case 4: case 6: case 8:  // вкл  
+      case 0: case 2: case 4: case 6: case 8:  // РІРєР»  
       case 10: case 12: case 14: case 16: case 18: 
       {
         if (!idx){BEEP1_ON();GREEN_LED1_ON();}
         else     {BEEP2_ON();GREEN_LED2_ON();} 
       }break;
       
-      case 1: case 3: case 5: case 7: case 9:// выкл
+      case 1: case 3: case 5: case 7: case 9:// РІС‹РєР»
       case 11: case 13: case 15: case 17: case 19:  
       {
         if (!idx){BEEP1_OFF();GREEN_LED1_OFF();}

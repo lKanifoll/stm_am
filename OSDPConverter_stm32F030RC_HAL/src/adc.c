@@ -6,7 +6,7 @@
 #define NUMBER_OF_ADC_CHANNEL 7
 
 
-// òàê äîãîâîðèëèñü
+// Ñ‚Ð°Ðº Ð´Ð¾Ð³Ð¾Ð²Ð¾Ñ€Ð¸Ð»Ð¸ÑÑŒ
 #define ADC_BUF_IND_AI8  0
 #define ADC_BUF_IND_AI10 1
 #define ADC_BUF_IND_AI11 2
@@ -39,24 +39,24 @@ void DisableADC(void);
 
 void Init_ADC(void)
 {
-  __HAL_RCC_ADC1_CLK_ENABLE();// ïðåäâêëþ÷åíèå, ÷òîá CR=0
+  __HAL_RCC_ADC1_CLK_ENABLE();// Ð¿Ñ€ÐµÐ´Ð²ÐºÐ»ÑŽÑ‡ÐµÐ½Ð¸Ðµ, Ñ‡Ñ‚Ð¾Ð± CR=0
  
     ADC1->CR = 0;
     
     CurrentChannel = 0; // Initializes the CurrentChannel 
     
-    // íîæêè
+    // Ð½Ð¾Ð¶ÐºÐ¸
     ConfigureGPIOforADC();
     
-    // CLK Enable (íî ìû òî çíàåì, ÷òî âûøå ìû óæå)
+    // CLK Enable (Ð½Ð¾ Ð¼Ñ‹ Ñ‚Ð¾ Ð·Ð½Ð°ÐµÐ¼, Ñ‡Ñ‚Ð¾ Ð²Ñ‹ÑˆÐµ Ð¼Ñ‹ ÑƒÐ¶Ðµ)
     SetClockForADC();
-    // òóò âåñü êîíôèã
+    // Ñ‚ÑƒÑ‚ Ð²ÐµÑÑŒ ÐºÐ¾Ð½Ñ„Ð¸Ð³
     ConfigureADC();
-    // ïðè âûêëþ÷åíîì ÀÖÏ ïðîèçâîäèì êàëèáðîâêó
+    // Ð¿Ñ€Ð¸ Ð²Ñ‹ÐºÐ»ÑŽÑ‡ÐµÐ½Ð¾Ð¼ ÐÐ¦ÐŸ Ð¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð´Ð¸Ð¼ ÐºÐ°Ð»Ð¸Ð±Ñ€Ð¾Ð²ÐºÑƒ
     CalibrateADC();
-    // âêëþ÷àåì ÀÖÏ
+    // Ð²ÐºÐ»ÑŽÑ‡Ð°ÐµÐ¼ ÐÐ¦ÐŸ
     EnableADC();
-    // Çàïóñêàåì êîíâåðñèþ (åñëè ÿ íè÷åãî íå ñëîìàë, òî îíà áåñêîíå÷íàÿ)    
+    // Ð—Ð°Ð¿ÑƒÑÐºÐ°ÐµÐ¼ ÐºÐ¾Ð½Ð²ÐµÑ€ÑÐ¸ÑŽ (ÐµÑÐ»Ð¸ Ñ Ð½Ð¸Ñ‡ÐµÐ³Ð¾ Ð½Ðµ ÑÐ»Ð¾Ð¼Ð°Ð», Ñ‚Ð¾ Ð¾Ð½Ð° Ð±ÐµÑÐºÐ¾Ð½ÐµÑ‡Ð½Ð°Ñ)    
     ADC1->CR |= ADC_CR_ADSTART; /* start the ADC conversions */
 
     
@@ -157,7 +157,7 @@ void ConfigureADC(void)
   // Wait conversion mode + Continuous mode + Scan sequence direction
   ADC1->CFGR1 |= ADC_CFGR1_WAIT | ADC_CFGR1_CONT ;//| ADC_CFGR1_SCANDIR; /* (2) */
   
-  // êàíàëû  - êîëè÷åñòâî NUMBER_OF_ADC_CHANNEL (ñàìè çàäàëè, èñõîäÿ èç ñõåìû)
+  // ÐºÐ°Ð½Ð°Ð»Ñ‹  - ÐºÐ¾Ð»Ð¸Ñ‡ÐµÑÑ‚Ð²Ð¾ NUMBER_OF_ADC_CHANNEL (ÑÐ°Ð¼Ð¸ Ð·Ð°Ð´Ð°Ð»Ð¸, Ð¸ÑÑ…Ð¾Ð´Ñ Ð¸Ð· ÑÑ…ÐµÐ¼Ñ‹)
   ADC1->CHSELR = ADC_CHSELR_CHSEL8  | ADC_CHSELR_CHSEL10 | ADC_CHSELR_CHSEL11 \
                | ADC_CHSELR_CHSEL12 | ADC_CHSELR_CHSEL13 | ADC_CHSELR_CHSEL14 \
                | ADC_CHSELR_CHSEL15;             /* (3) */
@@ -245,7 +245,7 @@ void ADC1_IRQHandler(void)
       {
       //  ADC_Array[CurrentChannel] = ADC1->DR; // Read data and clears EOC flag 
       //  CurrentChannel++;  // Increment the index on ADC_array         
-        __NOP(); // òóò ñòàâèòü áðåéêïîèíò
+        __NOP(); // Ñ‚ÑƒÑ‚ ÑÑ‚Ð°Ð²Ð¸Ñ‚ÑŒ Ð±Ñ€ÐµÐ¹ÐºÐ¿Ð¾Ð¸Ð½Ñ‚
         ADC_Array[CurrentChannel++] = ADC1->DR; 
       }
       if ((ADC1->ISR & ADC_ISR_EOSEQ) != 0)  // Check EOSEQ has triggered the IT

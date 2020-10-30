@@ -3,7 +3,7 @@
 #include "spi.h"
 #include "osdp_crc16.h"
 
-// 6 - Wiegand-48 и ниже
+// 6 - Wiegand-48 Рё РЅРёР¶Рµ
 #define MAX_CARD_NUMBER_BYTES_COUNT 6
 
 #define MAX_CARD_COUNT 1000UL
