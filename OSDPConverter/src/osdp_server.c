@@ -1,0 +1,1400 @@
+// -----------------------------------------------------------------------------
+//                          OSDP Server
+// -----------------------------------------------------------------------------
+#include "osdp_server.h"
+#include "osdp_crc16.h"
+#include "osdp_checksum.h"
+#include "osdp_global.h"
+#include "variables.h"
+#include "serial.h"
+#include "uart.h"
+#include "system.h"
+#include "osdp_executor.h"
+#include <string.h>
+#include "flash.h"
+#include "autonomous.h"
+
+
+
+
+
+// stat
+//DWORD server_osdp_tx = 0;
+//DWORD server_osdp_rx = 0;
+//DWORD server_osdp_err  = 0;
+
+
+		
+// predefinitions		
+BYTE server_OSDP_CheckPacket(BYTE* buf, WORD* buflng);
+void ProcessPDU(BYTE* buf, WORD* buflng);
+void ADD_CRC16(BYTE* buf, WORD lng);
+
+void server_osdp_ACK(BYTE* buf, WORD* lng);
+void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng);
+void server_osdp_RAW(BYTE* buf, WORD* lng);
+void server_osdp_KEYPAD(BYTE* buf, WORD* lng);
+void server_osdp_PDID(BYTE* buf, WORD* lng);
+void server_osdp_PDCAP(BYTE* buf, WORD* lng);
+void server_osdp_LSTATR(BYTE* buf, WORD* lng);
+void server_osdp_ISTATR(BYTE* buf, WORD* lng);
+void server_osdp_OSTATR(BYTE* buf, WORD* lng);
+void server_osdp_RSTATR(BYTE* buf, WORD* lng);
+void server_osdp_COM(BYTE* buf, WORD* lng);
+
+void osdp_Executor(BYTE* buf, WORD lng);
+
+BYTE server_osdp_MFG(BYTE* buf, WORD lng);
+void server_osdp_MFGREP(BYTE* buf, WORD* lng);       
+       
+	   
+	   
+TPolling_Reason Polling_Reason;
+
+	   
+
+TIstatr Istatr;// буфер di  
+TIstatr back_Istatr;// back буфер di  
+
+
+TIstatr toOSDP_Istatr;// back буфер di  
+unsigned long time_Istatr[COUNT_DI] = {0,0,0,0,0,0};
+
+BYTE OSDP_LOCAL_ADDR=0;
+BYTE SERVER_SQN=0;
+
+#define OSDP_BUF_SIZE 256
+
+//BYTE   g_OSDPBuf[OSDP_BUF_SIZE];
+BYTE*   g_OSDPBuf3;
+BYTE*   g_OSDPBuf4;
+
+
+WORD  g_OSDPBufCNT3;
+WORD  g_OSDPBufCNT4;
+
+BYTE buf_ptr = 0;
+//------------------------------------------------------------------------------
+
+
+
+unsigned long Poll_Counter[RS485_CHANNELS] = {0,0};
+
+
+
+
+// ------------------ FOR EXECUTOR -------------------------------
+BYTE need_out[READER_CHANNELS] = {0,0}; // не используем по сути
+//BYTE need_led = 0;
+BYTE need_led_temp[READER_CHANNELS] = {0,0};
+BYTE need_buzzer[READER_CHANNELS] = {0,0};// не используем по сути
+BYTE need_datetime = 0;
+BYTE need_baudrate = 0;
+//[RS485CHANNELS] = {0,0};
+BYTE need_bootloader = 0;
+BYTE need_serial = 0; 
+
+BYTE need_AI = 0;
+
+BYTE need_first_AI = 0;
+BYTE need_first_DI = 0;
+
+// -----------------------
+
+
+
+
+
+
+TDateTime DateTime;
+
+TBuzzerSettings BuzzerSettings[READER_CHANNELS];
+
+TLEDSettings LEDSettings[READER_CHANNELS];
+
+TOUTSettings OUTSettings[READER_CHANNELS];
+
+
+TOUTPERMSettings OUTPERMSettings[READER_CHANNELS] = {PERM_SETTINGS_OFF, PERM_SETTINGS_OFF};
+
+
+unsigned char detect_buf =0;//
+
+#pragma pack(push,1) 
+typedef struct
+{
+	BYTE som;
+	BYTE addr;
+	WORD lng;
+	BYTE ctrl;
+	BYTE cmd;
+} THeaderRX;
+#pragma pack(pop)
+
+THeaderRX HeaderRX;
+
+
+#define OSDP_BASE_NUM_CODE   0x30
+#define OSDP_ENTER_NUM_CODE  0x0D
+#define OSDP_ESCAPE_NUM_CODE 0x7F
+
+
+unsigned char Wiegand2OSDP_Key_Converter(unsigned char key)
+{
+  unsigned char res = 0;
+  
+
+
+
+  switch (key)
+  {
+    case BCD_KEY_0: case BCD_KEY_1: case BCD_KEY_2: 
+    case BCD_KEY_3: case BCD_KEY_4: case BCD_KEY_5: 
+    case BCD_KEY_6: case BCD_KEY_7: case BCD_KEY_8: 
+    case BCD_KEY_9: res = OSDP_BASE_NUM_CODE + key;   break;
+    case BCD_KEY_ESCAPE : res = OSDP_ESCAPE_NUM_CODE; break;
+    case BCD_KEY_ENTER  : res = OSDP_ENTER_NUM_CODE;  break;
+    
+    /*
+    case KEY_A    : res = 0x41; break;
+    case KEY_F1   : res = 0x41; break;
+    case KEY_B    : res = 0x42; break;
+    case KEY_F2   : res = 0x42; break;
+    case KEY_C    : res = 0x43; break;
+    case KEY_F3   : res = 0x43; break;
+    case KEY_D    : res = 0x44; break;
+    case KEY_F4   : res = 0x44; break;
+    case KEY_F1F2 : res = 0x45; break;
+    case KEY_F2F3 : res = 0x46; break;
+    case KEY_F3F4 : res = 0x47; break;
+    case KEY_F1F4 : res = 0x48; break;
+    */
+    
+    
+
+    default: break;    
+  
+  }// switch
+
+  return res;
+
+}
+
+
+
+void Init_Process_OSDP(void)
+{
+  for (unsigned char iii=0; iii<READER_CHANNELS; iii++)
+  { 
+    Polling_Reason.card[iii] = 0;
+    Polling_Reason.key_sequence[iii] = 0;
+    
+    Polling_Reason.relay_onoff[iii] = 0;
+    
+  }
+  
+  Polling_Reason.ai = 0;
+
+  Polling_Reason.tamper = 0;
+  Polling_Reason.tamper_state = TAMPER_STATE_OFF;
+  
+  Polling_Reason.relay = 0;
+  
+  
+  
+  
+  
+  Polling_Reason.power = 0;
+
+  Polling_Reason.power_state = POWER_STATE_NORMAL;
+  
+  Polling_Reason.power_off_was_send = 0;
+  Polling_Reason.power_on_was_send = 1;  // чтобы вначале не посылал в POLL 
+  
+  
+}
+
+
+
+
+
+//------------------------------------------------------------------------------
+void Process_OSDP(BYTE* buf, WORD* buflng)
+{
+  WORD crc16;
+  unsigned short limitlng;
+   
+  
+//  if ( /*(Wait_MB_packet(0))*/ (RX_Data.rx_last_time < xTaskGetTickCount()) &&  (RX_Data.rx_counter > 7) )             // считаем пакет пойманным
+//  if (Mb_SRV_RX(250))
+  {
+      
+      ////USART_ITConfig(USART1, USART_IT_RXNE, DISABLE);             // запрещаем прерывание
+     
+      //memcpy((void *)g_OSDPBuf, (void *)RX_Data.rx_buffer, RX_Data.rx_counter);
+      //g_OSDPCnt = RX_Data.rx_counter;
+      
+      //RX_Data.rx_counter = 0;
+
+      //RX_Data.rx_last_time = 0;
+      
+	  //memset((void*)&RX_Data, 0, sizeof(rx_data_drv_t));
+      
+      ////USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);              // разрешаем прерывание
+      
+	  
+	  // по стандарту 
+	  //The transmitting device shall drive the line to a marking state for a minimum of 1 character time 
+      // before starting to send the first character of a message. (This can be achieved by sending a character 
+      // with all bits set to '1'.)
+    
+    
+    if (buf == Rx3Buf){detect_buf = 0;}           
+    if (buf == Rx4Buf){detect_buf = 1;}  
+    
+    
+    limitlng = *buflng;
+    buf_ptr = 0;
+    while ((buf[buf_ptr] == 0xFF)&&(limitlng))
+    {
+      if (buf_ptr == 0xFF) break;
+      buf_ptr++;
+      limitlng--;
+    }  
+	  
+      if (server_OSDP_CheckPacket(buf,buflng))                                          // Если CRC16 совпало - обрабатываем
+      {
+          if ((HeaderRX.addr != OSDP_LOCAL_ADDR) || (HeaderRX.addr == OSDP_BROADCAST_ADDR))
+             *buflng = 0;                                     // ничего не отвечаем
+          else
+          {
+                        
+            if (buf == Rx3Buf){LED_LINK1_ON(); Time_RS485_LED1 = good_packet_rx3_last_time = GetTickCount();}
+            if (buf == Rx4Buf){LED_LINK2_ON(); Time_RS485_LED2 = good_packet_rx4_last_time = GetTickCount();}
+            
+            ////server_osdp_rx++;                                         // получили пакет
+            
+            
+            
+            
+	    *buflng = HeaderRX.lng;
+			
+			// Header уже заполнен
+            ProcessPDU(buf,buflng);     // обработка запроса и формирование ответа //  Process an incoming request, report or notification PDU
+          }
+            
+      }
+      else                                                        // не прошло проверку
+      {
+
+          *buflng = 0;
+		  // ответим osdp_NAK а возможно и не нак, а просто не ответим
+		  
+		  //mbexc_ILLEGAL_FUNCTION;
+      }
+      
+      
+      if (*buflng)     
+      {
+        ////server_osdp_tx++;                                             // статистика    
+        
+        crc16 = Calc_CRC16_OSDP(buf, *buflng-2);
+	    buf[*buflng-2] = LOBYTE(crc16);
+	    buf[*buflng-1] = HIBYTE(crc16);
+        
+        // *********************************************************************
+        // ЖЕЛЕЗЯЧНАЯ ЧАСТЬ - не протокольная    
+        //Send_TX_packet(g_OSDPBuf, g_OSDPBufCNT); // ответить клиенту
+        
+        ///RxBufptr = 0;    
+        ///UART3_Send(buf,*buflng);
+       
+        if (buf == Rx3Buf){Rx3Bufptr = 0;UART3_Send(buf,*buflng);}           
+        if (buf == Rx4Buf){Rx4Bufptr = 0;UART4_Send(buf,*buflng);}           
+   
+        // *********************************************************************    
+      }
+  }// если пришло
+  
+//  if (TX_Data.tx_counter == 0) //если передать нечего то ногу на передачу опускаем
+//  {
+//    vTaskDelay(10);
+//    GPIO_ResetBits(GPIOA, GPIO_Pin_12);         // опускаем ногу на передачу
+//  }
+}
+//------------------------------------------------------------------------------
+          
+          
+//------------------------------------------------------------------------------
+BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
+{
+	WORD crc;
+	if (*buflng<7)//STAT недостаточная длина для нормального пакета
+        {             
+          LED_ERROR_ON();                 // включим ОШИБКУ  
+          Time_Error_LED = GetTickCount();// время зафиксируем
+          ////server_osdp_err++;              // статистика
+          return 0;
+        }  
+          
+	if (buf[buf_ptr] != SOM) // не OSDP-посылка
+        {             
+          LED_ERROR_ON();                 // включим ОШИБКУ  
+          Time_Error_LED = GetTickCount();// время зафиксируем
+          ////server_osdp_err++;              // статистика
+          return 0;
+        }  
+	
+	crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng-2-buf_ptr));
+        
+	if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1])) // плохая CRC
+        {       
+          if (buf[buf_ptr+1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
+          {  
+            LED_ERROR_ON();                 // включим ОШИБКУ  
+            Time_Error_LED = GetTickCount();// время зафиксируем
+            ////server_osdp_err++;              // статистика
+          }
+          return 0;
+        }  
+	
+	HeaderRX.som  = buf[buf_ptr];
+	HeaderRX.addr = buf[buf_ptr + 1];
+	HeaderRX.lng  = buf[buf_ptr + 2] + (buf[buf_ptr + 3] << 8);
+	HeaderRX.ctrl = buf[buf_ptr + 4];
+	HeaderRX.cmd  = buf[buf_ptr + 5];
+	
+	
+	*buflng -= (2+buf_ptr); //CRC для обработки не нужна
+	return 1;
+}
+//------------------------------------------------------------------------------
+
+
+
+//- Обработка запроса и формирование ответа  -----------------------------------
+void ProcessPDU(BYTE* buf, WORD* buflng)
+{
+  switch(HeaderRX.cmd)
+  {
+    case osdp_POLL:  
+      
+              Poll_Counter[detect_buf]++;
+
+              if (Polling_Reason.power) {server_osdp_LSTATR(buf, buflng);Polling_Reason.power=0;break;}
+      
+              if (Polling_Reason.card[0]) {server_osdp_RAW(buf, buflng);Polling_Reason.card[0]=0;break;}
+              
+              if (Polling_Reason.card[1]) {server_osdp_RAW(buf, buflng);Polling_Reason.card[1]=0;break;}
+
+              if (Polling_Reason.key_sequence[0]) {server_osdp_KEYPAD(buf, buflng);Polling_Reason.key_sequence[0]=0;break;}
+              
+              if (Polling_Reason.key_sequence[1]) {server_osdp_KEYPAD(buf, buflng);Polling_Reason.key_sequence[1]=0;break;}
+              
+              if (Polling_Reason.ai) {server_osdp_ISTATR(buf, buflng);Polling_Reason.ai=0;break;}
+              
+              if (Polling_Reason.tamper) {server_osdp_LSTATR(buf, buflng);Polling_Reason.tamper=0;break;}
+              
+              if (Polling_Reason.relay) {server_osdp_OSTATR(buf, buflng);Polling_Reason.relay=0;break;}
+
+              
+              // если до этого ничего не сделали - то отвечаем ACK 
+                             
+              server_osdp_ACK(buf, buflng);
+              
+              
+              break;
+			
+    case osdp_ID:     server_osdp_PDID(buf, buflng);
+        break;
+    case osdp_CAP:    server_osdp_PDCAP(buf, buflng);
+        break;
+//    case osdp_DIAG: server_osdp_(g_OSDPBuf, &g_OSDPBufCNT);
+//        break;
+    case osdp_LSTAT:  server_osdp_LSTATR(buf, buflng);
+        break;
+    case osdp_ISTAT:  server_osdp_ISTATR(buf, buflng);
+        break;
+    case osdp_OSTAT:  server_osdp_OSTATR(buf, buflng);
+        break;
+    case osdp_RSTAT:  server_osdp_RSTATR(buf, buflng);
+        break;
+    case osdp_OUT:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_OSTATR(buf, buflng);
+        break;
+    case osdp_LED:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(buf, buflng);
+        break;
+    case osdp_BUZ:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(buf, buflng);
+        break;
+    case osdp_TDSET:  osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(buf, buflng);
+        break;
+    case osdp_COMSET: osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_COM(buf, buflng);
+        break;
+        
+    case osdp_MFG:    if (server_osdp_MFG(&buf[buf_ptr], *buflng)) server_osdp_MFGREP(buf, buflng);else server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
+        break;
+        
+    case CUSTOM_osdp_BOOTLOADER:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
+	    break;
+            
+    case CUSTOM_osdp_SERIAL:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
+	    break;
+            
+    //case osdp_MFG:break;        
+            
+            
+  default: server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
+		break;
+  }
+  
+  ADD_CRC16(buf, *buflng);
+}
+//------------------------------------------------------------------------------
+
+
+
+// ---------------------------- ADDCRC -------------
+void ADD_CRC16(BYTE* buf, WORD lng)
+{
+  WORD crc16; 
+	
+  crc16 = Calc_CRC16_OSDP(buf, lng - 2);
+	
+  buf[lng - 2] = LOBYTE(crc16);
+  buf[lng - 1] = HIBYTE(crc16);
+	
+}
+// -------------------------------------------------
+
+
+
+// ----------------------------------
+//              ACK
+// ----------------------------------
+void server_osdp_ACK(BYTE* buf, WORD* lng)
+{
+    
+	*lng = 0x08;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_ACK;
+	
+}
+// ----------------------------------
+
+
+// ----------------------------------
+//              NAK
+// ----------------------------------
+void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng)
+{
+    
+	*lng = 0x09;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_NAK;
+	buf[6] = reason;
+	
+}
+// ----------------------------------
+
+// ----------------------------------
+//              RAW
+// ----------------------------------
+void server_osdp_RAW(BYTE* buf, WORD* lng)
+{
+  unsigned short addlen = 0;
+  unsigned char Frmt = 0;
+  unsigned char tmp = 0;
+  unsigned char jjj = 0;
+  unsigned char if_less_8;// длина данных
+  
+  
+        for (unsigned char idx = 0; idx < READER_CHANNELS; idx++)
+        if (Polling_Reason.card[idx])
+        {
+          //if (Be_Raw[idx]) 
+          {Frmt = 1;addlen = back_card_array_length[idx];} 
+          //else             {Frmt = 0;addlen = back_card_array_length[idx]-ODD_BITS_COUNT;}
+          
+         
+          
+          buf[6] = idx;// reader number          
+          buf[7] = Frmt;// RAW / Wiegand
+  	  buf[8] = LOBYTE(addlen);	
+	  buf[9] = HIBYTE(addlen);
+          
+          
+          if (back_card_array_length[idx]>=8) if_less_8 = 8-1; else  if_less_8 = back_card_array_length[idx]-1;
+          //if (Be_Raw[idx])
+          { 
+            addlen = back_card_array_length[idx]/8+ ((back_card_array_length[idx] % 8)?1:0);
+            tmp = 0; jjj = 10;
+            for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
+            { 
+              if ((iii)&&(!(iii%8))) {buf[jjj] = tmp; tmp = 0; jjj++; }
+              if (back_card_array_channel[idx][iii]) tmp|=(1 << (if_less_8-(iii%8)));
+              
+            }
+            // тут надо безусловно присвоить байт!!!!! 17.10.2019
+            //if (back_card_array_length[idx]%8) 
+            buf[jjj] = tmp;
+          }
+          /*
+          else// не сыро
+          {
+            addlen = back_card_array_length[idx]/8;
+            
+            for (unsigned char iii = 0; iii < addlen; iii++)
+              buf[10+iii] = Card[idx][iii];// забираем из распознанного массива
+          
+          }  
+          */
+          //////////////Polling_Reason.card[idx] = 0;
+          break;// если есть по одному из каналов, то другой потом (приоритет у первого , ну по коду :) ) 
+        }  
+        
+
+	*lng = 0x08 + 4 + addlen;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_RAW;
+
+	
+}
+// ----------------------------------
+
+
+
+
+// ----------------------------------
+//              KEYPAD
+// ----------------------------------
+void server_osdp_KEYPAD(BYTE* buf, WORD* lng)
+{
+  unsigned short addlen = 0;
+  
+  
+       
+  
+        for (unsigned char idx = 0; idx < READER_CHANNELS; idx++)
+        if (Polling_Reason.key_sequence[idx])
+        {
+          
+          addlen =  wiegand_keyboard_digits_count[idx];
+          
+          buf[6] = idx;// reader number          
+          buf[7] = addlen;
+          for (unsigned char jjj = 0; jjj < wiegand_keyboard_digits_count[idx]; jjj++)  
+          buf[8+jjj] =  Wiegand2OSDP_Key_Converter(wiegand_keyboard_sequence_data[idx][jjj]);
+          
+          
+          
+          // обнуляем тут чтобы не накапливать
+          wiegand_keyboard_digits_count[idx] = 0;
+          
+        }  
+
+	*lng = 0x08 + 2 + addlen;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_KEYPAD;
+
+	
+}
+// ----------------------------------
+
+
+
+
+
+
+
+
+// ----------------------------------
+//              PDID
+// ----------------------------------
+void server_osdp_PDID(BYTE* buf, WORD* lng)
+{
+
+	*lng = 0x14;	
+	
+	buf[0]  = SOM;
+	buf[1]  = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2]  = LOBYTE(*lng);	
+	buf[3]  = HIBYTE(*lng);	
+	buf[4]  = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5]  = osdp_PDID;
+	buf[6]  = VENDOR & 0x000000FF;
+	buf[7]  = (VENDOR & 0x0000FF00) >> 8;
+	buf[8]  = (VENDOR & 0x00FF0000) >> 16;
+	buf[9]  = MODEL_NUMBER;
+	buf[10] = MODEL_VERSION;
+	buf[11] = (SERIAL_NUMBER & 0x000000FF);
+	buf[12] = (SERIAL_NUMBER & 0x0000FF00) >> 8;
+	buf[13] = (SERIAL_NUMBER & 0x00FF0000) >> 16;
+	buf[14] = (SERIAL_NUMBER & 0xFF000000) >> 24;
+	buf[15] = PROGRAM_VERSION_MAJOR;
+	buf[16] = PROGRAM_VERSION_MINOR;
+	buf[17] = PROGRAM_VERSION_BUILD;
+	
+}
+// ----------------------------------
+
+// ----------------------------------
+//              PDCAP
+// ----------------------------------
+void server_osdp_PDCAP(BYTE* buf, WORD* lng)
+{
+#define FUNCTION_PDCAP_INPUTS  1
+#define FUNCTION_PDCAP_OUTPUTS 2
+#define FUNCTION_PDCAP_READERS 13  
+
+#define LEVEL_OF_COMPLIANCE_INPUTS  1 
+#define LEVEL_OF_COMPLIANCE_OUTPUTS 1 
+#define LEVEL_OF_COMPLIANCE_READERS 1   
+  
+#define COUNT_OF_INPUTS  6
+#define COUNT_OF_OUTPUTS RELAY_CHANNELS
+#define COUNT_OF_READERS READER_CHANNELS
+ 
+  
+  
+
+	*lng = 0x08 + 3*3;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_PDCAP;
+
+        buf[6] = FUNCTION_PDCAP_INPUTS;
+        buf[7] = LEVEL_OF_COMPLIANCE_INPUTS;
+        buf[8] = COUNT_OF_INPUTS;
+        
+        buf[9]  = FUNCTION_PDCAP_OUTPUTS;
+        buf[10] = LEVEL_OF_COMPLIANCE_OUTPUTS;
+        buf[11] = COUNT_OF_OUTPUTS;
+
+        buf[12] = FUNCTION_PDCAP_READERS;
+        buf[13] = LEVEL_OF_COMPLIANCE_READERS;
+        buf[14] = COUNT_OF_READERS;
+        
+        
+  /////server_osdp_ACK(buf,lng);	
+	
+}
+// ----------------------------------
+
+
+// ----------------------------------
+//              LSTATR
+// ----------------------------------
+void server_osdp_LSTATR(BYTE* buf, WORD* lng)
+{
+
+        unsigned char tmp_tamper_state;
+        unsigned char tmp_power_state;
+        
+        // если вошли по условию, что tamper включился
+        if (Polling_Reason.tamper)
+        {
+          tmp_tamper_state = Polling_Reason.tamper_state; 
+          Polling_Reason.tamper = 0; // если была 1 - то правильно , что сбросили
+        }  
+        else tmp_tamper_state = TAMPER();// иначе просто тампер прочитаем оперативно
+  
+        // если вошли по условию, что power включился
+        if (Polling_Reason.power)
+        {
+          tmp_power_state = Polling_Reason.power_state; 
+          Polling_Reason.power = 0; // если была 1 - то правильно , что сбросили
+        }  
+        else tmp_power_state = LowPower();// иначе просто power прочитаем оперативно
+        
+        
+        
+  
+	*lng = 0x08 + 2;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_LSTATR;
+
+        if (tmp_tamper_state) buf[6] = 0x01;
+        else                  buf[6] = 0x00;    
+        
+        if (tmp_power_state == POWER_STATE_FAILURE) buf[7] = POWER_STATE_FAILURE;  
+        else                                        buf[7] = POWER_STATE_NORMAL; 
+        
+        
+        
+        
+        
+  // server_osdp_ACK(buf,lng);	
+
+	
+}
+// ----------------------------------
+
+// ----------------------------------
+//              ISTATR
+// ----------------------------------
+void server_osdp_ISTATR(BYTE* buf, WORD* lng)
+{
+        TIstatr* tmp;
+  
+        if (Polling_Reason.ai) {tmp = &toOSDP_Istatr;} else {tmp = &Istatr;}
+  
+  
+	*lng = 0x08 + COUNT_DI;		
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_ISTATR;
+        
+        
+        for (unsigned char iii = 0; iii<COUNT_DI; iii++)        
+        {
+          buf[6 + iii] = tmp->di[iii];
+        }  
+        
+
+
+  //server_osdp_ACK(buf,lng);	
+	
+}
+// ----------------------------------
+
+// ----------------------------------
+//              OSTATR
+// ----------------------------------
+void server_osdp_OSTATR(BYTE* buf, WORD* lng)
+{
+
+	*lng = 0x0A;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_OSTATR;
+         
+        buf[6] = Polling_Reason.relay_onoff[0];
+        buf[7] = Polling_Reason.relay_onoff[1];
+	
+  
+  ////server_osdp_ACK(buf,lng);	
+
+}
+// ----------------------------------
+
+
+// ----------------------------------
+//              RSTATR
+// ----------------------------------
+void server_osdp_RSTATR(BYTE* buf, WORD* lng)
+{
+#define READER_TAMPER_NOT_CONNECTED 0x01
+  
+	*lng = 0x0A;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+        buf[5] = osdp_RSTATR;
+        buf[6] = READER_TAMPER_NOT_CONNECTED;
+        buf[7] = READER_TAMPER_NOT_CONNECTED;
+
+ 
+  ////server_osdp_ACK(buf,lng);	
+	
+}
+// ----------------------------------
+
+// ----------------------------------
+//              COM
+// ----------------------------------
+void server_osdp_COM(BYTE* buf, WORD* lng)
+{
+  unsigned long tmpBr;
+  unsigned char tmpAdr;
+   
+        tmpBr = New_BaudRate; tmpAdr =OSDP_LOCAL_ADDR;
+        
+  
+  
+	*lng = 0x08 + 0x05;	
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);	
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5] = osdp_COM;
+        buf[6] = tmpAdr ; // адрес не меняем - это канал
+	buf[7] =  (tmpBr & 0x000000FF); 
+	buf[8] =  (tmpBr & 0x0000FF00) >> 8;
+	buf[9] =  (tmpBr & 0x00FF0000) >> 16;
+	buf[10] = (tmpBr & 0xFF000000) >> 24; 
+	
+	
+}
+// ----------------------------------
+
+
+
+
+// ----------------------------------
+//         Исполнение команд
+// ----------------------------------
+void osdp_Executor(BYTE* buf, WORD lng)
+{
+  unsigned char rnum=0;
+  unsigned char mode = 0;
+  unsigned short timer = 0;
+    
+  switch (HeaderRX.cmd)
+  {
+	case osdp_OUT:   
+          
+                         rnum = buf[6];
+                         if (rnum < RELAY_CHANNELS)
+                         {  
+                           OUTSettings[rnum].Output_Number = rnum;
+                           mode  = buf[7];
+                           timer = (WORD)buf[8] +((WORD)buf[9] << 8);
+                           
+                                                    
+                           
+                           //сценарий 1 (включаем постоянное управление выходами)
+                           // время обнуляем
+                           if (CTRL_CODE_PERM_OFF_TIME_ABORT  == mode) 
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);out_temp_time[rnum] = 0;} 
+                           if (CTRL_CODE_PERM_ON_TIME_ABORT   == mode) 
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); out_temp_time[rnum] = 0;}
+                           
+                           // сценарий 2 (Изменяем PERM состояние в памяти, но РЕЛЕ включаем/отключаем только если timer не 0 , иначе ждем - скорее всего отрабатывает сценарий 3)            
+                           // время не трогаем
+                           if (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);}} 
+                           if (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)  
+                              {OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; if (!out_temp_time[rnum]){OUTSettings[rnum].Control_Code = mode;RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1);}}
+
+                           // сценарий 3 (включаем временное управление выходами, после переходим в EXECUTOR на запомненное состояние PERM)
+                           // время устанавливаем
+                           if (CTRL_CODE_TEMP_ON_RESUME_PERM  == mode)  
+                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); out_temp_time[rnum] = GetTickCount();}
+                           if (CTRL_CODE_TEMP_OFF_RESUME_PERM == mode)  
+                              {RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);out_temp_time[rnum] = GetTickCount();}
+
+                           
+                           
+                           // кроме второго сценария все 
+                           if (!(
+                                 (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)||     
+                                 (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)
+                              ) )  
+                           {  
+                             OUTSettings[rnum].Control_Code = mode;
+                             OUTSettings[rnum].Timer = timer;
+                           }  
+                           
+                           
+                           
+                          
+                           
+                             
+                           need_out[rnum] = 1;
+                           
+                         }// READER_CHANNELS  
+        
+                         
+                         break;
+	case osdp_LED:   
+	                 rnum = buf[6];
+                         if (rnum < READER_CHANNELS)
+                         {  
+			   LEDSettings[rnum].Reader_Number = buf[6];	
+			   LEDSettings[rnum].LED_Number = buf[7];
+					 
+			   LEDSettings[rnum].Temp_Control_Code = buf[8];
+                           if (LEDSettings[rnum].Temp_Control_Code)// если не NOP то меняем
+                           {  
+                             LEDSettings[rnum].Temp_Time_ON = buf[9];
+			     LEDSettings[rnum].Temp_Time_OFF = buf[10];
+			     LEDSettings[rnum].Temp_Color_ON = buf[11];
+			     LEDSettings[rnum].Temp_Color_OFF = buf[12];
+			     LEDSettings[rnum].Temp_Timer = (WORD)buf[13] +((WORD)buf[14] << 8);
+                             if (LEDSettings[rnum].Temp_Control_Code == TEMP_CONTROL_CODE_ONLY_PERM)   need_led_temp[rnum] = 0;
+                             if (LEDSettings[rnum].Temp_Control_Code == TEMP_CONTROL_CODE_TEMP_TIMER) 
+                             {
+                               need_led_temp[rnum] = 1;
+                               led_temp_time[rnum] = GetTickCount();
+                               led_time[rnum] = GetTickCount();
+                               led_fase[rnum] = 0;
+                               led_time_limit[rnum] = 1;
+                               
+                             }
+                             
+                           }
+			   LEDSettings[rnum].Perm_Control_Code = buf[15];
+                           if (LEDSettings[rnum].Perm_Control_Code)// если не NOP то меняем
+                           {  
+			     LEDSettings[rnum].Perm_Time_ON = buf[16];
+			     LEDSettings[rnum].Perm_Time_OFF = buf[17];
+			     LEDSettings[rnum].Perm_Color_ON = buf[18];
+			     LEDSettings[rnum].Perm_Color_OFF = buf[19];
+                             
+                             led_time[rnum] = GetTickCount();
+                             led_fase[rnum] = 0;
+                             led_time_limit[rnum] = 1;
+                             
+                           }
+                           
+                           //need_led = rnum + 1;
+                           
+                           
+                           
+                         }
+			 		 
+			 break;
+	case osdp_BUZ:   
+	                 rnum = buf[6];
+                         if (rnum < READER_CHANNELS)
+                         {  
+			   BuzzerSettings[rnum].Reader_Number 	= buf[6];	
+			   BuzzerSettings[rnum].Tone 		= buf[7];
+			   BuzzerSettings[rnum].Time_ON 	= buf[8];
+			   BuzzerSettings[rnum].Time_OFF	= buf[9];
+			   BuzzerSettings[rnum].Count 		= buf[10];
+                         
+                           
+                           if (!BuzzerSettings[rnum].Count) BuzzerSettings[rnum].Count = 0xFFFFFFFF;
+                           
+                           
+                           need_buzzer[rnum] = 1;
+                           buz_time[rnum] = GetTickCount();
+                           buz_fase[rnum] = 0;
+                           buz_time_limit[rnum] = 0;
+                         }
+                         
+                         break;
+                         
+	case osdp_TDSET: need_datetime = 1;
+					 DateTime.Year 	 = (WORD)buf[6] + ((WORD)buf[7] << 8);
+					 DateTime.Month  = buf[9];
+					 DateTime.Day 	 = buf[10];
+					 DateTime.Hour 	 = buf[11];
+					 DateTime.Minute = buf[12];
+					 DateTime.Second = buf[13];
+					 break;
+	case osdp_COMSET:
+        { 
+                     unsigned long br;
+                     //unsigned char ch;
+	             //OSDP_LOCAL_ADDR = buf[6]; // запрещаем редактировать адрес - у нас есть DIP-переключатели
+                     //ch = buf[6];
+                     
+                     br= (DWORD)buf[7] + ((DWORD)buf[8] << 8) + ((DWORD)buf[9] << 16) + ((DWORD)buf[10] << 24);
+                     
+                     if (!(
+                           (BAUDRATE9600   == br) ||
+                           (BAUDRATE19200  == br) ||
+                           (BAUDRATE38400  == br) ||
+                           (BAUDRATE57600  == br) ||
+                           (BAUDRATE115200 == br)
+                         ))
+                         return;
+                     
+                     // при смене скорости  - меняем скорость на обоих портах
+                     ///if (ch<RS485CHANNELS)
+                     {
+                       //need_baudrate[ch] = 1;	                    
+                       need_baudrate = 1;	                    
+		       New_BaudRate  = br;
+                     }
+		     break;
+        }
+        
+        
+        case CUSTOM_osdp_BOOTLOADER:
+	                 need_bootloader = 1; 
+                         
+	                 break;
+
+                         
+                         
+
+                         
+        case CUSTOM_osdp_SERIAL:
+	                 need_serial = 1; 
+                         
+                         unsigned long tmp;
+                         
+                         memcpy((void*)&tmp,(void*)&buf[6],sizeof(unsigned long));
+                         
+                         SERIAL_NUMBER = tmp;
+                         
+	                 break;
+                         
+                         
+                         
+					 
+  }  
+	
+}
+// ----------------------------------
+
+
+unsigned char mfg_Command_ID = 0; // для мануфактурер специваед   
+unsigned char mfg_rnum = 0;
+unsigned long mfg_vendor_id = 0;
+
+
+void server_osdp_MFGREP(BYTE* buf, WORD* lng)
+{
+    unsigned short addlen = 0;
+         
+          
+    switch (mfg_Command_ID)// Command_ID уже подготовили в запросе и VENDOR проверили
+    {
+      case osdp_MFG_Command_ID_Read_KeyCalib:
+      {  
+        unsigned char offs = 11; 
+    
+        addlen = 1 + KEY_COUNT + 1;// num + 12calibkey + bits_length
+        buf[10] = mfg_rnum; // reader num
+        if (mfg_rnum < READER_CHANNELS)
+        {  
+          // 123456789*0#     
+          
+          
+          if (calib_restore_succesful[mfg_rnum])
+          {  
+            buf[offs+0] = KeyPadCalib[mfg_rnum].key[1];
+            buf[offs+1] = KeyPadCalib[mfg_rnum].key[2];
+            buf[offs+2] = KeyPadCalib[mfg_rnum].key[3];
+            buf[offs+3] = KeyPadCalib[mfg_rnum].key[4];
+            buf[offs+4] = KeyPadCalib[mfg_rnum].key[5];
+            buf[offs+5] = KeyPadCalib[mfg_rnum].key[6];
+            buf[offs+6] = KeyPadCalib[mfg_rnum].key[7];
+            buf[offs+7] = KeyPadCalib[mfg_rnum].key[8];
+            buf[offs+8] = KeyPadCalib[mfg_rnum].key[9];
+    
+            buf[offs+9] = KeyPadCalib[mfg_rnum].key[10];      // "*"
+            buf[offs+10] = KeyPadCalib[mfg_rnum].key[0];     // "0"
+            buf[offs+11] = KeyPadCalib[mfg_rnum].key[11];     // "#" 
+
+            buf[offs+12] = KeyPadCalib[mfg_rnum].bits_length;
+
+          }// calib_restore_succesful
+          else
+          {
+            buf[offs+0] = BCD_KEY_1;
+            buf[offs+1] = BCD_KEY_2;
+            buf[offs+2] = BCD_KEY_3;
+            buf[offs+3] = BCD_KEY_4;
+            buf[offs+4] = BCD_KEY_5;
+            buf[offs+5] = BCD_KEY_6;
+            buf[offs+6] = BCD_KEY_7;
+            buf[offs+7] = BCD_KEY_8;
+            buf[offs+8] = BCD_KEY_9;
+    
+            buf[offs+9]  = BCD_KEY_ESCAPE;    // "*"
+            buf[offs+10] = BCD_KEY_0;         // "0"
+            buf[offs+11] = BCD_KEY_ENTER;     // "#" 
+
+            buf[offs+12] = LIMIT_KEYBOARD_DETECTING_LO_8;
+          }//  
+          
+           
+        }// if rnum
+        // else - тут else не будет - мы на прошлом шаге в NACK ушли если >2
+        
+      }  
+      break;
+      case osdp_MFG_Command_ID_Write_KeyCalib:
+      {  
+  
+          // решили отвечать односложно
+          server_osdp_ACK(buf, lng);
+          return;
+        
+        
+      }  
+      break;
+      case osdp_MFG_Command_ID_GetPollCounter:
+      {
+         addlen =RS485_CHANNELS * 4;
+         memcpy((void*)&buf[10],(void*)&Poll_Counter[0],4);
+         memcpy((void*)&buf[14],(void*)&Poll_Counter[1],4);
+      }   
+      break;  
+      
+      
+      
+      case osdp_MFG_Command_ID_Read_ConfigAP:
+      {     
+          
+//          с &buf[10] начать &addlen
+         unsigned char offs = 10; 
+        
+         addlen = 0; 
+         
+         for (unsigned char iii = 0; iii <TARGETS_COUNT; iii++)
+         {
+           if (ConfigAP.Group[iii].Enable)
+           {
+             
+             buf[offs + addlen++] = ConfigAP.Group[iii].Target;
+             buf[offs + addlen++] = ConfigAP.Group[iii].Relay;
+             buf[offs + addlen++] = ConfigAP.Group[iii].Time;
+           } // if
+         }// for 
+           
+        
+ 
+      }
+      break;
+
+      case osdp_MFG_Command_ID_Write_ConfigAP:
+      {     
+          server_osdp_ACK(buf, lng);
+          return;
+ 
+      }
+      break;
+      
+      
+      default:break;
+    }  
+  
+  
+
+	*lng = (0x06+2) + (3+1) + addlen;	// (header + crc) + (vendor+subcmd) + add
+	
+	buf[0]  = SOM;
+	buf[1]  = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2]  = LOBYTE(*lng);	
+	buf[3]  = HIBYTE(*lng);	
+	buf[4]  = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	buf[5]  = osdp_MFGREP;
+        
+	buf[6]  = VENDOR & 0x000000FF;
+	buf[7]  = (VENDOR & 0x0000FF00) >> 8;
+	buf[8]  = (VENDOR & 0x00FF0000) >> 16;
+        buf[9]  = mfg_Command_ID; 
+  
+        
+  
+}
+
+
+// bad = 0  good = 1
+BYTE server_osdp_MFG(BYTE* buf, WORD lng)
+{
+  
+    BYTE res = 0;
+    
+    //buf[6] // VendorCode1St  IEEE assigned OUI, "first octet"  
+    //buf[7] // VendorCode2Nd  IEEE assigned OUI, "second octet" 
+    //buf[8] // VendorCode3Rd  IEEE assigned OUI, "third octet" 
+      
+    mfg_vendor_id = (unsigned long)(buf[6])  + ((unsigned long)buf[7] << 8) + ((unsigned long)buf[8] << 16);
+      
+    // тут можно проверку
+    if (mfg_vendor_id != VENDOR) return res;
+        
+    
+    mfg_Command_ID = buf[9];// Command_ID  Command ID specifically defined for this Vendor      
+      
+      
+    switch (mfg_Command_ID)
+    {
+      case osdp_MFG_Command_ID_Read_KeyCalib:
+
+          mfg_rnum = buf[10]; // reader num
+          if (mfg_rnum >= READER_CHANNELS) return res;
+          res = 1;
+
+      break;
+      case osdp_MFG_Command_ID_Write_KeyCalib:
+      {  
+        unsigned char offs = 11; 
+          
+          mfg_rnum = buf[10]; // reader num
+          if (mfg_rnum >= READER_CHANNELS) return res;
+          res = 1;
+    
+        
+          // 123456789*0#     
+          KeyPadCalib[mfg_rnum].key[1] = buf[offs+0];
+          KeyPadCalib[mfg_rnum].key[2] = buf[offs+1];
+          KeyPadCalib[mfg_rnum].key[3] = buf[offs+2];
+          KeyPadCalib[mfg_rnum].key[4] = buf[offs+3];
+          KeyPadCalib[mfg_rnum].key[5] = buf[offs+4];
+          KeyPadCalib[mfg_rnum].key[6] = buf[offs+5];
+          KeyPadCalib[mfg_rnum].key[7] = buf[offs+6];
+          KeyPadCalib[mfg_rnum].key[8] = buf[offs+7];
+          KeyPadCalib[mfg_rnum].key[9] = buf[offs+8];
+    
+          KeyPadCalib[mfg_rnum].key[10] = buf[offs+9];      // "*"
+          KeyPadCalib[mfg_rnum].key[0]  = buf[offs+10];     // "0"
+          KeyPadCalib[mfg_rnum].key[11] = buf[offs+11];     // "#" 
+   
+          KeyPadCalib[mfg_rnum].bits_length = buf[offs+12];
+
+          Save_KeyPad_Calib(mfg_rnum);
+          calib_restore_succesful[mfg_rnum] = 1; // теперь можно пользоваться калибровками 
+      }  
+      break;
+      case osdp_MFG_Command_ID_GetPollCounter:
+          res = 1;
+      break;  
+
+
+      case osdp_MFG_Command_ID_Read_ConfigAP:
+      {
+           
+           res = 1;
+ 
+      }  
+      break;  
+      
+      
+      case osdp_MFG_Command_ID_Write_ConfigAP:
+      {
+         unsigned char iii = 0;
+         unsigned short tmplng = 0;
+         unsigned char tmptarget = 0;
+         unsigned char tmprelay = 0;
+         unsigned char tmptime = 0;
+         unsigned char tmpbufindex;
+         
+          for (unsigned char iii = 0; iii < TARGETS_COUNT; iii++)
+          {
+            ConfigAP.Group[iii].Enable = 0;
+            ConfigAP.Group[iii].Target = 0;
+            ConfigAP.Group[iii].Relay  = 0;
+            ConfigAP.Group[iii].Time   = 0;
+          }  
+         
+         
+           #define SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC (sizeof(THeaderRX) + 4+2)
+           // по размеру определим и число записей и вообще их наличие
+           tmplng = BYTES2WORD(buf[2],buf[3]);
+           
+           tmpbufindex = SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC - 2;
+           
+           if (tmplng > SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC) // 10 - это пустой пакет server_osdp_MFG с хедером и VendorID с CMD_ID
+           {  
+             while ((tmplng > (SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC + 3*iii)) && (iii < TARGETS_COUNT)) // 
+             {
+               tmptarget = buf[tmpbufindex + iii*3]; //
+               tmprelay  = buf[tmpbufindex + iii*3 + 1]; // 
+               tmptime   = buf[tmpbufindex + iii*3 + 2]; // 
+             
+               
+               /// ПРОВЕРКИ 
+               ///1
+               if ( // >5 && <32       ||  >33
+                    (
+                     (tmptarget>TARGET_DOOR2)&&
+                     (tmptarget<(READER_TARGET_NUMBER_ADD + TARGET_READER1))
+                   ) ||
+                     (tmptarget>READER_TARGET_NUMBER_ADD + TARGET_READER2)
+                   )  
+               {iii ++; continue;}
+               ///2
+               // >=2
+               if (tmprelay >= RELAY_CHANNELS) {iii++;continue;}
+             
+               ///3
+
+               ///if (tmptime > AP_MAX_TIME_PROTECT) {tmptime = AP_MAX_TIME_PROTECT;}
+             
+               
+               switch (tmptarget)
+               {
+               case TARGET_SENS1: case TARGET_EXIT1: case TARGET_DOOR1:
+               case TARGET_SENS2: case TARGET_EXIT2: case TARGET_DOOR2:
+                 { 
+                   ConfigAP.Group[tmptarget].Enable = 1;
+                   ConfigAP.Group[tmptarget].Target = tmptarget;
+                   ConfigAP.Group[tmptarget].Relay  = tmprelay;
+                   ConfigAP.Group[tmptarget].Time   = tmptime;
+                 }
+               break;  
+               case (TARGET_READER1+READER_TARGET_NUMBER_ADD): case (TARGET_READER2+READER_TARGET_NUMBER_ADD):
+                 {
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Enable = 1;
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Target = tmptarget;
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Relay  = tmprelay;
+                   ConfigAP.Group[tmptarget-READER_TARGET_NUMBER_ADD].Time   = tmptime;
+                 
+                 }
+               break;
+               default:break;
+               }// switch  
+             
+               iii++;
+             }// while
+           } // if  
+           else // команда на сброс настроек
+           {
+             for (iii = 0 ; iii < TARGETS_COUNT; iii++)
+             {
+               ConfigAP.Group[iii].Enable = 0;
+               ConfigAP.Group[iii].Target = 0;
+               ConfigAP.Group[iii].Relay  = 0;
+               ConfigAP.Group[iii].Time   = 0;
+             }  
+             
+           }  
+             
+           // -------------------- SAVE ----------------------------------------
+           Save_ConfigAP();           
+           // ------------------------------------------------------------------
+           
+           res = 1;
+ 
+      }  
+      break;  
+        
+      
+      
+      default: res = 0; break;
+    }  
+    
+    return res;
+
+}// server_osdp_MFG
+
+
