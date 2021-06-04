@@ -416,24 +416,7 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
   
   if (IS_VIRGIN)
   {
-/*
-    if (
-        (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_4) ||
-        (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_6) ||
-        (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_8) 
-       )
-    // BCD
-    switch (key) 
-    {
-      case BCD_KEY_0: case BCD_KEY_1: case BCD_KEY_2: 
-      case BCD_KEY_3: case BCD_KEY_4: case BCD_KEY_5: 
-      case BCD_KEY_6: case BCD_KEY_7: case BCD_KEY_8:  
-      case BCD_KEY_9: case BCD_KEY_ENTER:  
-      case BCD_KEY_ESCAPE: res = key;  *error = 0;break;
-      default: break;
-    }// switch  
- */
-    if (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_4) // simple nibble from 0 to 9 with * and #
+    if (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_4) // Wiegand-4
     {
       switch (key) 
       {
@@ -441,50 +424,103 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
         case BCD_KEY_3: case BCD_KEY_4: case BCD_KEY_5: 
         case BCD_KEY_6: case BCD_KEY_7: case BCD_KEY_8:  
         case BCD_KEY_9: case BCD_KEY_ENTER:  
-        case BCD_KEY_ESCAPE: res = key;  *error = 0;break;
+        case BCD_KEY_ESCAPE: res = key; *error = 0;break;
         default: break;
       }// switch    
     }
       
-    if (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_6)  // nibble with 2 parity
+    if (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_6)  // Wiegand 6-Bit (Rosslare Format)
     {
-      key = (key & 0x1E) >> 1;
+      *error = 0;
       switch (key)
       {
-        case 0x0A:
+        case 0x34:
+          res = 0x00;
+          break;
+        case 0x02:
+          res = 0x01;
+          break;
+        case 0x04:
+          res = 0x02;
+          break;      
+        case 0x07:
+          res = 0x03;
+          break;
+        case 0x29:
+          res = 0x04;
+          break;
+        case 0x2A:
+          res = 0x05;
+          break;   
+        case 0x2C:
+          res = 0x06;
+          break;
+        case 0x2F:
+          res = 0x07;
+          break;
+        case 0x31:
+          res = 0x08;
+          break;      
+        case 0x32:
+          res = 0x09;
+          break;
+        case 0x37:
+          res = 0x0A; // '*'
+          break;
+        case 0x19:
+          res = 0x0B; // '#'
+          break; 
+        default: 
+          *error = 1; 
+          break;            
+      }// switch       
+    }   
+     
+    if (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_8)  // Wiegand 8-Bit
+    {
+      *error = 0;
+      switch (key)
+      {
+        case 0xF0:
           key = 0x00;
           break;
-        case 0x0B:
-          key = 0x0A;
+        case 0xE1:
+          key = 0x01;
           break;
-        case 0x0C:
-          key = 0x0B;
-          break;              
-      }
-          
-      switch (key) 
-      {
-        case BCD_KEY_0: case BCD_KEY_1: case BCD_KEY_2: 
-        case BCD_KEY_3: case BCD_KEY_4: case BCD_KEY_5: 
-        case BCD_KEY_6: case BCD_KEY_7: case BCD_KEY_8:  
-        case BCD_KEY_9: case BCD_KEY_ENTER:  
-        case BCD_KEY_ESCAPE: res = key;  *error = 0;break;
-        default: break;
-      }// switch        
-    }      
-        
-    if (back_card_array_length[idx] == LIMIT_KEYBOARD_DETECTING_LO_8)  // 0 - 1111 0000, 1 - 1110 0001... etc.
-    {
-      key = key & 0x0F;
-      switch (key) 
-      {
-        case BCD_KEY_0: case BCD_KEY_1: case BCD_KEY_2: 
-        case BCD_KEY_3: case BCD_KEY_4: case BCD_KEY_5: 
-        case BCD_KEY_6: case BCD_KEY_7: case BCD_KEY_8:  
-        case BCD_KEY_9: case BCD_KEY_ENTER:  
-        case BCD_KEY_ESCAPE: res = key;  *error = 0;break;
-        default: break;
-      }// switch        
+        case 0xD2:
+          key = 0x02;
+          break;      
+        case 0xC3:
+          key = 0x03;
+          break;
+        case 0xB4:
+          key = 0x04;
+          break;
+        case 0xA5:
+          key = 0x05;
+          break;   
+        case 0x96:
+          key = 0x06;
+          break;
+        case 0x87:
+          key = 0x07;
+          break;
+        case 0x78:
+          key = 0x08;
+          break;      
+        case 0x69:
+          key = 0x09;
+          break;
+        case 0x5A:
+          key = 0x0A; // '*'
+          break;
+        case 0x4B:
+          key = 0x0B; // '#'
+          break; 
+        default: 
+          *error = 1; 
+          break;            
+      }// switch     
     }
   }
   else // OWN CALIB
@@ -503,7 +539,6 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
         
       }// if
     }// for
-    
   }  
   
   return res;
