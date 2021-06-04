@@ -359,11 +359,11 @@ unsigned char Wiegand_Converting(unsigned char* buf, unsigned char len, unsigned
   return 0;
 } 
 
-
+ unsigned char res = 0;
 unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key, unsigned char* error)
 {
 
-  unsigned char res = 0;
+ 
   
   
 /*
@@ -482,40 +482,40 @@ unsigned char Wiegand_Keyboard_Converting(unsigned char idx, unsigned short key,
       switch (key)
       {
         case 0xF0:
-          key = 0x00;
+          res = 0x00;
           break;
         case 0xE1:
-          key = 0x01;
+          res = 0x01;
           break;
         case 0xD2:
-          key = 0x02;
+          res = 0x02;
           break;      
         case 0xC3:
-          key = 0x03;
+          res = 0x03;
           break;
         case 0xB4:
-          key = 0x04;
+          res = 0x04;
           break;
         case 0xA5:
-          key = 0x05;
+          res = 0x05;
           break;   
         case 0x96:
-          key = 0x06;
+          res = 0x06;
           break;
         case 0x87:
-          key = 0x07;
+          res = 0x07;
           break;
         case 0x78:
-          key = 0x08;
+          res = 0x08;
           break;      
         case 0x69:
-          key = 0x09;
+          res = 0x09;
           break;
         case 0x5A:
-          key = 0x0A; // '*'
+          res = 0x0A; // '*'
           break;
         case 0x4B:
-          key = 0x0B; // '#'
+          res = 0x0B; // '#'
           break; 
         default: 
           *error = 1; 
