@@ -8,7 +8,7 @@
 
 #include "user_types.h"
 
-   
+#include "stdlib.h"
    
 #include "wiegand.h"   
    

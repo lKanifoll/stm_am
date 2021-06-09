@@ -23,11 +23,12 @@
 struct AES_ctx ctx;
 void osdp_encrypt_data(BYTE* buf, WORD buflng, BYTE type_encrypt);
 void osdp_decrypt_data(BYTE* buf, WORD buflng, BYTE type_decrypt);
-
+BYTE *check_MAC_buf;
+BYTE SecureChannelActive = 0;
 BYTE S_ENC[16];
 BYTE S_MAC1[16];
 BYTE S_MAC2[16];
-
+BYTE ICV[16];
 
 // stat
 //DWORD server_osdp_tx = 0;
@@ -145,8 +146,8 @@ typedef struct
 	BYTE ctrl;
 	BYTE sec_len;
 	BYTE sec_type;
-	BYTE *sec_data;
 	BYTE cmd;
+	BYTE* sec_data;
 } THeaderRX;
 #pragma pack(pop)
 
@@ -236,13 +237,13 @@ void Init_Process_OSDP(void)
   
 }
 
-
+BYTE error_msg = 0;
 //------------------------------------------------------------------------------
 void Process_OSDP(BYTE* buf, WORD* buflng)
 {
   WORD crc16;
   unsigned short limitlng;
-   
+	
   
 //  if ( /*(Wait_MB_packet(0))*/ (RX_Data.rx_last_time < xTaskGetTickCount()) &&  (RX_Data.rx_counter > 7) )             // считаем пакет пойманным
 //  if (Mb_SRV_RX(250))
@@ -280,8 +281,8 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
       buf_ptr++;
       limitlng--;
     }
-	  
-      if (server_OSDP_CheckPacket(buf,buflng))     // Если CRC16 совпало - обрабатываем
+	  error_msg = server_OSDP_CheckPacket(buf, buflng);
+	  if (error_msg == 0)     // Если нет первичных ошибок
       {
           if ((HeaderRX.addr != OSDP_LOCAL_ADDR) || (HeaderRX.addr == OSDP_BROADCAST_ADDR))
              *buflng = 0;                                     // ничего не отвечаем
@@ -301,7 +302,22 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
       }
       else       // не прошло проверку
       {
-          *buflng = 0;
+	      switch (error_msg)
+	      {
+	      case NAK_REASON_BAD_CRC:
+		      server_osdp_NAK(NAK_REASON_BAD_CRC, buf, buflng);
+		      break;
+	      case NAK_REASON_CMD_BAD_LENGTH:
+		      server_osdp_NAK(NAK_REASON_CMD_BAD_LENGTH, buf, buflng);
+		      break;
+	      case NAK_REASON_CRYPT_MISSED_START:
+		      server_osdp_NAK(NAK_REASON_CRYPT_MISSED_START, buf, buflng);
+		      break;
+	      case NAK_REASON_SEC_BLK_UNSUPPORTED:
+		      server_osdp_NAK(NAK_REASON_SEC_BLK_UNSUPPORTED, buf, buflng);
+		      break;
+	      }
+	      *buflng = 0;
 		  // ответим osdp_NAK а возможно и не нак, а просто не ответим		  
 		  //mbexc_ILLEGAL_FUNCTION;
       }
@@ -339,63 +355,116 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 }
 //------------------------------------------------------------------------------
           
-          
+BYTE temp_buff[16];
 //------------------------------------------------------------------------------
-BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
+BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 {
 	WORD crc;
 	if (*buflng<7)//STAT недостаточная длина для нормального пакета
-        {             
-          LED_ERROR_ON();                 // включим ОШИБКУ  
-          Time_Error_LED = GetTickCount();// время зафиксируем
-          ////server_osdp_err++;              // статистика
-          return 0;
-        }  
+    {             
+        LED_ERROR_ON();                 // включим ОШИБКУ  
+        Time_Error_LED = GetTickCount();// время зафиксируем
+        ////server_osdp_err++;              // статистика
+        return 2;
+    }  
           
 	if (buf[buf_ptr] != SOM) // не OSDP-посылка
-        {             
-          LED_ERROR_ON();                 // включим ОШИБКУ  
-          Time_Error_LED = GetTickCount();// время зафиксируем
-          ////server_osdp_err++;              // статистика
-          return 0;
-        }  
+    {             
+        LED_ERROR_ON();                 // включим ОШИБКУ  
+        Time_Error_LED = GetTickCount();// время зафиксируем
+        ////server_osdp_err++;              // статистика
+        return 0;
+    }  
 	
 	crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng-2-buf_ptr));
         
 	if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1])) // плохая CRC
-        {       
-          if (buf[buf_ptr+1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
-          {  
-            LED_ERROR_ON();                     // включим ОШИБКУ  
-            Time_Error_LED = GetTickCount();    // время зафиксируем
-            ////server_osdp_err++;              // статистика
-          }
-          return 0;
-        }  
+    {       
+        if (buf[buf_ptr+1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
+        {  
+        LED_ERROR_ON();                     // включим ОШИБКУ  
+        Time_Error_LED = GetTickCount();    // время зафиксируем
+        ////server_osdp_err++;              // статистика
+        }
+        return 1;
+    }  	
+	
+/*	
+	// if receive general secure msg and not in secure channel session = error 6
+	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) == CTRL_MASK_SCB) && (buf[buf_ptr + 6] >= 0x15) && (SecureChannelActive == 0))
+	{
+		if (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
+			{  
+				LED_ERROR_ON();                      // включим ОШИБКУ  
+				Time_Error_LED = GetTickCount();     // время зафиксируем
+				////server_osdp_err++;              // статистика
+			}
+		return 6;
+	}
+*/	
+	
+	
+
+
 	
 	HeaderRX.som  = buf[buf_ptr];
 	HeaderRX.addr = buf[buf_ptr + 1];
 	HeaderRX.lng  = buf[buf_ptr + 2] + (buf[buf_ptr + 3] << 8);
 	HeaderRX.ctrl = buf[buf_ptr + 4];
-	if ((HeaderRX.ctrl & CTRL_MASK_SCB) == CTRL_MASK_SCB) // Add check that secure channel established (if it is, for non-secure msgs requesting NAK)
+	if ((HeaderRX.ctrl & CTRL_MASK_SCB) == CTRL_MASK_SCB) // secure data msg
 	{
 		HeaderRX.sec_len  = buf[buf_ptr + 5]; 
 		HeaderRX.sec_type = buf[buf_ptr + 6];
-		memmove(HeaderRX.sec_data, buf + buf_ptr + 7, HeaderRX.sec_len - 2);		
-		HeaderRX.cmd      = buf[buf_ptr + 8 + HeaderRX.sec_len - 2];
+		if (HeaderRX.sec_len > 2)
+		{
+			HeaderRX.sec_data = (BYTE*) malloc(HeaderRX.sec_len - 2);
+			memcpy(HeaderRX.sec_data, &buf[buf_ptr + 7], HeaderRX.sec_len - 2);	
+		}	
+		HeaderRX.cmd      = buf[buf_ptr + 5 + HeaderRX.sec_len];
+		
+		// check MAC
+		if(HeaderRX.sec_type >= SCS_15) // if we already in secure session 
+		{
+			BYTE msg_int_num = (*buflng - 1) / 16;
+			check_MAC_buf = (BYTE*) malloc((msg_int_num + 1) * 16);
+			memset(check_MAC_buf, 0, (msg_int_num + 1) * 16);
+			memcpy(check_MAC_buf, &buf[buf_ptr], (*buflng - 1) - 6); 
+			check_MAC_buf[(*buflng - 1) - 6] = 0x80;
+			
+			if (msg_int_num > 1)
+			{
+				AES_init_ctx_iv(&ctx, S_MAC1, ICV);
+				AES_CBC_encrypt_buffer(&ctx, check_MAC_buf, msg_int_num * 16);
+				AES_init_ctx_iv(&ctx, S_MAC2, ctx.Iv);
+				AES_CBC_encrypt_buffer(&ctx, &check_MAC_buf[msg_int_num * 16], 16);
+				memcpy(ICV, ctx.Iv, 16);
+			}
+			else
+			{
+				
+				AES_init_ctx_iv(&ctx, S_MAC2, ICV);
+				AES_CBC_encrypt_buffer(&ctx, check_MAC_buf, 16);		
+				memcpy(ICV, ctx.Iv, 16);
+			}
+			memcpy(temp_buff, check_MAC_buf, 16);
+			if (memcmp(check_MAC_buf, &buf[HeaderRX.lng - 5], 4) != 0)
+			{
+				return 5;
+			}
+		}
 	}
-	else
+	else                                                 // non-secure
 	{
 		HeaderRX.cmd  = buf[buf_ptr + 5];
 	}
 	
 	*buflng -= (2+buf_ptr); //CRC для обработки не нужна
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 
 
-
+BYTE buf_tmp[50];
 //- Обработка запроса и формирование ответа  -----------------------------------
 void ProcessPDU(BYTE* buf, WORD* buflng)
 {
@@ -403,11 +472,11 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
   switch(HeaderRX.cmd)
   {
 	  
-    case osdp_CHLNG:  
-	  server_osdp_CHLNGR(&buf[buf_ptr], buflng);
+    case osdp_CHLNG:
+	  server_osdp_CHLNGR(buf, buflng);
 	  break;
     case osdp_SCRYPT: 
-	  server_osdp_SCRYPTR(&buf[buf_ptr], buflng);
+	  server_osdp_SCRYPTR(buf, buflng);
 	  break;
 	  
     case osdp_POLL:  
@@ -475,7 +544,8 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
     //case osdp_MFG:break;        
             
             
-  default: server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
+  default: 
+	  server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
 		break;
   }
   
@@ -533,17 +603,47 @@ void get_RndB(BYTE* buf)
 // ----------------------------------
 //              ACK
 // ----------------------------------
+
+
+
 void server_osdp_ACK(BYTE* buf, WORD* lng)
 {
-	*lng = 0x08;	
+	if (SecureChannelActive)
+	{
+		*lng = 0x0E;	
 	
-	buf[0] = SOM;
-	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
-	buf[2] = LOBYTE(*lng);	
-	buf[3] = HIBYTE(*lng);	
-	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-	buf[5] = osdp_ACK;
+		buf[0] = SOM;
+		buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+		buf[2] = LOBYTE(*lng);	
+		buf[3] = HIBYTE(*lng);	
+		buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16 + CTRL_MASK_SCB;
+		buf[5] = HeaderRX.sec_len; 
+		buf[6] = SCS_16;
+		buf[7] = osdp_ACK;
+		buf[8] = 0x80;
+		
+		BYTE calc_mac[16];
+		memset(calc_mac, 0, 16);
+		memcpy(calc_mac, buf, 9); 
+		
+		AES_init_ctx_iv(&ctx, S_MAC2, ICV);
+		AES_CBC_encrypt_buffer(&ctx, calc_mac, 16);		
+		memcpy(ICV, ctx.Iv, 16);			
+		
+		memcpy(&buf[8], calc_mac, 4);
+
+	}
+	else
+	{
+	    *lng = 0x08;	
 	
+	    buf[0] = SOM;
+	    buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	    buf[2] = LOBYTE(*lng);	
+	    buf[3] = HIBYTE(*lng);	
+	    buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+	    buf[5] = osdp_ACK;
+	}
 }
 // ----------------------------------
 
@@ -553,7 +653,6 @@ void server_osdp_ACK(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng)
 {
-    
 	*lng = 0x09;	
 	
 	buf[0] = SOM;
@@ -937,9 +1036,9 @@ void server_osdp_CHLNGR(BYTE* buf, WORD* lng) // Protocol name osdp_CCRYPT = 0x7
 	
 	// ------------------- get RndA from ACU
 	BYTE RNDA[8];
-	memcpy(RNDA, &buf[buf_ptr_chlngr], 8);
+	memcpy(RNDA, &buf[buf_ptr_chlngr + 1], 8); // 0xFF exeption
 	// -------------------------------------
-	
+	SecureChannelActive = 0; // if received this cmd, restart security handshake
 	
 	// make request header
 	buf[0] = SOM;
@@ -997,7 +1096,7 @@ void server_osdp_SCRYPTR(BYTE* buf, WORD* lng) // Protocol name osdp_RMAC = 0x78
 	BYTE buf_ptr_chlngr = 9;  // header offset
 	
 	BYTE ServCrypt[16];
-	memcpy(ServCrypt, &buf[buf_ptr_chlngr], 16);
+	memcpy(ServCrypt, &buf[buf_ptr_chlngr+1], 16);
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
@@ -1008,13 +1107,17 @@ void server_osdp_SCRYPTR(BYTE* buf, WORD* lng) // Protocol name osdp_RMAC = 0x78
 	buf[6] = SCS_14;
 	buf[7] = 0;              // Need rewrite for data use
 	buf[8] = osdp_RMAC;	
-	
+	// make R-MAC
 	AES_init_ctx(&ctx, S_MAC1);
 	AES_ECB_encrypt(&ctx, ServCrypt);	
 	AES_init_ctx(&ctx, S_MAC2);
-	AES_ECB_encrypt(&ctx, ServCrypt);	
-	
+	AES_ECB_encrypt(&ctx, ServCrypt);
+	// save ICV for next use
+	memcpy(ICV, ServCrypt, 16);
+	// add R-MAC
 	memcpy(&buf[buf_ptr_chlngr], ServCrypt, sizeof(ServCrypt));	
+	
+	SecureChannelActive = 1;
 }
 // ----------------------------------
 
@@ -1548,8 +1651,6 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
 
 void osdp_encrypt_data(BYTE* buf, WORD buflng, BYTE type_encrypt)
 {
-	struct AES_ctx ctx;
-
 	switch (type_encrypt) 
 	{
 	case CBC_MODE:

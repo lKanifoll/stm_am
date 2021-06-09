@@ -168,7 +168,7 @@ void Process_OFF_LEDS(void)
   
  ////// const char logo[] = PROGRAM_STRING;
 
-int main(void)
+void main(void)
 {
 
   // memcpy((void*)0x20000000, (const void*)0x08003000, (48UL*4UL)); 
