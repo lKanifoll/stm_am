@@ -27,6 +27,11 @@ unsigned long GetTickCount()
 {
   return GlobalTime;
 }
+
+unsigned long long GetGlobalCount()
+{
+	return GlobalTime10us;
+}
 // -----------------------------------------------------------------------------
 
 

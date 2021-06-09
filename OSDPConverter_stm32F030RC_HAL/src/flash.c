@@ -1,10 +1,12 @@
 #include "flash.h"
 #include "stm32f0xx.h"
 
-
+#include "aes.h"
 #include "osdp_crc16.h"
 #include "uart.h"
 #include "autonomous.h"
+#include "string.h"
+
 
 
 unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
@@ -29,12 +31,17 @@ typedef struct
 }TSerialNumberFlash;
 #pragma pack(pop)
 
+#pragma pack(push,1) 
+typedef struct 
+{
+	unsigned char data[16];
+	unsigned short crc16;
+}TosdpSCBK;
+#pragma pack(pop)
 
 
 
-
-
-
+TosdpSCBK OSDP_key;
 TSettings Settings;
 TSerialNumberFlash SerialNumberFlash;
 TKeyPadCalib KeyPadCalib[READER_CHANNELS];
@@ -85,8 +92,40 @@ void Load_Settings(void)
 
 // -----------------------------------------------------------------------------
 
+void Save_SCBK(void)
+{
 
+	Settings.baudrate = New_BaudRate;
+   
+	Settings.crc16 = Calc_CRC16_OSDP((uint08*)&OSDP_key, sizeof(OSDP_key) - sizeof(unsigned short));
+   
+	Flash_Unlock();
+   
+	Flash_Erase_Page(ADR_SCBK);
+   
+	Flash_Wait_Busy();
+   
+	Flash_Write(ADR_SCBK, (unsigned char*)&OSDP_key, sizeof(OSDP_key));
+   
+	Flash_Lock(); 
+	 
+}
 
+void Load_SCBK(void)
+{
+	unsigned short crc;
+	Flash_Read(ADR_SCBK, (unsigned char*)&OSDP_key, sizeof(OSDP_key));
+	crc = Calc_CRC16_OSDP((uint08*)&OSDP_key, sizeof(OSDP_key) - sizeof(unsigned short)); 
+	if (crc == OSDP_key.crc16)
+	{
+		memcpy(SCBK, OSDP_key.data, 16);
+	}  
+	else 
+	{
+		strncpy((char *)SCBK, "0123456789:;<=>?", 16);
+	} 	
+	
+}
 // -----------------------------------------------------------------------------
 void Save_Serial(unsigned long sn)
 {

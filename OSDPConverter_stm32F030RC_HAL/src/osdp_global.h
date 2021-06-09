@@ -10,21 +10,19 @@
 #include "user_types.h"   
 
    
-#define READER_CHANNELS 2
-#define RELAY_CHANNELS  2
+#define READER_CHANNELS			2
+#define RELAY_CHANNELS			2
    
-   
-#define SOM 0x53 // Start of Message
+#define SOM						0x53 // Start of Message
+	 
+#define QUANTTIME				100      
+#define REPLY_ADDICTION			0x80 
 
-   
-#define QUANTTIME 100    
-   
-#define REPLY_ADDICTION  0x80 
-
-#define CTRL_MASK_SQN   0x03
-#define CTRL_MASK_CRC16 0x04
-
-#define OSDP_BROADCAST_ADDR 0x7F
+#define CTRL_MASK_SQN			0x03
+#define CTRL_MASK_CRC16			0x04
+#define CTRL_MASK_SCB			0x08
+	 
+#define OSDP_BROADCAST_ADDR		0x7F
 
 // ------------ NAK reasons ------------
 #define NAK_REASON_BAD_CRC			 		0x01 // неправильная контрольная сумма в сообщении
@@ -90,7 +88,7 @@
 #define osdp_BIOREADR 0x57 //  Biometric Data  Biometric data
 #define osdp_FPMATCHR 0x58 //  Biometric Match Result  Result
 #define osdp_CCRYPT   0x76 //  Client's ID, Random Number, and Cryptogram  Encryption Data
-#define osdp_RMACI    0x78 //  Initial R-MAC  Encryption Data
+#define osdp_RMAC     0x78 //  Initial R-MAC  Encryption Data
 #define osdp_MFGREP   0x90 //  Manufacturer Specific Reply  Any
 #define osdp_BUSY     0x79 //  PD is Busy reply
 #define osdp_XRD      0xB1 //  See appendix  Defined in Appendix E
@@ -103,19 +101,28 @@
 #define osdp_MFG_Command_ID_Read_ConfigAP  0x04
 #define osdp_MFG_Command_ID_Write_ConfigAP 0x05
 
-   
+
    
 // User Defined Commands
 #define CUSTOM_osdp_BOOTLOADER     0xEE
 #define CUSTOM_osdp_SERIAL         0xED
 
 
+// SEC_BLK_TYPE Assignment
+#define SCS_11			0x11	// Begin new Secure Connection Sequence
+#define SCS_12			0x12	// Secure Connection Sequence step 2
+#define SCS_13			0x13	// Secure Connection Sequence step 3
+#define SCS_14			0x14	// Secure Connection Sequence step 4
+#define SCS_15   		0x15	// Secure Session msg. w. MAC, no Data Security (in)
+#define SCS_16			0x16	// Secure Session msg. w. MAC, no Data Security	(out)
+#define SCS_17   		0x17	// Secure Session msg. with MAC & Data Security	(in)
+#define SCS_18			0x18	// Secure Session msg. with MAC & Data Security	(out)
    
-   
-   
-   
-   
-   
+// Security defs
+#define CBC_MODE 1
+#define ECB_MODE 2
+
+	 
    
 // -----------------------------------------------------------------------------
 // osdp_OUT   

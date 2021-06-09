@@ -74,14 +74,11 @@ void Process_Serial(void)
   {
      Process_OSDP(g_OSDPBuf3,&g_OSDPBufCNT3);
      gCompletePacket3=0;
-
   }//  if (fCompletePacket3)
 
   if (gCompletePacket4) 
   {
      Process_OSDP(g_OSDPBuf4,&g_OSDPBufCNT4);
      gCompletePacket4=0;
-
   }//  if (fCompletePacket4)
-
 }// void Process_Serial(void)

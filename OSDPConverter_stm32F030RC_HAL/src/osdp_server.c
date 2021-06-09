@@ -14,8 +14,19 @@
 #include "flash.h"
 #include "autonomous.h"
 
+// -- Security --
+#define CBC 1
+#define CTR 0
+#define ECB 1
+#include "aes.h"
 
+struct AES_ctx ctx;
+void osdp_encrypt_data(BYTE* buf, WORD buflng, BYTE type_encrypt);
+void osdp_decrypt_data(BYTE* buf, WORD buflng, BYTE type_decrypt);
 
+BYTE S_ENC[16];
+BYTE S_MAC1[16];
+BYTE S_MAC2[16];
 
 
 // stat
@@ -29,7 +40,8 @@
 BYTE server_OSDP_CheckPacket(BYTE* buf, WORD* buflng);
 void ProcessPDU(BYTE* buf, WORD* buflng);
 void ADD_CRC16(BYTE* buf, WORD lng);
-
+void make_cUID(BYTE* buf);
+void get_RndB(BYTE* buf);
 void server_osdp_ACK(BYTE* buf, WORD* lng);
 void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng);
 void server_osdp_RAW(BYTE* buf, WORD* lng);
@@ -42,6 +54,10 @@ void server_osdp_OSTATR(BYTE* buf, WORD* lng);
 void server_osdp_RSTATR(BYTE* buf, WORD* lng);
 void server_osdp_COM(BYTE* buf, WORD* lng);
 
+// Secure part
+void server_osdp_CHLNGR(BYTE* buf, WORD* lng);
+void server_osdp_SCRYPTR(BYTE* buf, WORD* lng);
+//
 void osdp_Executor(BYTE* buf, WORD lng);
 
 BYTE server_osdp_MFG(BYTE* buf, WORD lng);
@@ -118,7 +134,7 @@ TOUTSettings OUTSettings[READER_CHANNELS];
 TOUTPERMSettings OUTPERMSettings[READER_CHANNELS] = {PERM_SETTINGS_OFF, PERM_SETTINGS_OFF};
 
 
-unsigned char detect_buf =0;//
+unsigned char detect_buf = 0; 
 
 #pragma pack(push,1) 
 typedef struct
@@ -127,6 +143,9 @@ typedef struct
 	BYTE addr;
 	WORD lng;
 	BYTE ctrl;
+	BYTE sec_len;
+	BYTE sec_type;
+	BYTE *sec_data;
 	BYTE cmd;
 } THeaderRX;
 #pragma pack(pop)
@@ -137,6 +156,11 @@ THeaderRX HeaderRX;
 #define OSDP_BASE_NUM_CODE   0x30
 #define OSDP_ENTER_NUM_CODE  0x0D
 #define OSDP_ESCAPE_NUM_CODE 0x7F
+
+
+
+
+
 
 
 unsigned char Wiegand2OSDP_Key_Converter(unsigned char key)
@@ -180,8 +204,6 @@ unsigned char Wiegand2OSDP_Key_Converter(unsigned char key)
 
 }
 
-
-
 void Init_Process_OSDP(void)
 {
   for (unsigned char iii=0; iii<READER_CHANNELS; iii++)
@@ -213,9 +235,6 @@ void Init_Process_OSDP(void)
   
   
 }
-
-
-
 
 
 //------------------------------------------------------------------------------
@@ -255,14 +274,14 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
     
     limitlng = *buflng;
     buf_ptr = 0;
-    while ((buf[buf_ptr] == 0xFF)&&(limitlng))
+    while ((buf[buf_ptr] == 0xFF) && (limitlng))
     {
       if (buf_ptr == 0xFF) break;
       buf_ptr++;
       limitlng--;
-    }  
+    }
 	  
-      if (server_OSDP_CheckPacket(buf,buflng))                                          // Если CRC16 совпало - обрабатываем
+      if (server_OSDP_CheckPacket(buf,buflng))     // Если CRC16 совпало - обрабатываем
       {
           if ((HeaderRX.addr != OSDP_LOCAL_ADDR) || (HeaderRX.addr == OSDP_BROADCAST_ADDR))
              *buflng = 0;                                     // ничего не отвечаем
@@ -274,22 +293,16 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
             
             ////server_osdp_rx++;                                         // получили пакет
             
-            
-            
-            
-	    *buflng = HeaderRX.lng;
+	        *buflng = HeaderRX.lng;
 			
 			// Header уже заполнен
             ProcessPDU(buf,buflng);     // обработка запроса и формирование ответа //  Process an incoming request, report or notification PDU
           }
-            
       }
-      else                                                        // не прошло проверку
+      else       // не прошло проверку
       {
-
           *buflng = 0;
-		  // ответим osdp_NAK а возможно и не нак, а просто не ответим
-		  
+		  // ответим osdp_NAK а возможно и не нак, а просто не ответим		  
 		  //mbexc_ILLEGAL_FUNCTION;
       }
       
@@ -309,6 +322,8 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         ///RxBufptr = 0;    
         ///UART3_Send(buf,*buflng);
        
+	    // Send osdp request
+	      
         if (buf == Rx3Buf){Rx3Bufptr = 0;UART3_Send(buf,*buflng);}           
         if (buf == Rx4Buf){Rx4Bufptr = 0;UART4_Send(buf,*buflng);}           
    
@@ -351,8 +366,8 @@ BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
         {       
           if (buf[buf_ptr+1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
           {  
-            LED_ERROR_ON();                 // включим ОШИБКУ  
-            Time_Error_LED = GetTickCount();// время зафиксируем
+            LED_ERROR_ON();                     // включим ОШИБКУ  
+            Time_Error_LED = GetTickCount();    // время зафиксируем
             ////server_osdp_err++;              // статистика
           }
           return 0;
@@ -362,8 +377,17 @@ BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
 	HeaderRX.addr = buf[buf_ptr + 1];
 	HeaderRX.lng  = buf[buf_ptr + 2] + (buf[buf_ptr + 3] << 8);
 	HeaderRX.ctrl = buf[buf_ptr + 4];
-	HeaderRX.cmd  = buf[buf_ptr + 5];
-	
+	if ((HeaderRX.ctrl & CTRL_MASK_SCB) == CTRL_MASK_SCB) // Add check that secure channel established (if it is, for non-secure msgs requesting NAK)
+	{
+		HeaderRX.sec_len  = buf[buf_ptr + 5]; 
+		HeaderRX.sec_type = buf[buf_ptr + 6];
+		memmove(HeaderRX.sec_data, buf + buf_ptr + 7, HeaderRX.sec_len - 2);		
+		HeaderRX.cmd      = buf[buf_ptr + 8 + HeaderRX.sec_len - 2];
+	}
+	else
+	{
+		HeaderRX.cmd  = buf[buf_ptr + 5];
+	}
 	
 	*buflng -= (2+buf_ptr); //CRC для обработки не нужна
 	return 1;
@@ -375,8 +399,17 @@ BYTE server_OSDP_CheckPacket(unsigned char* buf, unsigned short* buflng)
 //- Обработка запроса и формирование ответа  -----------------------------------
 void ProcessPDU(BYTE* buf, WORD* buflng)
 {
+ 
   switch(HeaderRX.cmd)
   {
+	  
+    case osdp_CHLNG:  
+	  server_osdp_CHLNGR(&buf[buf_ptr], buflng);
+	  break;
+    case osdp_SCRYPT: 
+	  server_osdp_SCRYPTR(&buf[buf_ptr], buflng);
+	  break;
+	  
     case osdp_POLL:  
       
               Poll_Counter[detect_buf]++;
@@ -401,7 +434,6 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
               // если до этого ничего не сделали - то отвечаем ACK 
                              
               server_osdp_ACK(buf, buflng);
-              
               
               break;
 			
@@ -429,7 +461,8 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
         break;
     case osdp_COMSET: osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_COM(buf, buflng);
         break;
-        
+    case osdp_KEYSET: osdp_Executor(&buf[buf_ptr], *buflng);
+	    break;
     case osdp_MFG:    if (server_osdp_MFG(&buf[buf_ptr], *buflng)) server_osdp_MFGREP(buf, buflng);else server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
         break;
         
@@ -461,18 +494,47 @@ void ADD_CRC16(BYTE* buf, WORD lng)
 	
   buf[lng - 2] = LOBYTE(crc16);
   buf[lng - 1] = HIBYTE(crc16);
-	
 }
 // -------------------------------------------------
 
+// ---------------------------- Get cUID -----------
+void make_cUID(BYTE* buf)
+{
+	buf[0] = MODEL_NUMBER;
+	buf[1] = (SERIAL_NUMBER & 0x000000FF);
+	buf[2] = (SERIAL_NUMBER & 0x0000FF00) >> 8;
+	buf[3] = (SERIAL_NUMBER & 0x00FF0000) >> 16;
+	buf[4] = (SERIAL_NUMBER & 0xFF000000) >> 24;
+	buf[5] = VENDOR & 0x000000FF;
+	buf[6] = (VENDOR & 0x0000FF00) >> 8;
+	buf[7] = (VENDOR & 0x00FF0000) >> 16;	
+}
+// -------------------------------------------------
 
+// --------------------------- make RndB -----------
+void get_RndB(BYTE* buf)
+{
+	unsigned long long rnd_var = GetTickCount();
+	
+	buf[0] = (rnd_var & 0x000000FF);
+	buf[1] = (rnd_var & 0x0000FF00) >> 8;
+	buf[2] = (rnd_var & 0x00FF0000) >> 16;
+	buf[3] = (rnd_var & 0xFF000000) >> 24;
+	
+	unsigned long long rnd_var1 = GetGlobalCount();	
+
+	buf[4] = (rnd_var1 & 0xFF000000) >> 24;
+	buf[5] = (rnd_var1 & 0x00FF0000) >> 16;
+	buf[6] = (rnd_var1 & 0x0000FF00) >> 8;
+	buf[7] = (rnd_var1 & 0x000000FF);
+}
+// -------------------------------------------------
 
 // ----------------------------------
 //              ACK
 // ----------------------------------
 void server_osdp_ACK(BYTE* buf, WORD* lng)
 {
-    
 	*lng = 0x08;	
 	
 	buf[0] = SOM;
@@ -577,7 +639,6 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 
 
 
-
 // ----------------------------------
 //              KEYPAD
 // ----------------------------------
@@ -618,11 +679,6 @@ void server_osdp_KEYPAD(BYTE* buf, WORD* lng)
 	
 }
 // ----------------------------------
-
-
-
-
-
 
 
 
@@ -828,9 +884,9 @@ void server_osdp_RSTATR(BYTE* buf, WORD* lng)
 	buf[2] = LOBYTE(*lng);	
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
-        buf[5] = osdp_RSTATR;
-        buf[6] = READER_TAMPER_NOT_CONNECTED;
-        buf[7] = READER_TAMPER_NOT_CONNECTED;
+    buf[5] = osdp_RSTATR;
+    buf[6] = READER_TAMPER_NOT_CONNECTED;
+    buf[7] = READER_TAMPER_NOT_CONNECTED;
 
  
   ////server_osdp_ACK(buf,lng);	
@@ -868,8 +924,99 @@ void server_osdp_COM(BYTE* buf, WORD* lng)
 }
 // ----------------------------------
 
+// ----------------------------------
+//             CHLNGR  
+// ----------------------------------
+void server_osdp_CHLNGR(BYTE* buf, WORD* lng) // Protocol name osdp_CCRYPT = 0x76 (same)
+{
+	*lng = 43; // len of osdp_CCRYPT request
+	BYTE buf_ptr_chlngr = 9;  // header offset
+	BYTE device_cUID[8];
+	BYTE RND[16];
+	BYTE RNDB[8];
+	
+	// ------------------- get RndA from ACU
+	BYTE RNDA[8];
+	memcpy(RNDA, &buf[buf_ptr_chlngr], 8);
+	// -------------------------------------
+	
+	
+	// make request header
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);		
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_SCB + CTRL_MASK_CRC16;
+	buf[5] = HeaderRX.sec_len;
+	buf[6] = SCS_12;
+	buf[7] = 0;                                                                         // Need rewrite for data use
+	buf[8] = osdp_CCRYPT;	
+	// add cUID
+	make_cUID(device_cUID);    
+	memcpy(&buf[buf_ptr_chlngr], device_cUID, sizeof(device_cUID));
+	buf_ptr_chlngr += sizeof(device_cUID);
+	// add RndB
+	get_RndB(RNDB);
+	memcpy(&buf[buf_ptr_chlngr], RNDB, sizeof(RNDB));
+	buf_ptr_chlngr +=  sizeof(RNDB);
+	// add Crypto
+	memcpy(RND, RNDA, sizeof(RNDA));
+	memcpy(&RND[8], RNDB, sizeof(RNDB));
+    // make S-ENC S-MAC1 S-MAC2
+	memset(S_ENC, 0, sizeof(S_ENC));
+	S_ENC[0] = 0x01;
+	S_ENC[1] = 0x82;
+	memcpy(&S_ENC[2], RNDA, 6);	
+	AES_init_ctx(&ctx, SCBK);
+	AES_ECB_encrypt(&ctx, S_ENC);
 
+	memset(S_MAC1, 0, sizeof(S_MAC1));
+	S_MAC1[0] = 0x01;
+	S_MAC1[1] = 0x01;
+	memcpy(&S_MAC1[2], RNDA, 6);
+	AES_ECB_encrypt(&ctx, S_MAC1);
 
+	memset(S_MAC2, 0, sizeof(S_MAC1));
+	S_MAC2[0] = 0x01;
+	S_MAC2[1] = 0x02;
+	memcpy(&S_MAC2[2], RNDA, 6);
+	AES_ECB_encrypt(&ctx, S_MAC2);	
+    // make ClientCrypto	
+	AES_init_ctx(&ctx, S_ENC);
+	AES_ECB_encrypt(&ctx, RND);  
+	// add ClientCrypto
+	memcpy(&buf[buf_ptr_chlngr], RND, sizeof(RND));
+}
+// ----------------------------------
+
+// ----------------- SCRYPTR -------
+void server_osdp_SCRYPTR(BYTE* buf, WORD* lng) // Protocol name osdp_RMAC = 0x78 
+{
+	*lng = 27;
+	
+	BYTE buf_ptr_chlngr = 9;  // header offset
+	
+	BYTE ServCrypt[16];
+	memcpy(ServCrypt, &buf[buf_ptr_chlngr], 16);
+	
+	buf[0] = SOM;
+	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
+	buf[2] = LOBYTE(*lng);	
+	buf[3] = HIBYTE(*lng);		
+	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_SCB + CTRL_MASK_CRC16;
+	buf[5] = HeaderRX.sec_len;
+	buf[6] = SCS_14;
+	buf[7] = 0;              // Need rewrite for data use
+	buf[8] = osdp_RMAC;	
+	
+	AES_init_ctx(&ctx, S_MAC1);
+	AES_ECB_encrypt(&ctx, ServCrypt);	
+	AES_init_ctx(&ctx, S_MAC2);
+	AES_ECB_encrypt(&ctx, ServCrypt);	
+	
+	memcpy(&buf[buf_ptr_chlngr], ServCrypt, sizeof(ServCrypt));	
+}
+// ----------------------------------
 
 // ----------------------------------
 //         Исполнение команд
@@ -1065,8 +1212,6 @@ void osdp_Executor(BYTE* buf, WORD lng)
 	                 break;
                          
                          
-                         
-					 
   }  
 	
 }
@@ -1397,4 +1542,27 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
 
 }// server_osdp_MFG
 
+// ------------------------------------
 
+// ------------ AES128 ----------------
+
+void osdp_encrypt_data(BYTE* buf, WORD buflng, BYTE type_encrypt)
+{
+	struct AES_ctx ctx;
+
+	switch (type_encrypt) 
+	{
+	case CBC_MODE:
+		//AES_init_ctx_iv(&ctx, SCBK, ICV);
+		break;
+	case ECB_MODE:
+		AES_init_ctx(&ctx, SCBK);
+		AES_ECB_encrypt(&ctx, buf);
+		break;		
+	}
+}
+
+void osdp_decrypt_data(BYTE* buf, WORD buflng, BYTE type_decrypt)
+{
+	
+}

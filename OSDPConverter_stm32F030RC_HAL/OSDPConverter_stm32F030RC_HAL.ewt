@@ -2489,6 +2489,9 @@
             <name>$PROJ_DIR$\src\adc.c</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\src\aes.c</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\src\autonomous.c</name>
         </file>
         <file>

@@ -201,7 +201,7 @@ extern unsigned char Need_Stop_RS485_LED2;
 void SystemClock_Config(void);
 void GPIO_Init(void);
 unsigned long GetTickCount();
-
+unsigned long long GetGlobalCount();
 
 void SwitchOnLEDs();
 void SwitchOffLEDs();

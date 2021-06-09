@@ -63,7 +63,7 @@ unsigned char time10us = 0;
 void SysTick_Handler(void)
 {
   /* USER CODE BEGIN SysTick_IRQn 0 */
-  // ñ÷åò÷èê âðåìåíè
+  // ÑÑ‡ÐµÑ‚Ñ‡Ð¸Ðº Ð²Ñ€ÐµÐ¼ÐµÐ½Ð¸
   time10us++;
   if (time10us>=100)
   {
@@ -77,7 +77,7 @@ void SysTick_Handler(void)
   
   // ------------------ UART3 --------------------------------------------------   
   // ---------------------------------------------------------------------------
-  // ìåõàíèçì serial-îáìåíà
+  // Ð¼ÐµÑ…Ð°Ð½Ð¸Ð·Ð¼ serial-Ð¾Ð±Ð¼ÐµÐ½Ð°
   if(packet_rx3_started)
   //if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
   if ((GlobalTime10us-packet_rx3_last_time_us)>=Time_Between_OSDP_Frames_UART3)  
@@ -91,7 +91,7 @@ void SysTick_Handler(void)
 
   // ------------------ UART4 --------------------------------------------------
   // ---------------------------------------------------------------------------
-  // ìåõàíèçì serial-îáìåíà
+  // Ð¼ÐµÑ…Ð°Ð½Ð¸Ð·Ð¼ serial-Ð¾Ð±Ð¼ÐµÐ½Ð°
   if(packet_rx4_started)
   //if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
   if ((GlobalTime10us-packet_rx4_last_time_us)>=Time_Between_OSDP_Frames_UART4)  
@@ -107,7 +107,7 @@ void SysTick_Handler(void)
   
   // ---------------------------------------------------------------------------
    /*
-  // ðàçäåëåíèå ôðåéìîâ ïî âðåìåíè 
+  // Ñ€Ð°Ð·Ð´ÐµÐ»ÐµÐ½Ð¸Ðµ Ñ„Ñ€ÐµÐ¹Ð¼Ð¾Ð² Ð¿Ð¾ Ð²Ñ€ÐµÐ¼ÐµÐ½Ð¸ 
   // wiegand 1
   if (time_start_card[0])
   if ((GlobalTime-time_start_card[0])>TIME_WIEGAND_BETWEEN_FRAMES)
@@ -125,7 +125,7 @@ void SysTick_Handler(void)
   }  
 */
   
-  // ðàçäåëåíèå ôðåéìîâ ïî ïîñëåäíåìó ïðèíÿòîìó áèòó
+  // Ñ€Ð°Ð·Ð´ÐµÐ»ÐµÐ½Ð¸Ðµ Ñ„Ñ€ÐµÐ¹Ð¼Ð¾Ð² Ð¿Ð¾ Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÐµÐ¼Ñƒ Ð¿Ñ€Ð¸Ð½ÑÑ‚Ð¾Ð¼Ñƒ Ð±Ð¸Ñ‚Ñƒ
   // wiegand 1
   if (time_last_card[0])
   if ((GlobalTime-time_last_card[0])>TIME_WIEGAND_LAST_BIT)

@@ -17,6 +17,7 @@
 #include "autonomous.h"
 
 
+
 // ------------------ внесем в секцию версию о ПО и железе ---------------------
 // в настройках линкера --keep __version_full
 #pragma section = ".versionsection"
@@ -70,10 +71,7 @@ void Start_Configuration(void)
 
 void GetAddress(void)
 {
-
   Address = 1*A0() + 2*A1() + 4*A2() + 8*A3() + 16*A4();
-
-  
   OSDP_LOCAL_ADDR = Address;
 }
 
@@ -170,7 +168,7 @@ void Process_OFF_LEDS(void)
   
  ////// const char logo[] = PROGRAM_STRING;
 
-void main(void)
+int main(void)
 {
 
   // memcpy((void*)0x20000000, (const void*)0x08003000, (48UL*4UL)); 
@@ -187,7 +185,8 @@ void main(void)
 
   
   Load_Settings();
-  
+  Load_SCBK();
+	
   Init_UART3();
   Init_UART4();
   
@@ -204,8 +203,16 @@ void main(void)
   //ReInit_UART3(New_BaudRate[0]);
   //ReInit_UART4(New_BaudRate[1]);
   //////////////////// SwitchOnLEDs(); // on debug
-
-  
+	
+  // encrypt test 
+  /*
+  uint8_t iv[]  = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+  uint8_t key[] = { 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F };
+  struct AES_ctx ctx;
+  AES_init_ctx_iv(&ctx, key, iv);	
+  uint8_t buf_to_encrypt[] = { 0x01, 0x82, 0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+  AES_CBC_encrypt_buffer(&ctx, buf_to_encrypt, 16) ; 
+  */
   
   
   g_OSDPBuf3 = Rx3Buf;

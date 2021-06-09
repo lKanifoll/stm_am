@@ -24,7 +24,10 @@
 #define PAGE_SERIAL                   (PAGE_SETTINGS+1)
 #define ADR_SERIAL                    (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_SERIAL)
 
-#define PAGE_KEYPAD_CALIB1            (PAGE_SERIAL+1)
+#define PAGE_SCBK                     (PAGE_SERIAL+1)
+#define ADR_SCBK                      (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_SCBK)
+
+#define PAGE_KEYPAD_CALIB1            (PAGE_SCBK+1)
 #define ADR_KEYPAD_CALIB1             (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_KEYPAD_CALIB1)
 
 #define PAGE_KEYPAD_CALIB2            (PAGE_SERIAL+2)
@@ -102,7 +105,8 @@ extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
   
   void Save_Settings(void);
   void Load_Settings(void);
-  
+  void Save_SCBK(void);
+  void Load_SCBK(void);  
   void Save_Serial(unsigned long sn);
   unsigned long Load_Serial(void);
     
