@@ -31,6 +31,7 @@ BYTE S_ENC[16];
 BYTE S_MAC1[16];
 BYTE S_MAC2[16];
 BYTE C_MAC[16];
+BYTE D_MAC[16];
 
 #define DEF_HEADER_LEN 6
 #define SEC_HEADER_LEN 8
@@ -326,7 +327,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 		      server_osdp_NAK(NAK_REASON_SEC_BLK_UNSUPPORTED, buf, buflng);
 		      break;
 	      }
-	      *buflng = 0;
+	      
 	      free(HeaderRX.sec_data);
 		  // ответим osdp_NAK а возможно и не нак, а просто не ответим		  
 		  //mbexc_ILLEGAL_FUNCTION;
@@ -399,7 +400,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
         return 1;
     }  	
 	
-/*	
+
 	// if receive general secure msg and not in secure channel session = error 6
 	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) == CTRL_MASK_SCB) && (buf[buf_ptr + 6] >= 0x15) && (SecureChannelActive == 0))
 	{
@@ -411,7 +412,19 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 			}
 		return 6;
 	}
-*/	
+	memcpy(bbb, &buf[buf_ptr], *buflng);
+	// if receive general non_secure msg and work in secure channel session = error 6
+	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) != CTRL_MASK_SCB) /*&& (buf[buf_ptr + 6] >= 0x15)*/ && (SecureChannelActive == 1))
+	{
+		if (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
+			{  
+				LED_ERROR_ON();                      // включим ОШИБКУ  
+				Time_Error_LED = GetTickCount();     // время зафиксируем
+				////server_osdp_err++;              // статистика
+			}
+		return 6;
+	}
+
 	
 	
 	HeaderRX.som  = buf[buf_ptr];
@@ -426,9 +439,9 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 		if (HeaderRX.sec_len > 2)
 		{
 			HeaderRX.sec_data = (BYTE*) malloc(HeaderRX.sec_len - 2);
-			memcpy(HeaderRX.sec_data, &buf[buf_ptr + 7], HeaderRX.sec_len - 2);	
-		}	
-		HeaderRX.cmd      = buf[buf_ptr + 5 + HeaderRX.sec_len];
+			memcpy(HeaderRX.sec_data, &buf[buf_ptr + 7], HeaderRX.sec_len - 2);
+		}
+		HeaderRX.cmd = buf[buf_ptr + 5 + HeaderRX.sec_len];
 	
 		// check MAC
 		if(HeaderRX.sec_type >= SCS_15) // if we already in secure session 
@@ -442,17 +455,16 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 			
 			if ((msg_int_num >= 1) && (msg_mod_num > 0))
 			{
-				
-				AES_init_ctx_iv(&ctx, S_MAC1, C_MAC);
+				AES_init_ctx_iv(&ctx, S_MAC1, R_MAC);
 				AES_CBC_encrypt_buffer(&ctx, check_MAC_buf, msg_int_num * 16);
-				memcpy(C_MAC, ctx.Iv, 16);
-				AES_init_ctx_iv(&ctx, S_MAC2, C_MAC);
+				memcpy(R_MAC, ctx.Iv, 16);
+				AES_init_ctx_iv(&ctx, S_MAC2, R_MAC);
 				AES_CBC_encrypt_buffer(&ctx, &check_MAC_buf[msg_int_num * 16], 16);
 				memcpy(C_MAC, ctx.Iv, 16);
 			}
 			else
 			{
-				AES_init_ctx_iv(&ctx, S_MAC2, C_MAC);
+				AES_init_ctx_iv(&ctx, S_MAC2, R_MAC);
 				AES_CBC_encrypt_buffer(&ctx, check_MAC_buf, 16);		
 				memcpy(C_MAC, ctx.Iv, 16);
 			}
@@ -566,7 +578,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
 	    break;
     }
 	
-	if (SecureChannelActive)
+	if (SecureChannelActive && (HeaderRX.cmd != osdp_SCRYPT))
 	{	
 		osdp_encrypt_data(buf, buflng, CBC_MODE);
 	}
@@ -1093,7 +1105,7 @@ void server_osdp_SCRYPTR(BYTE* buf, WORD* lng) // Protocol name osdp_RMAC = 0x78
 	AES_init_ctx(&ctx, S_MAC2);
 	AES_ECB_encrypt(&ctx, ServCrypt);
 	// save C_MAC for next use
-	memcpy(C_MAC, ServCrypt, 16);
+	memcpy(R_MAC, ServCrypt, 16);
 	// add R-MAC
 	memcpy(&buf[buf_ptr_chlngr], ServCrypt, sizeof(ServCrypt));	
 	
@@ -1630,17 +1642,16 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
 // ------------ AES128 ----------------
 
 
-BYTE crypted_payload[32];
+
 void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 {
-	
 	switch (type_encrypt) 
 	{
 	case CBC_MODE:
 		
 		HeaderRX.cmd_req = buf[5]; // save reply cmd
 		
-		if (HeaderRX.sec_type == SCS_15) // for messeges w/o encrypted data
+		if(*buflng < 15) // for messeges w/o encrypted data
 		{
 			*buflng = SEC_HEADER_LEN + (HeaderRX.sec_len - 2) + SEC_MAC_LEN + CRC16_LEN;
 			
@@ -1665,19 +1676,19 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 		
 			AES_init_ctx_iv(&ctx, S_MAC2, C_MAC);
 			AES_CBC_encrypt_buffer(&ctx, calc_mac, 16);		
-			memcpy(C_MAC, ctx.Iv, 16);
+			memcpy(R_MAC, ctx.Iv, 16);
 	
 			// inverse MAC for next decrypt
 			for(BYTE i = 0 ; i < 16 ; i++) 
 			{
-				R_MAC[i] = ctx.Iv[i] ^ 0xFF;
-			}				
+				D_MAC[i] = ctx.Iv[i] ^ 0xFF;
+			}
 				
 			memcpy(&buf[8 + (HeaderRX.sec_len - 2)], calc_mac, 4);		// rewrite 0x80, from buf [8....] 	
 			
 			
 		}
-		else if (HeaderRX.sec_type == SCS_17)
+		else
 		{
 			// ASK & BUSY w/o payload.
 			//*buflng = SEC_HEADER_LEN + (HeaderRX.sec_len - 2) + SEC_MAC_LEN + CRC16_LEN;
@@ -1695,14 +1706,14 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 				memcpy(encrypted_payload, &buf[DEF_HEADER_LEN], encrypt_data_len); 
 				//encrypted_payload[DEF_HEADER_LEN + encrypt_data_len] = 0x80;
 				encrypted_payload[encrypt_data_len] = 0x80;
-				memset(crypted_payload, 0, 32);
-				memcpy(crypted_payload, encrypted_payload, (msg_int_num + 1) * 16);
 				BYTE payload_encrypted_len = (msg_int_num + 1) * 16;
+				// Inverse MAC
 				BYTE T_MAC[16];
 				for (BYTE i = 0; i < 16; i++) 
 				{
 					T_MAC[i] = C_MAC[i] ^ 0xFF;
 				}
+				//-------------------
 				AES_init_ctx_iv(&ctx, S_ENC, T_MAC);
 				AES_CBC_encrypt_buffer(&ctx, encrypted_payload, (msg_int_num + 1) * 16);		
 				//memcpy(crypted_payload, encrypted_payload, (msg_int_num + 1) * 16);
@@ -1729,25 +1740,24 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 				memset(calc_MAC, 0, (msg_int_num + 1) * 16);
 				memcpy(calc_MAC, buf, encrypt_data_len);  // with 0x80
 				calc_MAC[encrypt_data_len] = 0x80;
-				memcpy(crypted_payload, calc_MAC, encrypt_data_len + 1);
-				free(calc_MAC);
+				
 				if ((msg_int_num >= 1) && (msg_mod_num > 0))
 				{
 					AES_init_ctx_iv(&ctx, S_MAC1, C_MAC);
-					AES_CBC_encrypt_buffer(&ctx, crypted_payload, msg_int_num * 16);
+					AES_CBC_encrypt_buffer(&ctx, calc_MAC, msg_int_num * 16);
 					memcpy(C_MAC, ctx.Iv, 16);
 					AES_init_ctx_iv(&ctx, S_MAC2, C_MAC);
-					AES_CBC_encrypt_buffer(&ctx, &crypted_payload[msg_int_num * 16], 16);
-					memcpy(C_MAC, ctx.Iv, 16);
+					AES_CBC_encrypt_buffer(&ctx, &calc_MAC[msg_int_num * 16], 16);
+					memcpy(R_MAC, ctx.Iv, 16);
 				}
 				else
 				{
 					AES_init_ctx_iv(&ctx, S_MAC2, C_MAC);
-					AES_CBC_encrypt_buffer(&ctx, crypted_payload, 16);		
-					memcpy(C_MAC, ctx.Iv, 16);
+					AES_CBC_encrypt_buffer(&ctx, calc_MAC, 16);		
+					memcpy(R_MAC, ctx.Iv, 16);
 				}			
-			
-				memcpy(&buf[8 + payload_encrypted_len], C_MAC, 4);
+			    free(calc_MAC);
+				memcpy(&buf[8 + payload_encrypted_len], R_MAC, 4);
 				//memset(crypted_payload, 0, 32);
 				//memcpy(crypted_payload, buf, SEC_HEADER_LEN + (HeaderRX.sec_len - 2) + ((msg_int_num + 1) * 16)  + SEC_MAC_LEN);
 				
@@ -1777,14 +1787,14 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 		
 				AES_init_ctx_iv(&ctx, S_MAC2, C_MAC);
 				AES_CBC_encrypt_buffer(&ctx, calc_mac, 16);		
-				memcpy(C_MAC, ctx.Iv, 16);			
+				memcpy(R_MAC, ctx.Iv, 16);			
 				
 				memcpy(&buf[8 + (HeaderRX.sec_len - 2)], calc_mac, 4); 		// rewrite 0x80, from buf [8....] 	
 			}
 			
 			for (BYTE i = 0; i < 16; i++) 
 			{
-				R_MAC[i] = ctx.Iv[i] ^ 0xFF;
+				D_MAC[i] = ctx.Iv[i] ^ 0xFF;
 			}
 
 		}
@@ -1794,9 +1804,10 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 		break;		
 	}
 }
-BYTE decrypted_payload[32];
+
 void osdp_decrypt_data(BYTE* buf, WORD *buflng, BYTE type_decrypt)
 {
+	BYTE *decrypted_payload;
 	switch (type_decrypt) 
 	{
 	case CBC_MODE:
@@ -1806,13 +1817,20 @@ void osdp_decrypt_data(BYTE* buf, WORD *buflng, BYTE type_decrypt)
 		}
 		else if (HeaderRX.sec_type == SCS_17)
 		{
-			memset(decrypted_payload, 0, 32);
-			memcpy(decrypted_payload, &buf[SEC_HEADER_LEN], 32);
-			AES_init_ctx_iv(&ctx, S_ENC, R_MAC);
-			AES_CBC_decrypt_buffer(&ctx, decrypted_payload, 16);
+			BYTE decrypt_data_len = *buflng - SEC_HEADER_LEN - CRC16_LEN - SEC_MAC_LEN - (HeaderRX.sec_len - 2);    // calc payloan len of encrypted data						
+	        BYTE msg_int_num = decrypt_data_len / 16;
+			
+		    decrypted_payload = (BYTE*) malloc((msg_int_num + 1) * 16);
+			memset(decrypted_payload, 0, (msg_int_num + 1) * 16);
+			memcpy(decrypted_payload, &buf[SEC_HEADER_LEN], decrypt_data_len);      // with 0x80
+			decrypted_payload[decrypt_data_len] = 0x80;			
+			
+			AES_init_ctx_iv(&ctx, S_ENC, D_MAC);
+			AES_CBC_decrypt_buffer(&ctx, decrypted_payload, (msg_int_num + 1) * 16);
+
 			// find padding
 			BYTE payload_len = 0;
-			for (; payload_len < 32; payload_len++)
+			for (; payload_len < (msg_int_num + 1) * 16; payload_len++)
 			{
 				if (decrypted_payload[payload_len] == 0x80) break;
 			}
@@ -1826,7 +1844,7 @@ void osdp_decrypt_data(BYTE* buf, WORD *buflng, BYTE type_decrypt)
 			buf[5] = HeaderRX.cmd;
 			memcpy(&buf[6], decrypted_payload, payload_len);
 			
-			//memcpy(C_MAC, ctx.Iv, 16);
+			
 		}
 		break;
 	case ECB_MODE:
