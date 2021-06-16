@@ -412,7 +412,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 			}
 		return 6;
 	}
-	memcpy(bbb, &buf[buf_ptr], *buflng);
+	//memcpy(bbb, &buf[buf_ptr], *buflng);
 	// if receive general non_secure msg and work in secure channel session = error 6
 	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) != CTRL_MASK_SCB) /*&& (buf[buf_ptr + 6] >= 0x15)*/ && (SecureChannelActive == 1))
 	{
@@ -583,7 +583,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
 		osdp_encrypt_data(buf, buflng, CBC_MODE);
 	}
 	
-	free(HeaderRX.sec_data);
+	
     ADD_CRC16(buf, *buflng);
 }
 //------------------------------------------------------------------------------
@@ -1777,7 +1777,9 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 				if (HeaderRX.sec_len > 2)
 				{
 					memcpy(&buf[7], HeaderRX.sec_data, HeaderRX.sec_len - 2);  // (HeaderRX.sec_len - 2) - length of SEC_BLK_DATA
+                                        free(HeaderRX.sec_data);
 				}
+                                
 				buf[7 + (HeaderRX.sec_len - 2)] = HeaderRX.cmd_req;						
 				buf[8 + (HeaderRX.sec_len - 2)] = 0x80;	
 			
@@ -1843,8 +1845,7 @@ void osdp_decrypt_data(BYTE* buf, WORD *buflng, BYTE type_decrypt)
 			buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;  // discard SCB bit 
 			buf[5] = HeaderRX.cmd;
 			memcpy(&buf[6], decrypted_payload, payload_len);
-			
-			
+                        free(decrypted_payload);
 		}
 		break;
 	case ECB_MODE:
