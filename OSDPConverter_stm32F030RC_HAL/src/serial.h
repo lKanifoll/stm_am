@@ -5,7 +5,7 @@
 #define __SERIAL_H__
 
 
-#define BUFFER_SIZE 256
+#define BUFFER_SIZE 1500
 #define BUFFER_SIZE_RX BUFFER_SIZE
 #define BUFFER_SIZE_TX BUFFER_SIZE
 
