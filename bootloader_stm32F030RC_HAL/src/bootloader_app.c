@@ -52,19 +52,29 @@
 // -----------------------------------------------------------------------------
 
 #define BOOTLOADER_MAX_SIZE        0x00003000
-#define BOOTLOADER_PAGES_COUNT     (BOOTLOADER_MAX_SIZE/PAGE_SIZE)
+#define BOOTLOADER_PAGES_COUNT     (BOOTLOADER_MAX_SIZE/PAGE_SIZE) // page size 2K, so it's 6 pages for BOOT
 // -----------------------------------------------------------------------------
 #define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS + BOOTLOADER_MAX_SIZE)
-
+//#define MAIN_PROGRAM_START_ADDRESS 0x08004000
 //#define MAIN_PROGRAM_START_ADDRESS (BOOTLOADER_START_ADDRESS)
 
 // до какого адреса считаем CRC 
-#define MAIN_PROGRAM_STOP_ADDRESS 0x0801FFFF
+#define MAIN_PROGRAM_STOP_ADDRESS (0x0801FFFF + 0x1000)
+//#define MAIN_PROGRAM_STOP_ADDRESS 0x08012FFF
 
+#define VECTOR_TABLE_CUSTOM_ADDR   0x08030000
+
+// -----------------------------------------------------------------------------
+#define SECTION_SIZE_OFFSET     0x10000
+#define SECTION_1_ADDRESS       0x08003000
+#define SECTION_2_ADDRESS       0x08013000
+#define LOAD_SECTION_ADDRESS    2 //0x08023000
+
+ 
 
 
 // -----------------------------------------------------------------------------
-#define RAM_START_ADDR 0x20000000
+#define RAM_START_ADDRESS 0x20000000
 // -----------------------------------------------------------------------------
 #define COUNT_INTERRUPTS 48
 // -----------------------------------------------------------------------------
@@ -88,7 +98,7 @@ unsigned long Flash_Addr_Offset = 0UL; // √лобальный оффсет
 
 unsigned char bootloader_mode = 0;// режим работы бутлодера 
 
-
+unsigned char fw_page_buffer[2048];
 
 unsigned long BootLoader_Offset = 0;
 unsigned long BootLoader_MainAdr = 0;
@@ -102,222 +112,198 @@ unsigned char isCorrectBoot(unsigned long gotoadr);
 // Ќа €дре M0 нет специального регистра дл€ указани€ смещени€ таблицы векторов прерывани€.
 // типа такого:
 // SCB->VTOR = ((unsigned long)MAIN_PROGRAM_START_ADDRESS); 
+
 void Remap_Table(void)
 {
   
   // Copy interrupt vector table to the RAM.
   // копируем таблицу векторов прерываний в начало оперативной пам€ти 
-   memcpy((void*)RAM_START_ADDR, (const void*)MAIN_PROGRAM_START_ADDRESS, (COUNT_INTERRUPTS*4UL));
-
-  
-  
-  
-
-    // Copy interrupt vector table to the RAM.
-    //volatile uint32_t *VectorTable = (volatile uint32_t *)0x20000000;
-    //uint32_t ui32_VectorIndex = 0;
- 
-    //for(ui32_VectorIndex = 0; ui32_VectorIndex < 48; ui32_VectorIndex++)
+  // memcpy((void*)RAM_START_ADDRESS, (const void*)MAIN_PROGRAM_START_ADDRESS, (COUNT_INTERRUPTS*4UL));
+    if(load_partition == 1)
+       memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_1_ADDRESS, (COUNT_INTERRUPTS*4UL));
+    if(load_partition == 2)
+       memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_2_ADDRESS, (COUNT_INTERRUPTS*4UL));
+   /*
+   uint32_t ui32_VectorIndex[48];
+    for(i = 0; i < 48; i++)
     {
-    //    VectorTable[ui32_VectorIndex] = *(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS + (ui32_VectorIndex << 2));
-    }
- 
-   // __HAL_RCC_AHB_FORCE_RESET();
- 
-    //  Enable SYSCFG peripheral clock
-    //__HAL_RCC_SYSCFG_CLK_ENABLE();
-    //__HAL_SYSCFG_REMAPMEMORY_SRAM();  
-    //__HAL_RCC_AHB_RELEASE_RESET();
-     
-    
+        //VectorTable[ui32_VectorIndex] = *(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS + (ui32_VectorIndex << 2));
+        ui32_VectorIndex[i] = *(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS) + 0x1000;
+    }   
+  */
+   /*
+      // Copy interrupt vector table to the RAM.
+    //volatile uint32_t *VectorTable = (volatile uint32_t *)0x20000000;
+    //uint32_t *VectorTable = (uint32_t *)0x08030000;
+    uint32_t ui32_VectorIndex = 0;
+    uint32_t VectorTable[48];
+    for(ui32_VectorIndex = 0; ui32_VectorIndex < 48; ui32_VectorIndex++)
+    {
+        if(ui32_VectorIndex == 0)
+          VectorTable[ui32_VectorIndex] = (*(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS + (ui32_VectorIndex << 2))); 
+        else if(*(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS + (ui32_VectorIndex << 2)) == 0)
+          VectorTable[ui32_VectorIndex] = (*(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS + (ui32_VectorIndex << 2))); 
+        else
+          VectorTable[ui32_VectorIndex] = (*(__IO uint32_t*)((uint32_t)MAIN_PROGRAM_START_ADDRESS + (ui32_VectorIndex << 2))) + 0x1000;
+    } 
+    //vect_buff[0] = 0xAAAAAAAA;
+    //memcpy((void*)(MAIN_PROGRAM_START_ADDRESS - 4), (const void*)vect_buff, 4);
+*/
+  
+  // memcpy((void*)vect_buff, (const void*)VectorTable, (COUNT_INTERRUPTS*4UL));
+/*         
+   Flash_Unlock(); 
+   Flash_Erase_Page(VECTOR_TABLE_CUSTOM_ADDR);
+   Flash_Write(VECTOR_TABLE_CUSTOM_ADDR,(unsigned char*)VectorTable,192);
+   Flash_Lock();
+
+   Flash_Unlock(); 
+   Flash_Erase_Page(VECTOR_TABLE_CUSTOM_ADDR);
+   Flash_Write(VECTOR_TABLE_CUSTOM_ADDR,(unsigned char*)MAIN_PROGRAM_START_ADDRESS,192);
+   Flash_Lock();   
+*/
    __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF 
    __HAL_RCC_SYSCFG_CLK_ENABLE();
    __HAL_SYSCFG_REMAPMEMORY_SRAM();
+
     
-    
-    
-    // Remap RAM into 0x0000 0000  
-  
-  
-  
-  
-  
-  
-  
-  
-
-
-/*  
-  
-   // работает и без HAL 
-  __enable_irq();
-  SYSCFG->CFGR1 |= SYSCFG_CFGR1_MEM_MODE;  
-  RCC->APB2ENR |= RCC_APB2ENR_SYSCFGCOMPEN;
-  __disable_irq();
-  __enable_irq();
-  __HAL_RCC_AHB_FORCE_RESET();
-
-  //  Enable SYSCFG peripheral clock
-  __HAL_RCC_SYSCFG_CLK_ENABLE();
-
-  __HAL_RCC_AHB_RELEASE_RESET();
-
-  
-  __HAL_SYSCFG_REMAPMEMORY_SRAM();
-  __disable_irq();
-  */
 }// void Remap_Table(void)
 // -----------------------------------------------------------------------------
 
 
 // -----------------------------------------------------------------------------
 // ѕереход из бутлодера в пользовательское приложение
+
 void Jump_To_App(void)
 {
-  /*
-  
-  unsigned long Jump_Address;
-  typedef void (*pFunction)(void);
-  pFunction pJump_To_Application;// определим функцию
-  
-  
-  // этим кусочком заменим, дл€ отладки, чтобы видно было в debugger
-  //uint32_t *pMem = (uint32_t *)MAIN_PROGRAM_START_ADDRESS;
-  //  __set_MSP(*pMem);
-  //  pMem++;
-  //  void (*pJump_To_Application)(void) = (void (*)(void))(*pMem);
-
-  
-  // выключил все прерывани€  
-  __disable_irq();
-  NVIC_DisableIRQ(SysTick_IRQn);
-  NVIC_DisableIRQ(USART1_IRQn);
-  NVIC_DisableIRQ(FLASH_IRQn);
- 
-  
-  // важно ! ---------------------------------
-  SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk;
-  // -----------------------------------------
-  
-  Remap_Table();
-  
-  
-  
-  
-  Jump_Address = *(__IO uint32_t*) (MAIN_PROGRAM_START_ADDRESS + 4UL);// +4 байта = указатель на reset handler
-  
-  pJump_To_Application = (pFunction) Jump_Address;
-  
-  // Initialize user application's Stack Pointer
-  __set_MSP(*(__IO unsigned long*) MAIN_PROGRAM_START_ADDRESS);
-  
-  pJump_To_Application();// Yahhooo мы свободны!
-  */
+/*
     __disable_irq();
-    /*
-//отключаем все прерывани€ в NVIC
-NVIC->ICER[0] = 0xFFFFFFFF;
-NVIC->ICER[1] = 0xFFFFFFFF;
-NVIC->ICER[2] = 0xFFFFFFFF;
 
-//очищаем все pending bit
-NVIC->ICPR[0] = 0xFFFFFFFF;
-NVIC->ICPR[1] = 0xFFFFFFFF;
-NVIC->ICPR[2] = 0xFFFFFFFF;
+    //вырубаем Systick
+    SysTick->CTRL = 0;
+    SysTick->LOAD = 0;
+    SysTick->VAL  = 0;
 
-//Peripheral risit enable (не трогаем reserved bits)
-RCC->APB1RSTR = 0x3E7EC83F;
-RCC->APB2RSTR = 0x00005E7D;
-//Peripheral  risit disable
-RCC->APB1RSTR = 0;
-RCC->APB2RSTR = 0;
-//Peripheral  disable clock
-RCC->APB1ENR = 0;
-RCC->APB2ENR = 0;
-*/
-//вырубаем Systick
-SysTick->CTRL = 0;
-SysTick->LOAD = 0;
-SysTick->VAL  = 0;
+    HAL_RCC_DeInit();
+    HAL_DeInit();
+    typedef void (*pFunction)(void);
+    uint32_t JumpAddress = *(__IO uint32_t*)((*load_section == 1 ? SECTION_1_ADDRESS : SECTION_2_ADDRESS) + 4);
+    pFunction pJump_To_Application = (pFunction)JumpAddress;
+      
+      __disable_irq();
+      
+      //Remap_Table();
+     memcpy((void*)RAM_START_ADDRESS, (const void*)(*load_section == 1 ? SECTION_1_ADDRESS : SECTION_2_ADDRESS), (COUNT_INTERRUPTS*4UL));
+
+     __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF 
+     __HAL_RCC_SYSCFG_CLK_ENABLE();
+     __HAL_SYSCFG_REMAPMEMORY_SRAM();      
+
+      __set_MSP(*(__IO uint32_t*)(*load_section == 1 ? SECTION_1_ADDRESS : SECTION_2_ADDRESS));
+      
+      pJump_To_Application();      
+*/    
+    __disable_irq();
+
+    //???????? Systick
+    SysTick->CTRL = 0;
+    SysTick->LOAD = 0;
+    SysTick->VAL  = 0;
 
 
     HAL_RCC_DeInit();
     HAL_DeInit();
   
-    
+    uint32_t  JumpAddress = 0;
     typedef void (*pFunction)(void);
-  
+    if(load_partition == 1)
+      JumpAddress = *(__IO uint32_t*)(SECTION_1_ADDRESS+4);
+    if(load_partition == 2)
+      JumpAddress = *(__IO uint32_t*)(SECTION_2_ADDRESS+4);
+    
+    pFunction pJump_To_Application = (pFunction)JumpAddress;
+    
+
+    __disable_irq();
+ 
+    Remap_Table();
+    
+    if(load_partition == 1)
+      __set_MSP(*(__IO uint32_t*)(SECTION_1_ADDRESS));
+    if(load_partition == 2)
+      __set_MSP(*(__IO uint32_t*)(SECTION_2_ADDRESS));
+
+    
+    pJump_To_Application();    
+    
+    
+
+    /*
+    
+    switch(*load_section1)
+    {
+    case 1:
+      {
+      typedef void (*pFunction)(void);
+      uint32_t JumpAddress = *(__IO uint32_t*)(SECTION_1_ADDRESS + 4);
+      pFunction pJump_To_Application = (pFunction)JumpAddress;
+      
+      __disable_irq();
+      
+      //Remap_Table();
+     memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_1_ADDRESS, (COUNT_INTERRUPTS*4UL));
+
+     __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF 
+     __HAL_RCC_SYSCFG_CLK_ENABLE();
+     __HAL_SYSCFG_REMAPMEMORY_SRAM();      
+
+      __set_MSP(*(__IO uint32_t*)SECTION_1_ADDRESS);
+      
+      pJump_To_Application();      
+      break;
+      }
+    case 2:
+      {
+      typedef void (*pFunction)(void);
+      uint32_t JumpAddress = *(__IO uint32_t*)(SECTION_2_ADDRESS + 4);
+      pFunction pJump_To_Application = (pFunction)JumpAddress;
+      
+      __disable_irq();
+      
+      //Remap_Table();
+     memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_2_ADDRESS, (COUNT_INTERRUPTS*4UL));
+
+     __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF 
+     __HAL_RCC_SYSCFG_CLK_ENABLE();
+     __HAL_SYSCFG_REMAPMEMORY_SRAM();      
+
+      __set_MSP(*(__IO uint32_t*)SECTION_2_ADDRESS);
+      
+      pJump_To_Application();       
+      break;
+      }
+      
+    }
+    */
+    
+    
+    
+  /*
     uint32_t  JumpAddress = *(__IO uint32_t*)(MAIN_PROGRAM_START_ADDRESS + 4);
     pFunction pJump_To_Application = (pFunction)JumpAddress;
     
-  
-    
-    //
     __disable_irq();
-    /*
-    NVIC_DisableIRQ(SysTick_IRQn);
-    NVIC_DisableIRQ(USART3_6_IRQn);
-
-    NVIC_DisableIRQ(SysTick_IRQn);
-    NVIC_DisableIRQ(USART2_IRQn);
- 
-    NVIC_DisableIRQ(WWDG_IRQn);
-    NVIC_DisableIRQ(RTC_IRQn);
-    NVIC_DisableIRQ(FLASH_IRQn);
-    NVIC_DisableIRQ(RCC_IRQn);
-    NVIC_DisableIRQ(EXTI0_1_IRQn);
-    NVIC_DisableIRQ(EXTI2_3_IRQn);
-    NVIC_DisableIRQ(EXTI4_15_IRQn);
-    NVIC_DisableIRQ(DMA1_Channel1_IRQn);
-    NVIC_DisableIRQ(DMA1_Channel2_3_IRQn);
-    NVIC_DisableIRQ(DMA1_Channel4_5_IRQn);
-    NVIC_DisableIRQ(ADC1_IRQn);
-    NVIC_DisableIRQ(TIM1_BRK_UP_TRG_COM_IRQn);
-    NVIC_DisableIRQ(TIM1_CC_IRQn);
-    NVIC_DisableIRQ(TIM3_IRQn);
-    NVIC_DisableIRQ(TIM6_IRQn);
-    NVIC_DisableIRQ(TIM7_IRQn);
-    NVIC_DisableIRQ(TIM14_IRQn);
-    NVIC_DisableIRQ(TIM15_IRQn);
-    NVIC_DisableIRQ(TIM16_IRQn);
-    NVIC_DisableIRQ(TIM17_IRQn);
-    NVIC_DisableIRQ(I2C1_IRQn);
-    NVIC_DisableIRQ(I2C2_IRQn);
-    NVIC_DisableIRQ(SPI1_IRQn);
-    NVIC_DisableIRQ(SPI2_IRQn);
-    NVIC_DisableIRQ(USART1_IRQn);
-    NVIC_DisableIRQ(USART2_IRQn);
-    NVIC_DisableIRQ(USART3_6_IRQn);  
     
-    */
-    
-   //__set_PRIMASK(1);
     Remap_Table();
-  //__set_PRIMASK(0);
 
-    //__enable_irq();
-    //__HAL_RCC_SYSCFG_CLK_ENABLE();
-  
-    
     __set_MSP(*(__IO uint32_t*)MAIN_PROGRAM_START_ADDRESS);
     
-
-    
-    
     pJump_To_Application();
- 
-  
+*/
 }
 // -----------------------------------------------------------------------------
   
   
-
-
-
-
-
-
-
 // -----------------------------------------------------------------------------
 // положительный ответ
 void Ack(unsigned char* buf, unsigned short* lng, unsigned char addr)
@@ -443,22 +429,61 @@ uint32_t calcCrc32(uint8_t* data, uint32_t len)
    return res;
 }
 
-unsigned char isCorrectApp() 
+
+uint32_t calculated_crc;
+unsigned char isCorrectApp(unsigned char from_server) 
 {
   
   uint32_t* read_crc;
-  uint32_t calculated_crc; 
-  
-  // Flash_Read(MAIN_PROGRAM_STOP_ADDRESS-3,&read_crc,4);
-  read_crc =(uint32_t*)(MAIN_PROGRAM_STOP_ADDRESS-3); 
-  
-  __NOP();
-  
-  calculated_crc = calcCrc32((uint8_t*)MAIN_PROGRAM_START_ADDRESS,(MAIN_PROGRAM_STOP_ADDRESS - MAIN_PROGRAM_START_ADDRESS - 3)); //
-  
-  return (calculated_crc == *read_crc);
-  
+   
+  if(load_partition == 2)
+  {
+      read_crc =(uint32_t*)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 4); 
+      
+      __NOP();
+      
+      calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
+      
+      if(calculated_crc == *read_crc)
+      {
+        if(from_server)
+        {
+           Flash_Unlock(); 
+          
+          Flash_Erase_Page(SECTION_2_ADDRESS);
+          Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
+          
+          calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
+          unsigned long *last_fw_page = (unsigned long *)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+          memcpy(fw_page_buffer, last_fw_page, 2048);
+          memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
+          Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+          Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
+          Flash_Lock();
+        }
 
+        return 1;
+
+      }
+  }
+    
+  
+  if(load_partition == 1)
+  {
+      read_crc =(uint32_t*)(SECTION_1_ADDRESS + SECTION_SIZE_OFFSET - 4); 
+      
+      __NOP();
+      
+      calculated_crc = calcCrc32((uint8_t*)SECTION_1_ADDRESS,(SECTION_SIZE_OFFSET - 4)); //    
+      if(calculated_crc == *read_crc)
+      {
+        return 1;
+      }
+  }
+    
+  
+  return 0;
+  
   //////return 1;
 }
 
@@ -524,9 +549,15 @@ void Jump5sec(void)
       //if (*pMem != 0xFFFFFFFF)
       // сейчас провер€ем CRC 
       
-      if (isCorrectApp()) 
-      Jump_To_App();
-      else {need_jump_to_app = 0;g_bootloader_error = BOOTLOADER_ERROR_CRC;}
+      if (isCorrectApp(0))
+      {
+        Jump_To_App();
+      }
+      else 
+      {
+        need_jump_to_app = 0;
+        g_bootloader_error = BOOTLOADER_ERROR_CRC;
+      }
     }// TIME_TO_START
   } // need_jump_to_app
   // ---------------------------------------------------------------------------
@@ -538,7 +569,9 @@ void Jump5sec(void)
 
 
 //unsigned char* TxBuf;
-
+uint16_t temp_addr_frame = 0;
+uint32_t vector_t_buf[4];
+unsigned short fw_page_ptr = 0;
 // -----------------------------------------------------------------------------
 // √лавный бутлодер-обработчик 
 void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
@@ -589,10 +622,31 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            bootloader_mode = MODE_BOOTLOADER_WORK;
            Ack(buf, buflng, RxHeader.addr);
            UART_Send(buf, *buflng);
-           
-           if (isCorrectApp())
-           Jump_To_App();
-           else {g_bootloader_error = BOOTLOADER_ERROR_CRC;}
+              if((load_partition == 0xFFFFFFFF) || (load_partition == 2))
+              {
+                load_partition = 1;
+              }
+              else if(load_partition == 1)
+              {
+                load_partition = 2;
+              } 
+           if (isCorrectApp(1))
+           {
+              Flash_Unlock(); 
+              
+ 
+
+              Flash_Erase_Page(LOAD_SECTION_ADDR);
+              Flash_Write(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4);
+              
+              Flash_Lock();
+              
+              Jump_To_App();
+           }
+           else 
+           {
+              g_bootloader_error = BOOTLOADER_ERROR_CRC;
+           }
            break;
          }    
     // -----------------------------------------  
@@ -655,8 +709,27 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
            Stop_UARTS();
            // ------------------------------------------------------------------
-           
-           
+           //--------------------------
+           if(load_partition == 2)
+           {
+             Flash_Unlock(); 
+             for (unsigned char pages=0; pages < 32; pages++)
+             {
+               Flash_Erase_Page(SECTION_1_ADDRESS+(unsigned long)PAGE_SIZE*(unsigned long)pages);
+             }       
+             Flash_Lock();
+           }
+           if(load_partition == 1)
+           {
+             Flash_Unlock(); 
+             for (unsigned char pages=0; pages < 32; pages++)
+             {
+               Flash_Erase_Page(SECTION_2_ADDRESS+(unsigned long)PAGE_SIZE*(unsigned long)pages);
+             }       
+             Flash_Lock();            
+           } 
+           //-----------------------------
+           /*
            Flash_Unlock(); 
            for (unsigned char iii=0; iii<(ALLOW_PAGES_COUNT-BOOTLOADER_PAGES_COUNT); iii++)
            {
@@ -665,12 +738,12 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
              Flash_Erase_Page(MAIN_PROGRAM_START_ADDRESS+(unsigned long)PAGE_SIZE*(unsigned long)iii);
               
            }
+           */
            
-           Flash_Lock();
            
            // ------------------------------------------------------------------
            InitWDT();
-           ReInit_UARTS(); 
+           ReInit_UARTS();
            // ------------------------------------------------------------------
            
            
@@ -778,14 +851,16 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            memcpy((void*)&offs,(void*)&p_data[0],2);
            Flash_Addr_Offset = ((unsigned long)offs)<<16;//0x08000000;
            
-           if (Flash_Addr_Offset<BOOTLOADER_START_ADDRESS)
+           if (Flash_Addr_Offset < BOOTLOADER_START_ADDRESS)
            {Flash_Addr_Offset = BOOTLOADER_START_ADDRESS; }  
-             
-             
+           //-----------------------------
+           if(load_partition == 1)
+           {
+             Flash_Addr_Offset += SECTION_SIZE_OFFSET;
+           }
+           //------------------------------
            Ack(buf, buflng, RxHeader.addr);
            UART_Send(buf, *buflng);
-           
-           
            
            break;
          }    
@@ -807,15 +882,64 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            Ack(buf, buflng, RxHeader.addr);
            UART_Send(buf, *buflng);
            
+          // fw_page_buffer
 
-           
-           
-           if (!((Flash_Addr_Offset+adr)<MAIN_PROGRAM_START_ADDRESS))
+           if(load_partition == 1)
+           {
+             if(Flash_Addr_Offset+adr < 0x08013800)
+             {
+               if(adr < 0x30C0)
+               {
+                   memcpy((void*)vector_t_buf, FlashBuf, 16);
+                   
+                   for(uint8_t i = 0; i < 4; i++)
+                   {
+                     if((vector_t_buf[i] != 0) && ((vector_t_buf[i] & 0xFF000000) != 0x20000000))
+                     {
+                       vector_t_buf[i] += SECTION_SIZE_OFFSET;
+                     }
+                   }
+                   memcpy(&fw_page_buffer[fw_page_ptr], (unsigned char*)vector_t_buf, 16);
+                   fw_page_ptr += 16;
+               }
+               else
+               {
+                  memcpy(&fw_page_buffer[fw_page_ptr], FlashBuf, 16);
+                  fw_page_ptr += 16;
+               }
+               
+               
+               if ((Flash_Addr_Offset+adr)>=(SECTION_2_ADDRESS))
+               {  
+                 Flash_Unlock(); 
+                 Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
+                 Flash_Lock();
+               }              
+                /*
+               if ((Flash_Addr_Offset+adr)>=(SECTION_2_ADDRESS))
+               {  
+                 Flash_Unlock(); 
+                 Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)vector_t_buf,lng);
+                 Flash_Lock();
+               }*/
+             }
+             else
+             {
+               if ((Flash_Addr_Offset+adr)>=(SECTION_2_ADDRESS))
+               {  
+                 Flash_Unlock(); 
+                 Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
+                 Flash_Lock();
+               }
+             }           
+           }
+           else
+           if (!((Flash_Addr_Offset+adr)<(SECTION_1_ADDRESS)))
            {  
              Flash_Unlock(); 
              Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
              Flash_Lock();
-           }   
+           }
            //Flash_Addr_Offset +=lng;
            break;
          }    
@@ -1073,7 +1197,7 @@ void Jump_To_Adr(unsigned long gotoadr)
      pFunction pJump_To_Application = (pFunction)JumpAddress;
     
      //Remap_Table
-     memcpy((void*)RAM_START_ADDR, (const void*)gotoadr, (COUNT_INTERRUPTS*4UL));
+     memcpy((void*)RAM_START_ADDRESS, (const void*)gotoadr, (COUNT_INTERRUPTS*4UL));
     __HAL_RCC_SYSCFG_CLK_ENABLE();
     __HAL_SYSCFG_REMAPMEMORY_SRAM();
     

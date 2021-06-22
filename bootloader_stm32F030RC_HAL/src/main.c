@@ -11,14 +11,14 @@
 #define TIME_LED_DELAY 333UL
 #define TIME_LED_ERROR_DELAY 200UL
 
-  unsigned char user_state_fase = 0;
-  unsigned long TimeLedChange = 0;
+unsigned char user_state_fase = 0;
+unsigned long TimeLedChange = 0;
   
-  unsigned char reset_counter = 0;
+unsigned char reset_counter = 0;
   
 
 
-  
+volatile unsigned long load_partition;
   
   
  
@@ -81,9 +81,6 @@ void Process_User_Button_Action(void)
 
 void Process_LED(void)
 {
-     
-  
-  
      switch (user_state_fase)
      {
        
@@ -207,8 +204,15 @@ void main(void)
   
   GetAddress();
   
-  
-
+  //-------------------------- Read section number for start app
+  Flash_Unlock();  
+  Flash_Read(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4);
+  if(load_partition == 0xFFFFFFFF)
+  {
+    load_partition = 1;
+  }
+  Flash_Lock();  
+  //--------------------------
   while (1)
   {
     
@@ -229,8 +233,18 @@ void main(void)
     
     
     
-    if (gCompletePacket3) {gCompletePacket3 = 0; Process_Serial(Rx3Buf,&Rx3BufCnt); Process_Bootloader(Tx3Buf,(unsigned short*)&Tx3Bufptr);}
-    if (gCompletePacket4) {gCompletePacket4 = 0; Process_Serial(Rx4Buf,&Rx4BufCnt); Process_Bootloader(Tx4Buf,(unsigned short*)&Tx4Bufptr);}
+    if (gCompletePacket3) 
+    {
+      gCompletePacket3 = 0; 
+      Process_Serial(Rx3Buf,&Rx3BufCnt); 
+      Process_Bootloader(Tx3Buf,(unsigned short*)&Tx3Bufptr);
+    }
+    if (gCompletePacket4) 
+    {
+      gCompletePacket4 = 0; 
+      Process_Serial(Rx4Buf,&Rx4BufCnt); 
+      Process_Bootloader(Tx4Buf,(unsigned short*)&Tx4Bufptr);
+    }
     
     Jump5sec();
     

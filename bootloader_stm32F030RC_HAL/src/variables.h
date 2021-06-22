@@ -9,7 +9,12 @@
 #define VENDOR 0x0013F440
 
 #define MODEL_NUMBER  0x65
-#define MODEL_VERSION 0x02 // версия платы
+
+// Version 1 - test version
+// Version 2 - old worked version with updating via bootloader
+// Version 3 - add updating via main app (in progress)
+
+#define MODEL_VERSION 0x03 // версия платы
 
 //#define SERIAL_NUMBER 0x00000001
 
