@@ -6,16 +6,16 @@
 #include "adc.h"
 
 
-volatile unsigned long GlobalTime = 0UL;
-volatile unsigned long long GlobalTime10us = 0UL;
+volatile unsigned long GlobalTime               = 0UL;
+volatile unsigned long long GlobalTime10us      = 0UL;
 
-unsigned long Time_Error_LED = 0UL;
-unsigned long Time_RS485_LED1 = 0UL;
-unsigned long Time_RS485_LED2 = 0UL;
+unsigned long Time_Error_LED  =         0UL;
+unsigned long Time_RS485_LED1 =         0UL;
+unsigned long Time_RS485_LED2 =         0UL;
 
-unsigned char Need_Stop_Error_LED = 0;
-unsigned char Need_Stop_RS485_LED1 = 0;
-unsigned char Need_Stop_RS485_LED2 = 0;
+unsigned char Need_Stop_Error_LED  =    0;
+unsigned char Need_Stop_RS485_LED1 =    0;
+unsigned char Need_Stop_RS485_LED2 =    0;
 
 
 // Серийный номер

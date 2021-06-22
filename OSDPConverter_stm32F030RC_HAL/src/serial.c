@@ -19,11 +19,11 @@ unsigned char Rx4Buf[BUFFER_SIZE_RX];
 unsigned char Tx4Buf[BUFFER_SIZE_TX];
 // -----------------------------------------------------------------------------
 // указатели на след.байт в пакете
-volatile unsigned char Rx3Bufptr = 0;
-volatile unsigned char Tx3Bufptr = 0;
+volatile unsigned short Rx3Bufptr = 0;
+volatile unsigned short Tx3Bufptr = 0;
 
-volatile unsigned char Rx4Bufptr = 0;
-volatile unsigned char Tx4Bufptr = 0;
+volatile unsigned short Rx4Bufptr = 0;
+volatile unsigned short Tx4Bufptr = 0;
 
 // -----------------------------------------------------------------------------
 

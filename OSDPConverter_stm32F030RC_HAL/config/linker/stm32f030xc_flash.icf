@@ -26,9 +26,14 @@ do not initialize  { section .noinit };
 
 place at address mem:__ICFEDIT_intvec_start__ { readonly section .intvec };
 
+
+
 place in ROM_region   { readonly };
 place in RAM_region   { readwrite,
                         block CSTACK, block HEAP };
+
+place at address mem:0x0801FFBC { readonly section .versionsection };
+place at address mem:0x0801FFFC { readonly section .checksum };
 
 export symbol __ICFEDIT_region_RAM_start__;
 export symbol __ICFEDIT_region_RAM_end__;

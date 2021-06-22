@@ -18,16 +18,32 @@
 
 
 
+
+// -------------------------------------------- For position independed code purpose
+// see https://community.st.com/s/question/0D50X00009bLTTn/positionindependent-code-data-initialization
+extern void __iar_data_init3(void);
+ 
+extern void __iar_program_start(void);
+ 
+void PI_Reset_Handler(void)
+{
+    SystemInit();
+    __iar_data_init3();
+    __iar_program_start();
+}
+// ----------------------------------------------------------------------------------
+
 // ------------------ внесем в секцию версию о ПО и железе ---------------------
 // в настройках линкера --keep __version_full
 #pragma section = ".versionsection"
 const char __version_full[] @ ".versionsection" = PROGRAM_STRING;
+
+volatile unsigned long load_partition;
+
 // -----------------------------------------------------------------------------
-
-#define TIME_RESET_UART (10UL*60UL*1000UL)
-
-
-#define TIME_USER_DELAY 500UL
+#define TIME_RESET_UART                 (10UL*60UL*1000UL)
+#define LOAD_SECTION_ADDR               0x08030000
+#define TIME_USER_DELAY                 500UL
 
   unsigned char user_state_fase = 0;
   unsigned long TimeLedChange = 0;
@@ -36,10 +52,7 @@ const char __version_full[] @ ".versionsection" = PROGRAM_STRING;
   
 
 
-  
-  
-  
- 
+
 
 void Start_LED_Indication(void)
 {
@@ -107,7 +120,7 @@ void Process_LED(void)
      case 0:
             if ((GetTickCount()-TimeLedChange)>TIME_USER_DELAY)
             {
-              LED_LINK1_ON();;
+              LED_LINK1_ON();
               LED_LINK2_OFF();
               user_state_fase++;
               TimeLedChange = GetTickCount();
@@ -193,9 +206,11 @@ void main(void)
   Init_Timers();
   
   
+  
+  
   Init_ADC();
 
-  Init_SPI();
+  //Init_SPI();
   
   CS_OFF();
   NHOLDS_OFF();
@@ -229,6 +244,7 @@ void main(void)
   
   Load_ConfigAP(); // настройки точки доступа
   
+
   InitWDT();
   
   __enable_irq();
@@ -255,8 +271,21 @@ void main(void)
   need_first_AI = 1; // при старте отдадим AI
   need_first_DI = 1; // при старте отдадим DI 
   
-  ///////////////////unsigned long tmp_ulong;
+ 
+  Flash_Unlock();   
+  Flash_Read(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4); 
+  Flash_Lock();  
   
+  if(load_partition == 1)
+  {
+    LED_LINK1_ON();
+  }
+  else
+  {
+    LED_LINK2_ON();
+  }
+      
+
   while (1)
   {
     
@@ -365,6 +394,7 @@ void main(void)
    // --------------------------------------------------------------------------
     
 ///////////////////////////////////////////////////////    Process_Bootloader();
+
 
   }// while
 

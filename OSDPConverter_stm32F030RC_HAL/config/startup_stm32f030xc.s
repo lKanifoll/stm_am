@@ -62,15 +62,17 @@
 
         SECTION .intvec:CODE:NOROOT(2)
 
-        EXTERN  __iar_program_start
-        EXTERN  SystemInit
+        EXTERN  PI_Reset_Handler
+        ;EXTERN  __iar_program_start
+        ;EXTERN  SystemInit
         PUBLIC  __vector_table
 
         DATA
 __vector_table
         DCD     sfe(CSTACK)
-        DCD     Reset_Handler                  ; Reset Handler
-
+        ;DCD     Reset_Handler                  ; Reset Handler
+        DCD     PI_Reset_Handler
+        
         DCD     NMI_Handler                    ; NMI Handler
         DCD     HardFault_Handler              ; Hard Fault Handler
         DCD     0                              ; Reserved
@@ -126,13 +128,13 @@ __vector_table
 ;;
         THUMB
 
-        PUBWEAK Reset_Handler
-        SECTION .text:CODE:NOROOT:REORDER(2)
-Reset_Handler
-        LDR     R0, =SystemInit
-        BLX     R0
-        LDR     R0, =__iar_program_start
-        BX      R0
+        ;PUBWEAK Reset_Handler
+        ;SECTION .text:CODE:NOROOT:REORDER(2)
+;Reset_Handler
+        ;LDR     R0, =SystemInit
+        ;BLX     R0
+        ;LDR     R0, =__iar_program_start
+        ;BX      R0
         
         PUBWEAK NMI_Handler
         SECTION .text:CODE:NOROOT:REORDER(1)

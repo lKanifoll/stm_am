@@ -30,11 +30,11 @@ extern unsigned char Rx4Buf[BUFFER_SIZE_RX];
 extern unsigned char Tx4Buf[BUFFER_SIZE_TX];
 
 
-extern volatile unsigned char Rx3Bufptr;
-extern volatile unsigned char Tx3Bufptr;
+extern volatile unsigned short Rx3Bufptr;
+extern volatile unsigned short Tx3Bufptr;
 
-extern volatile unsigned char Rx4Bufptr;
-extern volatile unsigned char Tx4Bufptr;
+extern volatile unsigned short Rx4Bufptr;
+extern volatile unsigned short Tx4Bufptr;
 
 
 extern volatile unsigned char gCompletePacket3;   
