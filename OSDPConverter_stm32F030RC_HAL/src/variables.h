@@ -10,9 +10,18 @@
 //#define VENDOR 0x0040F413
 #define VENDOR 0x0013F440
 
-#define MODEL_NUMBER  1
-#define MODEL_VERSION 3 // версия платы
 
+#define MODEL_NUMBER  1
+
+// Version 2 - old worked version with updating via bootloader
+// Version 3 - add updating via main app (in progress)
+#ifdef MODEL2
+#define MODEL_VERSION 2 
+#endif
+
+#ifdef MODEL3
+#define MODEL_VERSION 3 
+#endif
 
 #define PROGRAM_VERSION_MAJOR 1
 #define PROGRAM_VERSION_MINOR 0 

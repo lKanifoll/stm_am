@@ -271,7 +271,7 @@ void main(void)
   need_first_AI = 1; // при старте отдадим AI
   need_first_DI = 1; // при старте отдадим DI 
   
- 
+ /*
   Flash_Unlock();   
   Flash_Read(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4); 
   Flash_Lock();  
@@ -285,7 +285,7 @@ void main(void)
     LED_LINK2_ON();
   }
       
-
+*/
   while (1)
   {
     
