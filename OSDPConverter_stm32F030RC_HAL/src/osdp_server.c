@@ -1350,6 +1350,8 @@ void osdp_Executor(BYTE* buf, WORD lng)
         
         
         case CUSTOM_osdp_BOOTLOADER:
+                         
+                         if(MODEL_VERSION == 2)
 	                 need_bootloader = 1; 
                          
 	                 break;
