@@ -5,7 +5,7 @@
 define symbol __ICFEDIT_intvec_start__ = 0x08000000;
 /*-Memory Regions-*/
 define symbol __ICFEDIT_region_ROM_start__ = 0x08000000;
-define symbol __ICFEDIT_region_ROM_end__   = 0x0801FFFF;
+define symbol __ICFEDIT_region_ROM_end__   = 0x08012FFF;
 define symbol __ICFEDIT_region_RAM_start__ = 0x200000C4;
 define symbol __ICFEDIT_region_RAM_end__   = 0x20007FFF;
 /*-Sizes-*/
@@ -32,8 +32,8 @@ place in ROM_region   { readonly };
 place in RAM_region   { readwrite,
                         block CSTACK, block HEAP };
 
-place at address mem:0x0801FFBC { readonly section .versionsection };
-place at address mem:0x0801FFFC { readonly section .checksum };
+place at address mem:0x08012FBC { readonly section .versionsection };
+place at address mem:0x08012FFC { readonly section .checksum };
 
 export symbol __ICFEDIT_region_RAM_start__;
 export symbol __ICFEDIT_region_RAM_end__;

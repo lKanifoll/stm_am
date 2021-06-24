@@ -74,11 +74,6 @@ uint16 Calc_CRC16_OSDP(uint08 *pData, uint16 nLength)
   uint16 nCrc = CRC16_INIT_VALUE;
  
   int iii; 
-/* 
-  if ( nCrcTblValid == 0 ) { 
-    nCrcTblValid = fCrcTblInit(&cCrcTable[0]); 
-  }
-*/
   
   for ( iii = 0; iii < nLength; iii++ ) { 
     nCrc = (nCrc<<8) ^ CrcTable[ ((nCrc>>8) ^ pData[iii]) & 0xFF]; 

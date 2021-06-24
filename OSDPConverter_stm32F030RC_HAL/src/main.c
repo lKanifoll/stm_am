@@ -38,7 +38,7 @@ void PI_Reset_Handler(void)
 #pragma section = ".versionsection"
 const char __version_full[] @ ".versionsection" = PROGRAM_STRING;
 
-volatile unsigned long load_partition;
+
 
 // -----------------------------------------------------------------------------
 #define TIME_RESET_UART                 (10UL*60UL*1000UL)
@@ -271,21 +271,24 @@ void main(void)
   need_first_AI = 1; // при старте отдадим AI
   need_first_DI = 1; // при старте отдадим DI 
   
- /*
-  Flash_Unlock();   
-  Flash_Read(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4); 
+  //-------------------------- Read section number for start app
+  Flash_Unlock();  
+  Flash_Read(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4);
+  if(load_partition == 0xFFFFFFFF)
+  {
+    load_partition = 1;
+  }
   Flash_Lock();  
   
   if(load_partition == 1)
   {
     LED_LINK1_ON();
   }
-  else
+  else if(load_partition == 2)
   {
     LED_LINK2_ON();
   }
-      
-*/
+  //--------------------------
   while (1)
   {
     

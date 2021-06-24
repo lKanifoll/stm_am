@@ -32,7 +32,7 @@
 
 unsigned char g_bootloader_error = 0;// глобальные ошибки бутлодера [отдаем при запросе] 
 
-unsigned long Flash_Addr_Offset = 0UL; // √лобальный оффсет
+
 
 unsigned char bootloader_mode = 0;// режим работы бутлодера 
 

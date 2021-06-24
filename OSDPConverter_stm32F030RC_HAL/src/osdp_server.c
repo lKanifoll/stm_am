@@ -13,7 +13,7 @@
 #include <string.h>
 #include "flash.h"
 #include "autonomous.h"
-
+#include "wdt.h"
 // -- Security --
 #define CBC 1
 #define CTR 0
@@ -39,7 +39,13 @@ BYTE D_MAC[16];
 #define SEC_MAC_LEN    4
 #define CRC16_LEN      2
 
-
+#define SECTION_SIZE_OFFSET             0x10000
+#define SECTION_1_ADDRESS               0x08003000
+#define SECTION_2_ADDRESS               0x08013000
+#define BOOTLOADER_START_ADDRESS        0x08000000
+#define LOAD_SECTION_ADDR               0x08030000
+#define RAM_START_ADDRESS               0x20000000
+#define COUNT_INTERRUPTS                48
 // stat
 //DWORD server_osdp_tx = 0;
 //DWORD server_osdp_rx = 0;
@@ -53,7 +59,9 @@ void ProcessPDU(BYTE* buf, WORD* buflng);
 void ADD_CRC16(BYTE* buf, WORD lng);
 void make_cUID(BYTE* buf);
 void get_RndB(BYTE* buf);
+void server_osdp_GET_VERSION(BYTE* buf, WORD* lng);
 void server_osdp_ACK(BYTE* buf, WORD* lng);
+void server_osdp_ACK_LONG(BYTE* buf, WORD* lng);
 void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng);
 void server_osdp_RAW(BYTE* buf, WORD* lng);
 void server_osdp_KEYPAD(BYTE* buf, WORD* lng);
@@ -64,7 +72,12 @@ void server_osdp_ISTATR(BYTE* buf, WORD* lng);
 void server_osdp_OSTATR(BYTE* buf, WORD* lng);
 void server_osdp_RSTATR(BYTE* buf, WORD* lng);
 void server_osdp_COM(BYTE* buf, WORD* lng);
-
+void Jump_To_App();
+// Update part
+void server_osdp_UPDPTR(BYTE* buf, WORD* lng);
+void server_osdp_UPDDATA(BYTE* buf, WORD* lng);
+void server_osdp_JUMP_TO_APP(void);
+void server_osdp_ERASE_SECTION(void);
 // Secure part
 void server_osdp_CHLNGR(BYTE* buf, WORD* lng);
 void server_osdp_SCRYPTR(BYTE* buf, WORD* lng);
@@ -74,7 +87,8 @@ void osdp_Executor(BYTE* buf, WORD lng);
 BYTE server_osdp_MFG(BYTE* buf, WORD lng);
 void server_osdp_MFGREP(BYTE* buf, WORD* lng);       
        
-	   
+void Stop_UARTS(void);
+void ReInit_UARTS(void);   
 	   
 TPolling_Reason Polling_Reason;
 
@@ -86,6 +100,10 @@ TIstatr back_Istatr;// back буфер di
 
 TIstatr toOSDP_Istatr;// back буфер di  
 unsigned long time_Istatr[COUNT_DI] = {0,0,0,0,0,0};
+
+volatile unsigned long load_partition;
+unsigned char section_was_loaded = 0;
+unsigned char delayed_operation = 0;
 
 BYTE OSDP_LOCAL_ADDR=0;
 BYTE SERVER_SQN=0;
@@ -106,7 +124,7 @@ BYTE buf_ptr = 0;
 
 
 unsigned long Poll_Counter[RS485_CHANNELS] = {0,0};
-
+unsigned long Flash_Addr_Offset = 0UL; 
 
 
 
@@ -248,7 +266,7 @@ void Init_Process_OSDP(void)
   
   
 }
-
+BYTE buf_tmp[20];
 BYTE error_msg = 0;
 //------------------------------------------------------------------------------
 void Process_OSDP(BYTE* buf, WORD* buflng)
@@ -293,8 +311,8 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
       buf_ptr++;
       limitlng--;
     }
-	  error_msg = server_OSDP_CheckPacket(buf, buflng);
-	  if (error_msg == 0)     // Если нет первичных ошибок
+      error_msg = server_OSDP_CheckPacket(buf, buflng);
+      if (error_msg == 0)     // Если нет первичных ошибок
       {
           if ((HeaderRX.addr != OSDP_LOCAL_ADDR) || (HeaderRX.addr == OSDP_BROADCAST_ADDR))
              *buflng = 0;                                     // ничего не отвечаем
@@ -309,33 +327,31 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 	        *buflng = HeaderRX.lng;
 			
 			// Header уже заполнен
+            
             ProcessPDU(buf,buflng);     // обработка запроса и формирование ответа //  Process an incoming request, report or notification PDU
           }
       }
       else       // не прошло проверку
       {
-	      switch (error_msg)
-	      {
-	      case NAK_REASON_BAD_CRC:
-		      server_osdp_NAK(NAK_REASON_BAD_CRC, buf, buflng);
-		      break;
-	      case NAK_REASON_CMD_BAD_LENGTH:
-		      server_osdp_NAK(NAK_REASON_CMD_BAD_LENGTH, buf, buflng);
-		      break;
-	      case NAK_REASON_CRYPT_MISSED_START:
-		      server_osdp_NAK(NAK_REASON_CRYPT_MISSED_START, buf, buflng);
-		      break;
-	      case NAK_REASON_SEC_BLK_UNSUPPORTED:
-		      server_osdp_NAK(NAK_REASON_SEC_BLK_UNSUPPORTED, buf, buflng);
-		      break;
-	      }
-	      
-	      
-		  // ответим osdp_NAK а возможно и не нак, а просто не ответим		  
-		  //mbexc_ILLEGAL_FUNCTION;
+          switch (error_msg)
+          {
+          case NAK_REASON_BAD_CRC:
+                  server_osdp_NAK(NAK_REASON_BAD_CRC, buf, buflng);
+                  break;
+          case NAK_REASON_CMD_BAD_LENGTH:
+                  server_osdp_NAK(NAK_REASON_CMD_BAD_LENGTH, buf, buflng);
+                  break;
+          case NAK_REASON_CRYPT_MISSED_START:
+                  server_osdp_NAK(NAK_REASON_CRYPT_MISSED_START, buf, buflng);
+                  break;
+          case NAK_REASON_SEC_BLK_UNSUPPORTED:
+                  server_osdp_NAK(NAK_REASON_SEC_BLK_UNSUPPORTED, buf, buflng);
+                  break;
+          }
+              // ответим osdp_NAK а возможно и не нак, а просто не ответим		  
+              //mbexc_ILLEGAL_FUNCTION;
       }
-      
-      
+
       if (*buflng)     
       {
         ////server_osdp_tx++;                                             // статистика    
@@ -352,12 +368,29 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         ///UART3_Send(buf,*buflng);
        
 	    // Send osdp request
-	      
+	
         if (buf == Rx3Buf){Rx3Bufptr = 0;UART3_Send(buf,*buflng);}           
-        if (buf == Rx4Buf){Rx4Bufptr = 0;UART4_Send(buf,*buflng);}           
+        if (buf == Rx4Buf){Rx4Bufptr = 0;UART4_Send(buf,*buflng);}   
+
+
+        switch(delayed_operation)
+        {
+          case JUMP_TO_SECTION:
+            server_osdp_JUMP_TO_APP();
+            break;
+          case ERASE_SECTION:
+            server_osdp_ERASE_SECTION();
+            break;
+        }
+        delayed_operation = 0; // reset operation     
    
         // *********************************************************************    
       }
+      
+
+      
+      
+      
   }// если пришло
   
 //  if (TX_Data.tx_counter == 0) //если передать нечего то ногу на передачу опускаем
@@ -389,15 +422,15 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
         return 3;
     }  
 	
-	crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng-2-buf_ptr));
+	crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng - 2 - buf_ptr));
         
-	if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1])) // плохая CRC
+	if ((LOBYTE(crc) != buf[*buflng - 2]) || (HIBYTE(crc) != buf[*buflng - 1])) // плохая CRC
     {       
         if (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
         {  
-        LED_ERROR_ON();                     // включим ОШИБКУ  
-        Time_Error_LED = GetTickCount();    // время зафиксируем
-        ////server_osdp_err++;              // статистика
+          LED_ERROR_ON();                     // включим ОШИБКУ
+          Time_Error_LED = GetTickCount();    // время зафиксируем
+          ////server_osdp_err++;              // статистика
         }
         return 1;
     }  	
@@ -486,14 +519,14 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 //------------------------------------------------------------------------------
 
 
-BYTE buf_tmp[50];
+
 //- Обработка запроса и формирование ответа  -----------------------------------
 void ProcessPDU(BYTE* buf, WORD* buflng)
 {
-	if (SecureChannelActive)
-	{
-		osdp_decrypt_data(&buf[buf_ptr], buflng, CBC_MODE);
-	}
+    if (SecureChannelActive)
+    {
+        osdp_decrypt_data(&buf[buf_ptr], buflng, CBC_MODE);
+    }
 	
     switch(HeaderRX.cmd)
     {
@@ -531,7 +564,9 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
                 server_osdp_ACK(buf, buflng);
               
                 break;
-			
+
+             
+                
     case osdp_ID:     server_osdp_PDID(buf, buflng);
         break;
     case osdp_CAP:    server_osdp_PDCAP(buf, buflng);
@@ -567,24 +602,62 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
     case CUSTOM_osdp_SERIAL:osdp_Executor(&buf[buf_ptr],*buflng);server_osdp_ACK(buf, buflng);
 	    break;
             
-    //case osdp_MFG:break;        
-            
-            
+    //case osdp_MFG:break; 
+    
+    case osdp_VERSION:
+      server_osdp_GET_VERSION(buf, buflng);
+        break;
+    case osdp_UPDATE_FW_POINTER: 
+      server_osdp_UPDPTR(buf, buflng);
+        break;
+    case osdp_UPDATE_FW_DATA:        
+      server_osdp_UPDDATA(buf, buflng);
+        break;
+    case osdp_JUMP_TO_APP:
+      server_osdp_ACK(buf, buflng);
+      delayed_operation = JUMP_TO_SECTION;
+      //server_osdp_JUMP_TO_APP(buf, buflng);
+        break;
+    case osdp_ERASE_SECTION:
+      server_osdp_ACK(buf, buflng);
+      delayed_operation = ERASE_SECTION;
+      //server_osdp_ERASE_SECTION();
+        break;
+        
     default: 
-	    server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
-	    break;
+      server_osdp_NAK(NAK_REASON_CMD_UNSUPPORTED,buf, buflng);
+        break;
     }
 	
-	if (SecureChannelActive && (HeaderRX.cmd != osdp_SCRYPT))
-	{	
-		osdp_encrypt_data(buf, buflng, CBC_MODE);
-	}
+    if (SecureChannelActive && (HeaderRX.cmd != osdp_SCRYPT))
+    {	
+        osdp_encrypt_data(buf, buflng, CBC_MODE);
+    }
 	
 	
     ADD_CRC16(buf, *buflng);
 }
 //------------------------------------------------------------------------------
 
+// ---------------------------- Get version --------
+void server_osdp_GET_VERSION(BYTE* buf, WORD* lng)
+{
+  *lng = 0x0C;
+  
+  buf[0]  = SOM;
+  buf[1]  = HeaderRX.addr + REPLY_ADDICTION;
+  buf[2]  = LOBYTE(*lng);	
+  buf[3]  = HIBYTE(*lng);	
+  buf[4]  = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
+  buf[5]  = osdp_VERSION;
+  
+  buf[6] = PROGRAM_VERSION_MAJOR;
+  buf[7] = PROGRAM_VERSION_MINOR;
+  buf[8] = PROGRAM_VERSION_BUILD;
+  buf[9] = MODEL_NUMBER;
+}
+
+//---------------------------------------------------
 
 
 // ---------------------------- ADDCRC -------------
@@ -648,7 +721,6 @@ void server_osdp_ACK(BYTE* buf, WORD* lng)
 
 }
 // ----------------------------------
-
 
 // ----------------------------------
 //              NAK
@@ -738,8 +810,6 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 }
 // ----------------------------------
 
-
-
 // ----------------------------------
 //              KEYPAD
 // ----------------------------------
@@ -780,8 +850,6 @@ void server_osdp_KEYPAD(BYTE* buf, WORD* lng)
 	
 }
 // ----------------------------------
-
-
 
 // ----------------------------------
 //              PDID
@@ -859,7 +927,6 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 	
 }
 // ----------------------------------
-
 
 // ----------------------------------
 //              LSTATR
@@ -964,7 +1031,6 @@ void server_osdp_OSTATR(BYTE* buf, WORD* lng)
     buf[7] = Polling_Reason.relay_onoff[1];
 }
 // ----------------------------------
-
 
 // ----------------------------------
 //              RSTATR
@@ -1832,3 +1898,310 @@ void osdp_decrypt_data(BYTE* buf, WORD *buflng, BYTE type_decrypt)
 	}	
 	
 }
+
+
+uint32_t calcCrc32(uint8_t* data, uint32_t len)
+{
+   uint32_t* pBuffer = (uint32_t*) data;
+   uint32_t BufferLength = len/4;
+   uint32_t index = 0;
+   uint32_t res = 0;
+
+   RCC->AHBENR  |= RCC_AHBENR_CRCEN;  
+   
+   CRC->CR |= CRC_CR_RESET; 
+
+   for(index = 0; index < BufferLength; index++)
+   {
+     CRC->DR = pBuffer[index];
+   }
+
+   res = CRC->DR;
+   RCC->AHBENR  &= ~RCC_AHBENR_CRCEN;  
+   
+   return res;
+}
+
+ 
+void Jump_To_App()
+{
+
+    __disable_irq();
+
+    
+    SysTick->CTRL = 0;
+    SysTick->LOAD = 0;
+    SysTick->VAL  = 0;
+
+
+    HAL_RCC_DeInit();
+    HAL_DeInit();
+  
+    uint32_t  JumpAddress = 0;
+    typedef void (*pFunction)(void);
+    if(load_partition == 1)
+    {
+      JumpAddress = *(__IO uint32_t*)(SECTION_1_ADDRESS+4);
+    }
+    if(load_partition == 2)
+    {
+      JumpAddress = *(__IO uint32_t*)(SECTION_2_ADDRESS+4);
+    }
+    
+    pFunction pJump_To_Application = (pFunction)JumpAddress;
+    
+
+    __disable_irq();
+    
+    //---------------------------- remap vector table
+    if(load_partition == 1)
+       memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_1_ADDRESS, (COUNT_INTERRUPTS*4UL));
+    if(load_partition == 2)
+       memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_2_ADDRESS, (COUNT_INTERRUPTS*4UL));
+   __HAL_RCC_WWDG_CLK_DISABLE();
+   __HAL_RCC_SYSCFG_CLK_ENABLE();
+   __HAL_SYSCFG_REMAPMEMORY_SRAM();
+   //----------------------------- 
+    if(load_partition == 1)
+    {
+      __set_MSP(*(__IO uint32_t*)(SECTION_1_ADDRESS));
+    }
+    if(load_partition == 2)
+    {
+      __set_MSP(*(__IO uint32_t*)(SECTION_2_ADDRESS));
+    }
+
+    
+    pJump_To_Application();    
+}
+
+
+
+unsigned short fw_page_ptr = 0;
+unsigned char fw_page_buffer[2048];
+uint32_t vector_t_buf[4];
+uint32_t calculated_crc;
+unsigned char isCorrectApp(unsigned char from_server) 
+{
+  
+  uint32_t* read_crc;
+   
+  if(load_partition == 2)
+  {
+      read_crc =(uint32_t*)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 4); 
+      
+      __NOP();
+      
+      calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
+      
+      if(calculated_crc == *read_crc)
+      {
+        if(from_server)
+        {
+           Flash_Unlock(); 
+          
+          Flash_Erase_Page(SECTION_2_ADDRESS);
+          Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
+          
+          calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
+          unsigned long *last_fw_page = (unsigned long *)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+          memcpy(fw_page_buffer, last_fw_page, 2048);
+          memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
+          Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+          Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
+          Flash_Lock();
+        }
+
+        return 1;
+      }
+  }
+    
+  
+  if(load_partition == 1)
+  {
+      read_crc =(uint32_t*)(SECTION_1_ADDRESS + SECTION_SIZE_OFFSET - 4); 
+      
+      __NOP();
+      
+      calculated_crc = calcCrc32((uint8_t*)SECTION_1_ADDRESS,(SECTION_SIZE_OFFSET - 4)); //    
+      if(calculated_crc == *read_crc)
+      {
+        return 1;
+      }
+  }
+    
+  
+  return 0;
+  
+  //////return 1;
+}
+
+
+
+void server_osdp_UPDPTR(BYTE* buf, WORD* buflng)
+{
+    unsigned short offs;
+    
+    memcpy((void*)&offs, (void*)&buf[DEF_HEADER_LEN + 1], 2); // DEF_LEN + "0xFF"
+    Flash_Addr_Offset = ((unsigned long)offs) << 16;//0x08000000;
+   
+    server_osdp_ACK(buf, buflng);
+
+    if (Flash_Addr_Offset < BOOTLOADER_START_ADDRESS)
+    {
+      Flash_Addr_Offset = BOOTLOADER_START_ADDRESS; 
+    }  
+    
+    //------------------------------
+    if(load_partition == 1)
+    {
+      Flash_Addr_Offset += SECTION_SIZE_OFFSET;
+    }
+    //------------------------------
+
+}
+
+
+
+void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
+{
+  
+    unsigned short lng;
+    unsigned short adr;
+
+    memcpy((void*)&adr,(void*)&buf[buf_ptr + DEF_HEADER_LEN],2);
+    memcpy((void*)&lng,(void*)&buf[buf_ptr + DEF_HEADER_LEN + 2],2);
+    memcpy((void*)FlashBuf,(void*)&buf[buf_ptr + DEF_HEADER_LEN + 4],lng);
+
+    __NOP();
+
+    server_osdp_ACK(buf, buflng);
+
+
+
+    if(load_partition == 1)
+    {
+     if(Flash_Addr_Offset+adr < 0x08013800)
+     {
+       if(adr < 0x30C0)
+       {
+           memcpy((void*)vector_t_buf, FlashBuf, 16);
+           
+           for(uint8_t i = 0; i < 4; i++)
+           {
+             if((vector_t_buf[i] != 0) && ((vector_t_buf[i] & 0xFF000000) != 0x20000000))
+             {
+               vector_t_buf[i] += SECTION_SIZE_OFFSET;
+             }
+           }
+           memcpy(&fw_page_buffer[fw_page_ptr], (unsigned char*)vector_t_buf, 16);
+           fw_page_ptr += 16;
+       }
+       else
+       {
+          memcpy(&fw_page_buffer[fw_page_ptr], FlashBuf, 16);
+          fw_page_ptr += 16;
+       }
+       
+       
+       if ((Flash_Addr_Offset+adr)>=(SECTION_2_ADDRESS))
+       {  
+         Flash_Unlock(); 
+         Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
+         Flash_Lock();
+       }              
+
+     }
+     else
+     {
+       if ((Flash_Addr_Offset+adr)>=(SECTION_2_ADDRESS))
+       {  
+         Flash_Unlock(); 
+         Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
+         Flash_Lock();
+       }
+     }           
+    }
+    else
+    if ((Flash_Addr_Offset+adr)>=(SECTION_1_ADDRESS))
+    {  
+     Flash_Unlock(); 
+     Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
+     Flash_Lock();
+    }
+    //Flash_Addr_Offset +=lng;
+    section_was_loaded = 1;
+}
+
+void server_osdp_JUMP_TO_APP()
+{
+    if(load_partition == 2)
+    {
+      load_partition = 1;
+    }
+    else if(load_partition == 1)
+    {
+      load_partition = 2;
+    } 
+    if (isCorrectApp(section_was_loaded))
+    {
+      Flash_Unlock(); 
+      
+      Flash_Erase_Page(LOAD_SECTION_ADDR);
+      Flash_Write(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4);
+
+      Flash_Lock();
+      
+      //Jump_To_App();
+    }
+    section_was_loaded = 0;
+    NVIC_SystemReset();
+}
+
+void server_osdp_ERASE_SECTION()
+{
+    // ------------------------------------------------------------------
+    //__disable_irq();
+    __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
+    Stop_UARTS();
+    // ------------------------------------------------------------------
+    
+    if(load_partition == 2)
+    {
+     Flash_Unlock(); 
+     for (unsigned char pages=0; pages < 32; pages++)
+     {
+       Flash_Erase_Page(SECTION_1_ADDRESS+(unsigned long)PAGE_SIZE*(unsigned long)pages);
+     }       
+     Flash_Lock();
+    }
+    if(load_partition == 1)
+    {
+     Flash_Unlock();
+     for (unsigned char pages=0; pages < 32; pages++)
+     {
+       Flash_Erase_Page(SECTION_2_ADDRESS+(unsigned long)PAGE_SIZE*(unsigned long)pages);
+     }       
+     Flash_Lock();            
+    } 
+
+    // ------------------------------------------------------------------
+    InitWDT();
+    ReInit_UARTS();
+    //__enable_irq();
+    // ------------------------------------------------------------------
+}
+
+
+void Stop_UARTS()
+{
+  USART3->CR1 = 0;
+  USART4->CR1 = 0;
+
+}
+
+void ReInit_UARTS()
+{
+  ReInit_UART3(New_BaudRate);
+  ReInit_UART4(New_BaudRate);
+}   

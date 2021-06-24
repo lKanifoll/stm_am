@@ -13,9 +13,9 @@
 #define READER_CHANNELS			2
 #define RELAY_CHANNELS			2
    
-#define SOM						0x53 // Start of Message
+#define SOM				0x53 // Start of Message
 	 
-#define QUANTTIME				100      
+#define QUANTTIME			100      
 #define REPLY_ADDICTION			0x80 
 
 #define CTRL_MASK_SQN			0x03
@@ -25,10 +25,10 @@
 #define OSDP_BROADCAST_ADDR		0x7F
 
 // ------------ NAK reasons ------------
-#define NAK_REASON_BAD_CRC			 		0x01 // неправильная контрольная сумма в сообщении
-#define NAK_REASON_CMD_BAD_LENGTH 		 	0x02 // неправильная длина команды
-#define NAK_REASON_CMD_UNSUPPORTED 	 		0x03 // неизвестный номер команды или команда не поддерживается
-#define NAK_REASON_CTRL_BAD_SQN		 		0x04 // неожиданный номер сообщения в управляющем байте
+#define NAK_REASON_BAD_CRC			0x01 // неправильная контрольная сумма в сообщении
+#define NAK_REASON_CMD_BAD_LENGTH 		0x02 // неправильная длина команды
+#define NAK_REASON_CMD_UNSUPPORTED 	 	0x03 // неизвестный номер команды или команда не поддерживается
+#define NAK_REASON_CTRL_BAD_SQN		 	0x04 // неожиданный номер сообщения в управляющем байте
 #define NAK_REASON_SEC_BLK_UNSUPPORTED  	0x05 // устройство не поддерживает сообщения с закодированными блоками
 #define NAK_REASON_CRYPT_MISSED_START 	 	0x06 // Закодированное общение требует начало процесса общения
 #define NAK_REASON_BIO_TYPE_UNSUPPORTED 	0x07 // BIO_TYPE не поддерживается
@@ -93,6 +93,15 @@
 #define osdp_BUSY     0x79 //  PD is Busy reply
 #define osdp_XRD      0xB1 //  See appendix  Defined in Appendix E
 
+   
+#define osdp_UPDATE_FW_POINTER  0x09 // Update fw flash pointer
+#define osdp_UPDATE_FW_DATA     0x0A
+#define osdp_JUMP_TO_APP        0x02
+#define osdp_ERASE_SECTION      0x06
+#define osdp_VERSION            0x01
+
+#define JUMP_TO_SECTION         0x01   
+#define ERASE_SECTION           0x02
 
 // Manufacturer Specific
 #define osdp_MFG_Command_ID_Read_KeyCalib  0x01

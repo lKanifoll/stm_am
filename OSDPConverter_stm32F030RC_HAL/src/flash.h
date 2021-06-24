@@ -15,7 +15,7 @@
 #define FLASH_SIZE        (PAGES_COUNT*PAGE_SIZE)
 // -----------------------------------------------------------------------------
 
-#define ALLOW_PAGES_COUNT              (64UL)
+#define ALLOW_PAGES_COUNT              (97UL)
 
 
 #define PAGE_SETTINGS                 (ALLOW_PAGES_COUNT)
