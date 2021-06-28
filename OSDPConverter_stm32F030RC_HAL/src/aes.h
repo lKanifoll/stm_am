@@ -12,7 +12,7 @@
 
 // The #ifndef-guard allows it to be configured before #include'ing or at compile time.
 
-extern unsigned char SCBK[16];
+extern const uint8_t SCBK_D[16];
 
 #ifndef CBC
   #define CBC 1

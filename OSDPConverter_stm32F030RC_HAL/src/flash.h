@@ -15,7 +15,17 @@
 #define FLASH_SIZE        (PAGES_COUNT*PAGE_SIZE)
 // -----------------------------------------------------------------------------
 
-#define ALLOW_PAGES_COUNT              (97UL)
+#ifdef MODEL2
+#define ALLOW_PAGES_COUNT              (64UL) 
+#endif
+
+#ifdef MODEL3
+#define ALLOW_PAGES_COUNT              (97UL) 
+#endif
+
+
+
+
 
 
 #define PAGE_SETTINGS                 (ALLOW_PAGES_COUNT)
@@ -33,19 +43,11 @@
 #define PAGE_KEYPAD_CALIB2            (PAGE_SERIAL+2)
 #define ADR_KEYPAD_CALIB2             (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_KEYPAD_CALIB2)
 
-
 #define PAGE_CONFIG_AP                (PAGE_KEYPAD_CALIB2+1)
 #define ADR_CONFIG_AP                 (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_CONFIG_AP)
 
 
 
-/*
-// ----------------- stm32F072 -----------------------------------------------
-#define PAGES_COUNT              (64UL)
-#define PAGE_SIZE              (2UL*1024UL)
-#define FLASH_SIZE        (PAGES_COUNT*PAGE_SIZE)
-// -----------------------------------------------------------------------------
-*/
 
 
 #pragma pack(push,1) 
@@ -86,6 +88,7 @@ extern TConfigAP ConfigAP;
 
 
 #define FLASH_BUF_SIZE_MAX 256
+
 extern unsigned char FlashBuf[FLASH_BUF_SIZE_MAX];
 
 

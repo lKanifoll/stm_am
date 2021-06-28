@@ -56,11 +56,32 @@ const char __version_full[] @ ".versionsection" = PROGRAM_STRING;
 
 void Start_LED_Indication(void)
 {
-  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
+  SwitchOffLEDs();
+  LED_LINK1_ON();
+  LED_LINK2_OFF();
+  Delay(100);
+  LED_LINK1_OFF();
+  LED_LINK2_ON();
+  Delay(100);
+  LED_LINK1_ON();
+  LED_LINK2_OFF();
+  Delay(100);
+  LED_LINK1_OFF();
+  LED_LINK2_ON();
+  Delay(100);
+  LED_LINK1_ON();
+  LED_LINK2_OFF();
+  Delay(100);
+  LED_LINK1_OFF();
+  LED_LINK2_ON();
+  Delay(100);
+  SwitchOffLEDs();
+  /*
+  SwitchOffLEDs();  Delay(50);  SwitchOnLEDs();  Delay(50);
 
-  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
+  SwitchOffLEDs();  Delay(50);  SwitchOnLEDs();  Delay(50);
 
-  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200); SwitchOffLEDs();
+  SwitchOffLEDs();  Delay(50);  SwitchOnLEDs();  Delay(50); SwitchOffLEDs();*/
 }
 
 /*
@@ -198,7 +219,7 @@ void main(void)
 
   
   Load_Settings();
-  Load_SCBK();
+  //Load_SCBK();
 	
   Init_UART3();
   Init_UART4();
@@ -279,7 +300,7 @@ void main(void)
     load_partition = 1;
   }
   Flash_Lock();  
-  
+  /*
   if(load_partition == 1)
   {
     LED_LINK1_ON();
@@ -287,7 +308,7 @@ void main(void)
   else if(load_partition == 2)
   {
     LED_LINK2_ON();
-  }
+  }*/
   //--------------------------
   while (1)
   {

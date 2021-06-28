@@ -85,9 +85,10 @@ void Load_Settings(void)
      New_BaudRate = Settings.baudrate;
 
   }  
-  else {
-         New_BaudRate = DEFAULT_BAUDRATE;
-       } 
+  else 
+  {
+     New_BaudRate = DEFAULT_BAUDRATE;
+  } 
 }
 
 // -----------------------------------------------------------------------------
@@ -113,18 +114,19 @@ void Save_SCBK(void)
 
 void Load_SCBK(void)
 {
+/*
 	unsigned short crc;
 	Flash_Read(ADR_SCBK, (unsigned char*)&OSDP_key, sizeof(OSDP_key));
 	crc = Calc_CRC16_OSDP((uint08*)&OSDP_key, sizeof(OSDP_key) - sizeof(unsigned short)); 
 	if (crc == OSDP_key.crc16)
 	{
-		memcpy(SCBK, OSDP_key.data, 16);
+		memcpy((void*)SCBK, OSDP_key.data, 16);
 	}  
 	else 
 	{
 		strncpy((char *)SCBK, "0123456789:;<=>?", 16);
 	} 	
-	
+	*/
 }
 // -----------------------------------------------------------------------------
 void Save_Serial(unsigned long sn)

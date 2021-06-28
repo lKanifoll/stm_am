@@ -76,7 +76,7 @@ void Jump_To_App();
 // Update part
 void server_osdp_UPDPTR(BYTE* buf, WORD* lng);
 void server_osdp_UPDDATA(BYTE* buf, WORD* lng);
-void server_osdp_JUMP_TO_APP(void);
+BYTE server_osdp_JUMP_TO_APP(void);
 void server_osdp_ERASE_SECTION(void);
 // Secure part
 void server_osdp_CHLNGR(BYTE* buf, WORD* lng);
@@ -225,10 +225,7 @@ unsigned char Wiegand2OSDP_Key_Converter(unsigned char key)
     case KEY_F1F4 : res = 0x48; break;
     */
     
-    
-
-    default: break;    
-  
+    default: break;
   }// switch
 
   return res;
@@ -376,7 +373,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         switch(delayed_operation)
         {
           case JUMP_TO_SECTION:
-            server_osdp_JUMP_TO_APP();
+            NVIC_SystemReset();
             break;
           case ERASE_SECTION:
             server_osdp_ERASE_SECTION();
@@ -610,13 +607,20 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
     case osdp_UPDATE_FW_POINTER: 
       server_osdp_UPDPTR(buf, buflng);
         break;
-    case osdp_UPDATE_FW_DATA:        
+    case osdp_UPDATE_FW_DATA: 
       server_osdp_UPDDATA(buf, buflng);
         break;
     case osdp_JUMP_TO_APP:
-      server_osdp_ACK(buf, buflng);
+      //server_osdp_ACK(buf, buflng);
       delayed_operation = JUMP_TO_SECTION;
-      //server_osdp_JUMP_TO_APP(buf, buflng);
+      if(server_osdp_JUMP_TO_APP())
+      {
+        server_osdp_ACK(buf, buflng);
+      }
+      else
+      {
+        server_osdp_NAK(NAK_REASON_BAD_CRC,buf, buflng);
+      }
         break;
     case osdp_ERASE_SECTION:
       server_osdp_ACK(buf, buflng);
@@ -1121,7 +1125,7 @@ void server_osdp_CHLNGR(BYTE* buf, WORD* lng) // Protocol name osdp_CCRYPT = 0x7
 	S_ENC[0] = 0x01;
 	S_ENC[1] = 0x82;
 	memcpy(&S_ENC[2], RNDA, 6);	
-	AES_init_ctx(&ctx, SCBK);
+	AES_init_ctx(&ctx, SCBK_D);
 	AES_ECB_encrypt(&ctx, S_ENC);
 
 	memset(S_MAC1, 0, sizeof(S_MAC1));
@@ -1350,15 +1354,10 @@ void osdp_Executor(BYTE* buf, WORD lng)
         
         
         case CUSTOM_osdp_BOOTLOADER:
-                         
-                         if(MODEL_VERSION == 2)
-	                 need_bootloader = 1; 
-                         
+#ifdef MODEL2
+                        need_bootloader = 1; 
+#endif
 	                 break;
-
-                         
-                         
-
                          
         case CUSTOM_osdp_SERIAL:
 	                 need_serial = 1; 
@@ -1713,7 +1712,7 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 		
 		HeaderRX.cmd_req = buf[5]; // save reply cmd
 		
-		if(*buflng < 15) // for messeges w/o encrypted data
+		if(*buflng < 8) // for messeges w/o encrypted data
 		{
 			*buflng = SEC_HEADER_LEN + (HeaderRX.sec_len - 2) + SEC_MAC_LEN + CRC16_LEN;
 			
@@ -1855,9 +1854,12 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 	}
 }
 
+
+BYTE payload_len;
+BYTE decrypted_payload[OSDP_AES128_MAX_LEN];
 void osdp_decrypt_data(BYTE* buf, WORD *buflng, BYTE type_decrypt)
 {
-	BYTE decrypted_payload[OSDP_AES128_MAX_LEN];
+	
 	switch (type_decrypt) 
 	{
 	case CBC_MODE:
@@ -1868,22 +1870,22 @@ void osdp_decrypt_data(BYTE* buf, WORD *buflng, BYTE type_decrypt)
 		else if (HeaderRX.sec_type == SCS_17)
 		{
 			BYTE decrypt_data_len = *buflng - SEC_HEADER_LEN - CRC16_LEN - SEC_MAC_LEN - (HeaderRX.sec_len - 2);    // calc payloan len of encrypted data						
-	        BYTE msg_int_num = decrypt_data_len / 16;
+                        BYTE msg_int_num = decrypt_data_len / 16;
 			
 			memset(decrypted_payload, 0, OSDP_AES128_MAX_LEN);
 			memcpy(decrypted_payload, &buf[SEC_HEADER_LEN], decrypt_data_len);      // with 0x80
-			decrypted_payload[decrypt_data_len] = 0x80;			
+                        			
 			
 			AES_init_ctx_iv(&ctx, S_ENC, D_MAC);
 			AES_CBC_decrypt_buffer(&ctx, decrypted_payload, (msg_int_num + 1) * 16);
 
 			// find padding
-			BYTE payload_len = 0;
-			for (; payload_len < (msg_int_num + 1) * 16; payload_len++)
+			payload_len = (msg_int_num + 1) * 16 - 1;
+			for (; payload_len > 0; payload_len--)
 			{
 				if (decrypted_payload[payload_len] == 0x80) break;
 			}
-			
+			//payload_len -= 1;
 			*buflng = DEF_HEADER_LEN + payload_len + CRC16_LEN;
 			buf[0] = SOM;
 			buf[1] = HeaderRX.addr;
@@ -1927,18 +1929,23 @@ uint32_t calcCrc32(uint8_t* data, uint32_t len)
  
 void Jump_To_App()
 {
-
+/*
     __disable_irq();
 
     
     SysTick->CTRL = 0;
     SysTick->LOAD = 0;
     SysTick->VAL  = 0;
-
+*/
 
     HAL_RCC_DeInit();
     HAL_DeInit();
   
+    SysTick->CTRL = 0;
+    SysTick->LOAD = 0;
+    SysTick->VAL  = 0;
+    
+    
     uint32_t  JumpAddress = 0;
     typedef void (*pFunction)(void);
     if(load_partition == 1)
@@ -1953,13 +1960,14 @@ void Jump_To_App()
     pFunction pJump_To_Application = (pFunction)JumpAddress;
     
 
-    __disable_irq();
+    //__disable_irq();
     
     //---------------------------- remap vector table
     if(load_partition == 1)
        memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_1_ADDRESS, (COUNT_INTERRUPTS*4UL));
     if(load_partition == 2)
        memcpy((void*)RAM_START_ADDRESS, (const void*)SECTION_2_ADDRESS, (COUNT_INTERRUPTS*4UL));
+    
    __HAL_RCC_WWDG_CLK_DISABLE();
    __HAL_RCC_SYSCFG_CLK_ENABLE();
    __HAL_SYSCFG_REMAPMEMORY_SRAM();
@@ -1973,7 +1981,6 @@ void Jump_To_App()
       __set_MSP(*(__IO uint32_t*)(SECTION_2_ADDRESS));
     }
 
-    
     pJump_To_Application();    
 }
 
@@ -2044,7 +2051,7 @@ void server_osdp_UPDPTR(BYTE* buf, WORD* buflng)
 {
     unsigned short offs;
     
-    memcpy((void*)&offs, (void*)&buf[DEF_HEADER_LEN + 1], 2); // DEF_LEN + "0xFF"
+    memcpy((void*)&offs, (void*)&buf[buf_ptr + DEF_HEADER_LEN], 2); // DEF_LEN + "0xFF"
     Flash_Addr_Offset = ((unsigned long)offs) << 16;//0x08000000;
    
     server_osdp_ACK(buf, buflng);
@@ -2070,15 +2077,15 @@ void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
   
     unsigned short lng;
     unsigned short adr;
-
+    
     memcpy((void*)&adr,(void*)&buf[buf_ptr + DEF_HEADER_LEN],2);
     memcpy((void*)&lng,(void*)&buf[buf_ptr + DEF_HEADER_LEN + 2],2);
     memcpy((void*)FlashBuf,(void*)&buf[buf_ptr + DEF_HEADER_LEN + 4],lng);
 
     __NOP();
-
+    
     server_osdp_ACK(buf, buflng);
-
+    
 
 
     if(load_partition == 1)
@@ -2133,10 +2140,12 @@ void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
     }
     //Flash_Addr_Offset +=lng;
     section_was_loaded = 1;
+
 }
 
-void server_osdp_JUMP_TO_APP()
+BYTE server_osdp_JUMP_TO_APP()
 {
+    
     if(load_partition == 2)
     {
       load_partition = 1;
@@ -2145,7 +2154,10 @@ void server_osdp_JUMP_TO_APP()
     {
       load_partition = 2;
     } 
-    if (isCorrectApp(section_was_loaded))
+    
+
+    
+    if (isCorrectApp(section_was_loaded)) // if CRC is bad, just not change load section and reboot
     {
       Flash_Unlock(); 
       
@@ -2155,15 +2167,19 @@ void server_osdp_JUMP_TO_APP()
       Flash_Lock();
       
       //Jump_To_App();
+      section_was_loaded = 0;
+      return 1;
     }
-    section_was_loaded = 0;
-    NVIC_SystemReset();
+    else
+    {
+      return 0;
+    }
 }
 
 void server_osdp_ERASE_SECTION()
 {
     // ------------------------------------------------------------------
-    //__disable_irq();
+   // __disable_irq();
     __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF
     Stop_UARTS();
     // ------------------------------------------------------------------
