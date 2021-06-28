@@ -1713,7 +1713,7 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 		
 		HeaderRX.cmd_req = buf[5]; // save reply cmd
 		
-		if(*buflng < 8) // for messeges w/o encrypted data
+		if(*buflng < 9) // for messeges w/o encrypted data
 		{
 			*buflng = SEC_HEADER_LEN + (HeaderRX.sec_len - 2) + SEC_MAC_LEN + CRC16_LEN;
 			
@@ -2156,7 +2156,7 @@ BYTE server_osdp_JUMP_TO_APP()
       load_partition = 2;
     } 
     
-
+    section_was_loaded = 0;
     
     if (isCorrectApp(section_was_loaded)) // if CRC is bad, just not change load section and reboot
     {
@@ -2168,7 +2168,7 @@ BYTE server_osdp_JUMP_TO_APP()
       Flash_Lock();
       
       //Jump_To_App();
-      section_was_loaded = 0;
+      
       return 1;
     }
     else
