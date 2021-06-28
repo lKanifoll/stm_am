@@ -78,9 +78,7 @@ void Process_Serial(unsigned char* buf, unsigned short* buflng)
      // ------------------------------------------------------------------------   
        
     
-     if (   (buf[buf_ptr] == START_OF_MESSAGE)
-         && (buf[buf_ptr+1] == ADDR) 
-        )
+     if ((buf[buf_ptr] == START_OF_MESSAGE) && (buf[buf_ptr+1] == ADDR))
      {
        unsigned short lng;
        unsigned short crc16;
@@ -88,7 +86,6 @@ void Process_Serial(unsigned char* buf, unsigned short* buflng)
        memcpy((void*)&lng,(void*)&buf[buf_ptr+2],2);
        memcpy((void*)&crc16,(void*)&buf[lng-2+buf_ptr],2);
        
-    
        /////////////// RxBufptr = 0; // уже в прерывании
          
        memcpy((void*)&RxHeader,(void*)&buf[buf_ptr],sizeof(TRxHeader));
@@ -101,20 +98,19 @@ void Process_Serial(unsigned char* buf, unsigned short* buflng)
        }
        else
        {  
-         
-         
          if (buf == Rx3Buf){Nack(Tx3Buf, (unsigned short*)&Tx3Bufptr, ADDR, NACK_REASON_CRC); UART3_Send(Tx3Buf,Tx3Bufptr);}           
-         if (buf == Rx4Buf){Nack(Tx4Buf, (unsigned short*)&Tx4Bufptr, ADDR, NACK_REASON_CRC); UART4_Send(Tx4Buf,Tx4Bufptr);}           
-                 
-         
+         if (buf == Rx4Buf){Nack(Tx4Buf, (unsigned short*)&Tx4Bufptr, ADDR, NACK_REASON_CRC); UART4_Send(Tx4Buf,Tx4Bufptr);}       
+       }
+       
+       if ((RxHeader.ctrl & 0x08) == 0x08)
+       {
+         if (buf == Rx3Buf){Nack(Tx3Buf, (unsigned short*)&Tx3Bufptr, ADDR, NACK_REASON_UNKNOWN_CMD); UART3_Send(Tx3Buf,Tx3Bufptr);}           
+         if (buf == Rx4Buf){Nack(Tx4Buf, (unsigned short*)&Tx4Bufptr, ADDR, NACK_REASON_UNKNOWN_CMD); UART4_Send(Tx4Buf,Tx4Bufptr);}    
+         RxHeader.cmd = 0;
        }
      } 
      else
      *buflng = 0;  
-
-
-
-     /////gCompletePacket=0;
 
   }//  if (fCompletePacket)
 

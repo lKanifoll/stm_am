@@ -162,7 +162,8 @@ void Remap_Table(void)
    Flash_Write(VECTOR_TABLE_CUSTOM_ADDR,(unsigned char*)MAIN_PROGRAM_START_ADDRESS,192);
    Flash_Lock();   
 */
-   __HAL_RCC_WWDG_CLK_DISABLE();// WDT RCC OFF 
+    
+   __HAL_RCC_WWDG_CLK_DISABLE();
    __HAL_RCC_SYSCFG_CLK_ENABLE();
    __HAL_SYSCFG_REMAPMEMORY_SRAM();
 
@@ -217,9 +218,13 @@ void Jump_To_App(void)
     uint32_t  JumpAddress = 0;
     typedef void (*pFunction)(void);
     if(load_partition == 1)
+    {
       JumpAddress = *(__IO uint32_t*)(SECTION_1_ADDRESS+4);
+    }
     if(load_partition == 2)
+    {
       JumpAddress = *(__IO uint32_t*)(SECTION_2_ADDRESS+4);
+    }
     
     pFunction pJump_To_Application = (pFunction)JumpAddress;
     
@@ -229,9 +234,13 @@ void Jump_To_App(void)
     Remap_Table();
     
     if(load_partition == 1)
+    {
       __set_MSP(*(__IO uint32_t*)(SECTION_1_ADDRESS));
+    }
     if(load_partition == 2)
+    {
       __set_MSP(*(__IO uint32_t*)(SECTION_2_ADDRESS));
+    }
 
     
     pJump_To_Application();    
@@ -463,7 +472,6 @@ unsigned char isCorrectApp(unsigned char from_server)
         }
 
         return 1;
-
       }
   }
     
@@ -528,27 +536,116 @@ void server_osdp_PDID(unsigned char* buf, unsigned short* lng)
 
 
 
-unsigned char need_jump_to_app = 1;
-
+unsigned char need_jump_to_app = 0;
+ 
 
 void Jump5sec(void)
 {
-
   // ---------------------------------------------------------------------------
   //                Обязательный переход
   // ---------------------------------------------------------------------------  
   // по истечении какого то времени, если нет обновления - стартуем основную программу
   // если есть возможность проверить целостность ее - проверяем
-  if (need_jump_to_app)
-  {
-    if ( bootloader_mode == MODE_NORMAL)
-    if (GetTickCount()>TIME_TO_START)
+
+    if ( bootloader_mode == MODE_NORMAL )
     {
-      // старая проверка - если на месте ПО было FFFFFFFF - не стартуем
-      //uint32_t *pMem = (uint32_t *)MAIN_PROGRAM_START_ADDRESS;
-      //if (*pMem != 0xFFFFFFFF)
-      // сейчас проверяем CRC 
-      
+      if (GetTickCount() < TIME_TO_START)
+      {
+        return;
+      }
+      else
+      {
+        need_jump_to_app = 1; // start after 5 sec
+      }
+    }
+    
+    if( bootloader_mode == MODE_FORCIBLY )
+    {
+      need_jump_to_app = 1; // start immediately
+    }
+    
+    if (need_jump_to_app)
+    {
+      if(load_partition == 2)
+      {
+        if (isCorrectApp(0))
+        {
+          Jump_To_App();
+        }
+        else
+        {
+          load_partition = 1;
+          
+          if (isCorrectApp(0))
+          {
+            Flash_Unlock(); 
+            
+            Flash_Erase_Page(LOAD_SECTION_ADDR);
+            Flash_Write(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4);
+
+            Flash_Lock();  
+            
+            Jump_To_App();
+          }
+          else
+          {
+            need_jump_to_app = 0;
+            g_bootloader_error = BOOTLOADER_ERROR_CRC;
+          }        
+        } 
+      }
+      if(load_partition == 1)
+      {
+        if (isCorrectApp(0))
+        {
+          Jump_To_App();
+        }
+        else
+        {
+          load_partition = 2;
+          
+          if (isCorrectApp(0))
+          {
+            Flash_Unlock(); 
+            
+            Flash_Erase_Page(LOAD_SECTION_ADDR);
+            Flash_Write(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4);
+
+            Flash_Lock();  
+            
+            Jump_To_App();
+          }
+          else
+          {
+            need_jump_to_app = 0;
+            g_bootloader_error = BOOTLOADER_ERROR_CRC;
+          }
+        }
+      }
+    }
+    
+    
+    
+    
+    /*
+    
+    if ( bootloader_mode == MODE_NORMAL)
+    {
+      if (GetTickCount()>TIME_TO_START)
+      {
+        if (isCorrectApp(0))
+        {
+          Jump_To_App();
+        }
+        else 
+        {
+          need_jump_to_app = 0;
+          g_bootloader_error = BOOTLOADER_ERROR_CRC;
+        }
+      }
+    }// TIME_TO_START
+    else if ( bootloader_mode == MODE_FORCIBLY)
+    {
       if (isCorrectApp(0))
       {
         Jump_To_App();
@@ -557,27 +654,24 @@ void Jump5sec(void)
       {
         need_jump_to_app = 0;
         g_bootloader_error = BOOTLOADER_ERROR_CRC;
-      }
-    }// TIME_TO_START
-  } // need_jump_to_app
+      }        
+    }
+  } // need_jump_to_app*/
   // ---------------------------------------------------------------------------
-
-
-
 }
 
 
 
 //unsigned char* TxBuf;
 uint16_t temp_addr_frame = 0;
-uint32_t vector_t_buf[4];
-unsigned short fw_page_ptr = 0;
+
 // -----------------------------------------------------------------------------
 // Главный бутлодер-обработчик 
 void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
 {
 
-  
+  uint32_t vector_t_buf[4];
+  unsigned short fw_page_ptr = 0;
   
   // Работа с COM-портом:
   // 1 - Получить версию ПО бутлодера
@@ -622,19 +716,19 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            bootloader_mode = MODE_BOOTLOADER_WORK;
            Ack(buf, buflng, RxHeader.addr);
            UART_Send(buf, *buflng);
-              if((load_partition == 0xFFFFFFFF) || (load_partition == 2))
-              {
-                load_partition = 1;
-              }
-              else if(load_partition == 1)
-              {
-                load_partition = 2;
-              } 
+           
+          if(load_partition == 2)
+          {
+            load_partition = 1;
+          }
+          else if(load_partition == 1)
+          {
+            load_partition = 2;
+          } 
+          
            if (isCorrectApp(1))
            {
               Flash_Unlock(); 
-              
- 
 
               Flash_Erase_Page(LOAD_SECTION_ADDR);
               Flash_Write(LOAD_SECTION_ADDR,(unsigned char*)&load_partition,4);
@@ -645,6 +739,7 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
            }
            else 
            {
+              NVIC_SystemReset();
               g_bootloader_error = BOOTLOADER_ERROR_CRC;
            }
            break;
@@ -848,8 +943,8 @@ void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
           // директива H167  = Запись расширенного адреса
            unsigned short offs;
            bootloader_mode = MODE_WAITING_UPDATE_FIRMWARE;
-           memcpy((void*)&offs,(void*)&p_data[0],2);
-           Flash_Addr_Offset = ((unsigned long)offs)<<16;//0x08000000;
+           memcpy((void*)&offs, (void*)&p_data[0], 2);
+           Flash_Addr_Offset = ((unsigned long)offs) << 16;//0x08000000;
            
            if (Flash_Addr_Offset < BOOTLOADER_START_ADDRESS)
            {Flash_Addr_Offset = BOOTLOADER_START_ADDRESS; }  

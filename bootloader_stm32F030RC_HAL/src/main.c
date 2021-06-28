@@ -25,11 +25,11 @@ volatile unsigned long load_partition;
 
 void Start_LED_Indication(void)
 {
-  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
+  SwitchOffLEDs();  Delay(50);  SwitchOnLEDs();  Delay(50);
 
-  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
+  SwitchOffLEDs();  Delay(50);  SwitchOnLEDs();  Delay(50);
 
-  SwitchOffLEDs();  Delay(200);  SwitchOnLEDs();  Delay(200);
+  SwitchOffLEDs();  Delay(50);  SwitchOnLEDs();  Delay(50);
 }
 
 void Start_Configuration(void)
@@ -182,7 +182,7 @@ void main(void)
 
   /* Initialize all configured peripherals */
   GPIO_Init();
-
+  Start_Configuration();
   Load_Settings();  
   
   Init_UART3();
@@ -200,7 +200,7 @@ void main(void)
   
   Start_LED_Indication();
   
-  ///////////////////////////////////////////////////////////////////////////////Start_Configuration();
+  
   
   GetAddress();
   
