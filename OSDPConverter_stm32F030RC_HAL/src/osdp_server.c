@@ -612,10 +612,11 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
         break;
     case osdp_JUMP_TO_APP:
       //server_osdp_ACK(buf, buflng);
-      delayed_operation = JUMP_TO_SECTION;
+      
       if(server_osdp_JUMP_TO_APP())
       {
         server_osdp_ACK(buf, buflng);
+        delayed_operation = JUMP_TO_SECTION;
       }
       else
       {
