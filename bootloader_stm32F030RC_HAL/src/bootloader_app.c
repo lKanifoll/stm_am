@@ -664,14 +664,14 @@ void Jump5sec(void)
 
 //unsigned char* TxBuf;
 uint16_t temp_addr_frame = 0;
-
+uint32_t vector_t_buf[4];
+unsigned short fw_page_ptr = 0;
 // -----------------------------------------------------------------------------
 // Главный бутлодер-обработчик 
 void Process_Bootloader(unsigned char* buf, unsigned short* buflng)
 {
 
-  uint32_t vector_t_buf[4];
-  unsigned short fw_page_ptr = 0;
+
   
   // Работа с COM-портом:
   // 1 - Получить версию ПО бутлодера
