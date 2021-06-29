@@ -373,27 +373,28 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         if (buf == Rx3Buf){Rx3Bufptr = 0;UART3_Send(buf,*buflng);}           
         if (buf == Rx4Buf){Rx4Bufptr = 0;UART4_Send(buf,*buflng);}   
 
-
+        
+        
+// --------------------------------------------------------------------- delayed functions
         switch(delayed_operation)
         {
           case JUMP_TO_SECTION:
             //server_osdp_JUMP_TO_APP();
-          if(load_partition == 2)
-          {
-
-              Flash_Unlock(); 
-              
-              Flash_Erase_Page(SECTION_2_ADDRESS);
-              Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
-              
-              calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
-              unsigned long *last_fw_page = (unsigned long *)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
-              memcpy(fw_page_buffer, last_fw_page, 2048);
-              memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
-              Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
-              Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
-              Flash_Lock();
-           }            
+            if(load_partition == 2)// shift vector table addresses and recalc crc32 for second partition
+            {
+                Flash_Unlock(); 
+                
+                Flash_Erase_Page(SECTION_2_ADDRESS);
+                Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
+                
+                calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
+                unsigned long *last_fw_page = (unsigned long *)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+                memcpy(fw_page_buffer, last_fw_page, 2048);
+                memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
+                Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+                Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
+                Flash_Lock();
+             }            
             NVIC_SystemReset();
             break;
           case ERASE_SECTION:
@@ -401,7 +402,10 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
             break;
         }
         delayed_operation = 0; // reset operation     
-   
+// --------------------------------------------------------------------------------------------------
+        
+        
+        
         // *********************************************************************    
       }
       
@@ -632,10 +636,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
       server_osdp_UPDDATA(buf, buflng);
         break;
     case osdp_JUMP_TO_APP:
-      //server_osdp_ACK(buf, buflng);
-      //delayed_operation = JUMP_TO_SECTION;
-      
-      if(server_osdp_JUMP_TO_APP())
+      if(server_osdp_JUMP_TO_APP() && section_was_loaded)
       {
         server_osdp_ACK(buf, buflng);
         delayed_operation = JUMP_TO_SECTION;
@@ -648,7 +649,6 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
     case osdp_ERASE_SECTION:
       server_osdp_ACK(buf, buflng);
       delayed_operation = ERASE_SECTION;
-      //server_osdp_ERASE_SECTION();
         break;
         
     default: 
@@ -2042,12 +2042,11 @@ unsigned char isCorrectApp(unsigned char from_server)
           memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
           Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
           Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
-          Flash_Lock();*/
-        }
-
+          Flash_Lock();
+        }*/
         return 1;
       }
- //}
+  }
     
   
   if(load_partition == 1)
@@ -2152,6 +2151,10 @@ void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
          Flash_Unlock(); 
          Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
          Flash_Lock();
+         
+         if((Flash_Addr_Offset+adr) == 0x0802FFF0)
+          section_was_loaded = 1;
+         
        }
      }           
     }
@@ -2161,9 +2164,12 @@ void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
      Flash_Unlock(); 
      Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
      Flash_Lock();
+     if((Flash_Addr_Offset+adr) == 0x0801FFF0)
+      section_was_loaded = 1;
     }
     //Flash_Addr_Offset +=lng;
-    section_was_loaded = 1;
+    
+    
 
 }
 
