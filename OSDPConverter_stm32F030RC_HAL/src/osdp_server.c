@@ -2158,7 +2158,7 @@ BYTE server_osdp_JUMP_TO_APP()
       load_partition = 2;
     } 
     
-    section_was_loaded = 0;
+    
     
     if (isCorrectApp(section_was_loaded)) // if CRC is bad, just not change load section and reboot
     {
@@ -2170,11 +2170,12 @@ BYTE server_osdp_JUMP_TO_APP()
       Flash_Lock();
       
       //Jump_To_App();
-      
+      section_was_loaded = 0;
       return 1;
     }
     else
     {
+      section_was_loaded = 0;
       return 0;
     }
 }
