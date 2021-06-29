@@ -90,6 +90,7 @@ void server_osdp_MFGREP(BYTE* buf, WORD* lng);
 void Stop_UARTS(void);
 void ReInit_UARTS(void);   
 	   
+uint32_t calcCrc32(uint8_t* data, uint32_t len);
 TPolling_Reason Polling_Reason;
 
 	   
@@ -104,6 +105,9 @@ unsigned long time_Istatr[COUNT_DI] = {0,0,0,0,0,0};
 volatile unsigned long load_partition;
 unsigned char section_was_loaded = 0;
 unsigned char delayed_operation = 0;
+unsigned char fw_page_buffer[2048];
+uint32_t calculated_crc;
+
 
 BYTE OSDP_LOCAL_ADDR=0;
 BYTE SERVER_SQN=0;
@@ -374,6 +378,22 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         {
           case JUMP_TO_SECTION:
             //server_osdp_JUMP_TO_APP();
+          if(load_partition == 2)
+          {
+
+              Flash_Unlock(); 
+              
+              Flash_Erase_Page(SECTION_2_ADDRESS);
+              Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
+              
+              calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
+              unsigned long *last_fw_page = (unsigned long *)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+              memcpy(fw_page_buffer, last_fw_page, 2048);
+              memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
+              Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+              Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
+              Flash_Lock();
+           }            
             NVIC_SystemReset();
             break;
           case ERASE_SECTION:
@@ -1990,9 +2010,9 @@ void Jump_To_App()
 
 
 unsigned short fw_page_ptr = 0;
-unsigned char fw_page_buffer[2048];
+
+
 uint32_t vector_t_buf[4];
-uint32_t calculated_crc;
 unsigned char isCorrectApp(unsigned char from_server) 
 {
   
@@ -2008,9 +2028,10 @@ unsigned char isCorrectApp(unsigned char from_server)
       
       if(calculated_crc == *read_crc)
       {
+        /*
         if(from_server)
         {
-           Flash_Unlock(); 
+          Flash_Unlock(); 
           
           Flash_Erase_Page(SECTION_2_ADDRESS);
           Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
@@ -2021,12 +2042,12 @@ unsigned char isCorrectApp(unsigned char from_server)
           memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
           Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
           Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
-          Flash_Lock();
+          Flash_Lock();*/
         }
 
         return 1;
       }
-  }
+ //}
     
   
   if(load_partition == 1)
