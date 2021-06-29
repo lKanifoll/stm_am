@@ -373,7 +373,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         switch(delayed_operation)
         {
           case JUMP_TO_SECTION:
-            server_osdp_JUMP_TO_APP();
+            //server_osdp_JUMP_TO_APP();
             NVIC_SystemReset();
             break;
           case ERASE_SECTION:
@@ -612,9 +612,9 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
       server_osdp_UPDDATA(buf, buflng);
         break;
     case osdp_JUMP_TO_APP:
-      server_osdp_ACK(buf, buflng);
-      delayed_operation = JUMP_TO_SECTION;
-      /*
+      //server_osdp_ACK(buf, buflng);
+      //delayed_operation = JUMP_TO_SECTION;
+      
       if(server_osdp_JUMP_TO_APP())
       {
         server_osdp_ACK(buf, buflng);
@@ -623,7 +623,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
       else
       {
         server_osdp_NAK(NAK_REASON_BAD_CRC,buf, buflng);
-      }*/
+      }
         break;
     case osdp_ERASE_SECTION:
       server_osdp_ACK(buf, buflng);
