@@ -2152,8 +2152,8 @@ void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
          Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
          Flash_Lock();
          
-         if((Flash_Addr_Offset+adr) == 0x0802FFF0)
-          section_was_loaded = 1;
+         //if((Flash_Addr_Offset+adr) == 0x0802FFF0)
+         // section_was_loaded = 1;
          
        }
      }           
@@ -2164,11 +2164,11 @@ void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
      Flash_Unlock(); 
      Flash_Write(Flash_Addr_Offset+adr,(unsigned char*)FlashBuf,lng);
      Flash_Lock();
-     if((Flash_Addr_Offset+adr) == 0x0801FFF0)
-      section_was_loaded = 1;
+     //if((Flash_Addr_Offset+adr) == 0x0801FFF0)
+      //section_was_loaded = 1;
     }
     //Flash_Addr_Offset +=lng;
-    
+    section_was_loaded = 1;
     
 
 }
