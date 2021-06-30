@@ -465,7 +465,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
     }  	
 
 	// if receive general secure msg and not in secure channel session = error 6
-	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) == CTRL_MASK_SCB) && (buf[buf_ptr + 6] >= 0x15) && (SecureChannelActive == 0))
+	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) == CTRL_MASK_SCB) && (buf[buf_ptr + 6] >= 0x15) && (SecureChannelActive == 0) && (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR))
 	{
 		if (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
 			{  
@@ -477,7 +477,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 	}
 	
 	// if receive general non_secure msg and work in secure channel session = error 6
-	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) != CTRL_MASK_SCB) /*&& (buf[buf_ptr + 6] >= 0x15)*/ && (SecureChannelActive == 1))
+	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) != CTRL_MASK_SCB)  && (SecureChannelActive == 1) && ((buf[buf_ptr + 1] == OSDP_LOCAL_ADDR)))
 	{
 		if (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
 			{  
