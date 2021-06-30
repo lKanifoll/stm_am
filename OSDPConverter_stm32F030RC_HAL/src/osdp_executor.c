@@ -179,7 +179,7 @@ void Process_Executor(void)
   
   
   
-  // ---------------------------------------------------------------------------
+  // --------------------------------------------------------------------------- buzzer
   for (unsigned char iii = 0; iii < READER_CHANNELS; iii++)  
   if (buz_time[iii])
   if ((GetTickCount()-buz_time[iii])>buz_time_limit[iii])
@@ -273,7 +273,7 @@ void Process_Executor(void)
   // по сути обрабатываем тут только 3-й сценарий
   for (unsigned char iii = 0; iii < RELAY_CHANNELS; iii++)
   if (out_temp_time[iii])
-  if ((GetTickCount()-out_temp_time[iii])>(OUTSettings[iii].Timer*100UL))
+  if ((GetTickCount() - out_temp_time[iii]) > (OUTSettings[iii].Timer*100UL))
   {
     out_temp_time[iii] = 0;
     
@@ -287,7 +287,7 @@ void Process_Executor(void)
  
   
   // --------------------------------------------------------------------------- 
-   if (need_bootloader)
+  if (need_bootloader)
   {
     need_bootloader = 0;
     Jump_To_Bootloader();
@@ -336,40 +336,17 @@ void Process_Executor(void)
   
   
   
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
   // ---------------------------------------------------------------------------
   // --------------------- INPUTS ----------------------------------------------
   
   if (success_measurement>=2)
   {
-    
     for (unsigned char iii = 0; iii<COUNT_DI; iii++)
     {
       // ------------------
       if (Istatr.di[iii] != back_Istatr.di[iii])
       {
-        if (!time_Istatr[iii]) time_Istatr[iii] = GetTickCount();
-        
+        if (!time_Istatr[iii]) time_Istatr[iii] = GetTickCount();        
       }
       // ------------------
       // ------------------
@@ -382,11 +359,7 @@ void Process_Executor(void)
      
         AI_to_osdp_array();
         ///break;
-        
       }
-      
-      
-      
       // ------------------
     }// for    
     
@@ -409,9 +382,6 @@ void Process_Executor(void)
   for (unsigned char iii = 0; iii<COUNT_DI; iii++)
     back_Istatr.di[iii] = Istatr.di[iii];   
   
-  
-  
- 
   
   
   // 

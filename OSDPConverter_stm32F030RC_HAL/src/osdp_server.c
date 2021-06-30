@@ -106,6 +106,9 @@ volatile unsigned long load_partition;
 unsigned char section_was_loaded = 0;
 unsigned char delayed_operation = 0;
 unsigned char fw_page_buffer[2048];
+unsigned char executor_flag = 0;
+
+
 uint32_t calculated_crc;
 
 
@@ -348,9 +351,13 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
           case NAK_REASON_SEC_BLK_UNSUPPORTED:
                   server_osdp_NAK(NAK_REASON_SEC_BLK_UNSUPPORTED, buf, buflng);
                   break;
+		  default:
+				  *buflng = 0; 
+				  break;
           }
               // ответим osdp_NAK а возможно и не нак, а просто не ответим		  
               //mbexc_ILLEGAL_FUNCTION;
+		  
       }
 
       if (*buflng)     
@@ -2124,7 +2131,7 @@ void server_osdp_UPDDATA(BYTE* buf, WORD* buflng)
     {
      if(Flash_Addr_Offset+adr < 0x08013800)
      {
-       if(adr < 0x30C0)
+       if(adr < 0x30C0) // save vector table with shifting in buf
        {
            memcpy((void*)vector_t_buf, FlashBuf, 16);
            
@@ -2192,7 +2199,7 @@ BYTE server_osdp_JUMP_TO_APP()
     
     
     
-    if (isCorrectApp(section_was_loaded)) // if CRC is bad, just not change load section and reboot
+    if (isCorrectApp(section_was_loaded)) 
     {
       Flash_Unlock(); 
       

@@ -178,6 +178,8 @@ void Process_OSDP(BYTE* buf, WORD* buflng);
 void Init_Process_OSDP(void);
 
 extern BYTE OSDP_LOCAL_ADDR;  
+
+extern unsigned char executor_flag;
   
 extern BYTE* g_OSDPBuf3;
 extern WORD  g_OSDPBufCNT3;
