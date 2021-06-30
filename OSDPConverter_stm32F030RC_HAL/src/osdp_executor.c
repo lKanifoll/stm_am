@@ -66,16 +66,10 @@ BEEP2_OFF()
 
 
 
-
-
 void AI_to_osdp_array(void);
-
-
 
 void Process_Executor(void)
 {
-  
-
   delayed_update_function();
   
   
