@@ -78,6 +78,7 @@ void server_osdp_UPDPTR(BYTE* buf, WORD* lng);
 void server_osdp_UPDDATA(BYTE* buf, WORD* lng);
 BYTE server_osdp_JUMP_TO_APP(void);
 void server_osdp_ERASE_SECTION(void);
+void delayed_update_function(void);
 // Secure part
 void server_osdp_CHLNGR(BYTE* buf, WORD* lng);
 void server_osdp_SCRYPTR(BYTE* buf, WORD* lng);
@@ -277,31 +278,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 {
   WORD crc16;
   unsigned short limitlng;
-	
-  
-//  if ( /*(Wait_MB_packet(0))*/ (RX_Data.rx_last_time < xTaskGetTickCount()) &&  (RX_Data.rx_counter > 7) )             // считаем пакет пойманным
-//  if (Mb_SRV_RX(250))
-  {
-      
-      ////USART_ITConfig(USART1, USART_IT_RXNE, DISABLE);             // запрещаем прерывание
-     
-      //memcpy((void *)g_OSDPBuf, (void *)RX_Data.rx_buffer, RX_Data.rx_counter);
-      //g_OSDPCnt = RX_Data.rx_counter;
-      
-      //RX_Data.rx_counter = 0;
 
-      //RX_Data.rx_last_time = 0;
-      
-	  //memset((void*)&RX_Data, 0, sizeof(rx_data_drv_t));
-      
-      ////USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);              // разрешаем прерывание
-      
-	  
-	  // по стандарту 
-	  //The transmitting device shall drive the line to a marking state for a minimum of 1 character time 
-      // before starting to send the first character of a message. (This can be achieved by sending a character 
-      // with all bits set to '1'.)
-    
     
     if (buf == Rx3Buf){detect_buf = 0;}           
     if (buf == Rx4Buf){detect_buf = 1;}  
@@ -316,16 +293,18 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
       limitlng--;
     }
 	
-	if(buf[buf_ptr + 1] == OSDP_LOCAL_ADDR)
+	HeaderRX.addr = buf[buf_ptr + 1];
+	
+	if(HeaderRX.addr == OSDP_LOCAL_ADDR)
 	{
 	
       error_msg = server_OSDP_CheckPacket(buf, buflng);
       if (error_msg == 0)     // Если нет первичных ошибок
       {
-          if ((HeaderRX.addr != OSDP_LOCAL_ADDR) || (HeaderRX.addr == OSDP_BROADCAST_ADDR))
-             *buflng = 0;                                     // ничего не отвечаем
-          else
-          {
+          //if ((HeaderRX.addr != OSDP_LOCAL_ADDR) || (HeaderRX.addr == OSDP_BROADCAST_ADDR))
+          //   *buflng = 0;                                     // ничего не отвечаем
+          //else
+          //{
                         
             if (buf == Rx3Buf){LED_LINK1_ON(); Time_RS485_LED1 = good_packet_rx3_last_time = GetTickCount();}
             if (buf == Rx4Buf){LED_LINK2_ON(); Time_RS485_LED2 = good_packet_rx4_last_time = GetTickCount();}
@@ -337,7 +316,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 			// Header уже заполнен
             
             ProcessPDU(buf,buflng);     // обработка запроса и формирование ответа //  Process an incoming request, report or notification PDU
-          }
+          //}
       }
       else       // не прошло проверку
       {
@@ -359,79 +338,18 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 				  *buflng = 0; 
 				  break;
           }
-              // ответим osdp_NAK а возможно и не нак, а просто не ответим		  
-              //mbexc_ILLEGAL_FUNCTION;
-		  
       }
 
       if (*buflng)     
       {
-        ////server_osdp_tx++;                                             // статистика    
-        
         crc16 = Calc_CRC16_OSDP(buf, *buflng-2);
 	    buf[*buflng-2] = LOBYTE(crc16);
 	    buf[*buflng-1] = HIBYTE(crc16);
-        
-        // *********************************************************************
-        // ЖЕЛЕЗЯЧНАЯ ЧАСТЬ - не протокольная    
-        //Send_TX_packet(g_OSDPBuf, g_OSDPBufCNT); // ответить клиенту
-        
-        ///RxBufptr = 0;    
-        ///UART3_Send(buf,*buflng);
-       
-	    // Send osdp request
-	
+
         if (buf == Rx3Buf){Rx3Bufptr = 0;UART3_Send(buf,*buflng);}           
         if (buf == Rx4Buf){Rx4Bufptr = 0;UART4_Send(buf,*buflng);}   
-
-        
-        
-// --------------------------------------------------------------------- delayed functions
-        switch(delayed_operation)
-        {
-          case JUMP_TO_SECTION:
-            //server_osdp_JUMP_TO_APP();
-            if(load_partition == 2)// shift vector table addresses and recalc crc32 for second partition
-            {
-                Flash_Unlock(); 
-                
-                Flash_Erase_Page(SECTION_2_ADDRESS);
-                Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
-                
-                calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
-                unsigned long *last_fw_page = (unsigned long *)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
-                memcpy(fw_page_buffer, last_fw_page, 2048);
-                memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
-                Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
-                Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
-                Flash_Lock();
-             }            
-            NVIC_SystemReset();
-            break;
-          case ERASE_SECTION:
-            server_osdp_ERASE_SECTION();
-            break;
-        }
-        delayed_operation = 0; // reset operation     
-// --------------------------------------------------------------------------------------------------
-        
-        
-        
-        // *********************************************************************    
       }
-      
-	}
-	
-      
-      
-      
-  }// если пришло
-  
-//  if (TX_Data.tx_counter == 0) //если передать нечего то ногу на передачу опускаем
-//  {
-//    vTaskDelay(10);
-//    GPIO_ResetBits(GPIOA, GPIO_Pin_12);         // опускаем ногу на передачу
-//  }
+  	}
 }
 //------------------------------------------------------------------------------
           
@@ -470,7 +388,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
     }  	
 
 	// if receive general secure msg and not in secure channel session = error 6
-	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) == CTRL_MASK_SCB) && (buf[buf_ptr + 6] >= 0x15) && (SecureChannelActive == 0) && (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR))
+	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) == CTRL_MASK_SCB) && (buf[buf_ptr + 6] >= 0x15) && (SecureChannelActive == 0))
 	{
 		if (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
 			{  
@@ -482,7 +400,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 	}
 	
 	// if receive general non_secure msg and work in secure channel session = error 6
-	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) != CTRL_MASK_SCB)  && (SecureChannelActive == 1) && ((buf[buf_ptr + 1] == OSDP_LOCAL_ADDR)))
+	if (((buf[buf_ptr + 4] & CTRL_MASK_SCB) != CTRL_MASK_SCB)  && (SecureChannelActive == 1))
 	{
 		if (buf[buf_ptr + 1] == OSDP_LOCAL_ADDR) // предполагаемое место адреса
 			{  
@@ -494,7 +412,6 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 	}
 
 	HeaderRX.som  = buf[buf_ptr];
-	HeaderRX.addr = buf[buf_ptr + 1];
 	HeaderRX.lng  = buf[buf_ptr + 2] + (buf[buf_ptr + 3] << 8);
 	HeaderRX.ctrl = buf[buf_ptr + 4];
 	
@@ -2257,6 +2174,43 @@ void server_osdp_ERASE_SECTION()
     //__enable_irq();
     // ------------------------------------------------------------------
 }
+
+
+void delayed_update_function()
+{
+//   delayed fw update functions
+        switch(delayed_operation)
+        {
+          case JUMP_TO_SECTION:
+            if(load_partition == 2)// shift vector table addresses and recalc crc32 for second partition
+            {
+                Flash_Unlock(); 
+                
+                Flash_Erase_Page(SECTION_2_ADDRESS);
+                Flash_Write(SECTION_2_ADDRESS,(unsigned char*)fw_page_buffer,2048);
+                
+                calculated_crc = calcCrc32((uint8_t*)SECTION_2_ADDRESS,(SECTION_SIZE_OFFSET - 4));
+                unsigned long *last_fw_page = (unsigned long *)(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+                memcpy(fw_page_buffer, last_fw_page, 2048);
+                memcpy(&fw_page_buffer[2044], (unsigned char*)&calculated_crc, 4);
+                Flash_Erase_Page(SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048);
+                Flash_Write((SECTION_2_ADDRESS + SECTION_SIZE_OFFSET - 2048),(unsigned char*)fw_page_buffer,2048);
+                Flash_Lock();
+             }            
+            NVIC_SystemReset();
+            break;
+          case ERASE_SECTION:
+            server_osdp_ERASE_SECTION();
+            break;
+        }
+        delayed_operation = 0; // reset operation     
+
+}
+
+
+
+
+
 
 
 void Stop_UARTS()

@@ -176,7 +176,7 @@ extern TOUTPERMSettings OUTPERMSettings[READER_CHANNELS];
 
 void Process_OSDP(BYTE* buf, WORD* buflng);
 void Init_Process_OSDP(void);
-
+void delayed_update_function(void);
 extern BYTE OSDP_LOCAL_ADDR;  
 
 extern unsigned char executor_flag;

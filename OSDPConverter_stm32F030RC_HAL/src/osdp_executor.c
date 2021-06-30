@@ -74,6 +74,11 @@ void AI_to_osdp_array(void);
 
 void Process_Executor(void)
 {
+  
+
+  delayed_update_function();
+  
+  
   unsigned char ch;
 
   if ( MODE_AUTONOMOUS == MODE_AUTONOMOUS_ON) return;
