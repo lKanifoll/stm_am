@@ -55,9 +55,6 @@ BYTE D_MAC[16];
 		
 // predefinitions		
 BYTE server_OSDP_CheckPacket(BYTE* buf, WORD* buflng);
-BYTE server_OSDP_CheckSecure(BYTE* buf, WORD* buflng);
-
-
 void ProcessPDU(BYTE* buf, WORD* buflng);
 void ADD_CRC16(BYTE* buf, WORD lng);
 void make_cUID(BYTE* buf);
@@ -292,8 +289,7 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
 	}
 	
 	error_msg = server_OSDP_CheckPacket(buf, buflng);
-	error_msg = server_OSDP_CheckSecure(buf, buflng);
-	
+
 	if (error_msg == 0)     // Если нет первичных ошибок
 	{ 
 		if ((HeaderRX.addr != OSDP_LOCAL_ADDR) || (HeaderRX.addr == OSDP_BROADCAST_ADDR))
@@ -396,12 +392,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 	HeaderRX.ctrl = buf[buf_ptr + 4];	
 	
 	
-	return 0;
-}
-//------------------------------------------------------------------------------
-
-BYTE server_OSDP_CheckSecure(BYTE* buf, WORD* buflng)
-{
+// check secure part	
 	if((HeaderRX.ctrl & CTRL_MASK_SCB) == CTRL_MASK_SCB)
 	{
 		HeaderRX.sec_type = buf[buf_ptr + 6];
@@ -429,6 +420,7 @@ BYTE server_OSDP_CheckSecure(BYTE* buf, WORD* buflng)
 	else // non-secure
 	{
 		HeaderRX.cmd  = buf[buf_ptr + 5];
+		*buflng -= (2+buf_ptr); //CRC для обработки не нужна
 		return 0;
 	}
 	
@@ -477,11 +469,10 @@ BYTE server_OSDP_CheckSecure(BYTE* buf, WORD* buflng)
 		}
 	}
 	*buflng -= (2+buf_ptr); //CRC для обработки не нужна
+	
 	return 0;
 }
-
-
-
+//------------------------------------------------------------------------------
 
 
 //- Обработка запроса и формирование ответа  -----------------------------------
