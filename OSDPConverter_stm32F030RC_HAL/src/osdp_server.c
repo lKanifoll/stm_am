@@ -315,6 +315,10 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
       buf_ptr++;
       limitlng--;
     }
+	
+	if(buf[buf_ptr + 1] == OSDP_LOCAL_ADDR)
+	{
+	
       error_msg = server_OSDP_CheckPacket(buf, buflng);
       if (error_msg == 0)     // Если нет первичных ошибок
       {
@@ -416,7 +420,8 @@ void Process_OSDP(BYTE* buf, WORD* buflng)
         // *********************************************************************    
       }
       
-
+	}
+	
       
       
       
