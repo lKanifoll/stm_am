@@ -4,7 +4,7 @@
 #include "variables.h"
 #include "stm32f0xx_hal_uart.h"
 #include "system.h"
-
+#include "mmodbus.h"
 
 #define BUF_SIZE 0xFF
 
@@ -101,15 +101,13 @@ void Init_UART4(void) // PA 0 1 15
     
     // PA0 PA1
     GPIO_InitStruct.Pin = GPIO_PIN_0 | GPIO_PIN_1;
-    GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_PULLUP;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-    GPIO_InitStruct.Alternate = GPIO_AF4_USART3;
+    GPIO_InitStruct.Alternate = GPIO_AF4_USART4;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
 
-    
-    
     /*
     // или указываем BRR или выставляем USART_CR2_ABREN
     USART3->BRR = CPU_F / DEFAULT_BAUDRATE;
@@ -132,11 +130,7 @@ void Init_UART4(void) // PA 0 1 15
     packet_rx4_last_time = 0;
     
     ReInit_UART4(New_BaudRate);
-    
-    
-
     NVIC_EnableIRQ(USART3_6_IRQn);
-
 }
 
 
@@ -313,6 +307,10 @@ void USART3_6_IRQHandler(void)
         
     }// if ISR
 
+	
+	mmodbus_callback();
+	
+	/*
     if((USART4->ISR & USART_ISR_RXNE) == USART_ISR_RXNE) 
     {
         unsigned char c = USART4->RDR;
@@ -326,7 +324,7 @@ void USART3_6_IRQHandler(void)
         packet_rx4_started=1;        
         reinit_rx4_last_time = GlobalTime;
         
-    }// if ISR
+    }// if ISR*/
     
     
 }//

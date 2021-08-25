@@ -224,6 +224,7 @@
                 </option>
                 <option>
                     <name>CCDefines</name>
+                    <state>USE_FULL_LL_DRIVER</state>
                     <state>USE_HAL_DRIVER</state>
                     <state>STM32F030xC</state>
                     <state>MODEL3</state>
@@ -2345,6 +2346,7 @@
                 </option>
                 <option>
                     <name>CCDefines</name>
+                    <state>USE_FULL_LL_DRIVER</state>
                     <state>USE_HAL_DRIVER</state>
                     <state>STM32F030xC</state>
                     <state>MODEL3</state>
@@ -4356,6 +4358,54 @@
             <file>
                 <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_hal_uart.c</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_adc.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_comp.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_crc.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_crs.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_dac.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_dma.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_exti.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_gpio.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_i2c.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_pwr.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_rcc.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_rtc.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_spi.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_tim.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_usart.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\drivers\STM32F0xx_HAL_Driver\Src\stm32f0xx_ll_utils.c</name>
+            </file>
         </group>
     </group>
     <group>
@@ -4383,6 +4433,9 @@
         </file>
         <file>
             <name>$PROJ_DIR$\src\main.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\src\mmodbus.c</name>
         </file>
         <file>
             <name>$PROJ_DIR$\src\osdp_checksum.c</name>

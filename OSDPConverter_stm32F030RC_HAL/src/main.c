@@ -13,9 +13,9 @@
 #include "spi.h"  
 #include "variables.h"  
 
-#include "wdt.h"  
+#include "wdt.h"
 #include "autonomous.h"
-
+#include "mmodbus.h"
 
 
 
@@ -149,8 +149,8 @@ void Process_OFF_LEDS(void)
 
 unsigned char need_b_1=0;
 unsigned char need_b_0=0;
-
-
+uint8_t mb_tx_ok=0;
+uint8_t modbus_data[128] = { 0 };
 void main(void)
 {
 	HAL_Init();
@@ -166,7 +166,8 @@ void main(void)
 	
 	Init_UART3();
 	Init_UART4();
-	
+
+
 	Init_Timers();
 	
 	Init_ADC();
@@ -224,6 +225,10 @@ void main(void)
 	{
 	LED_LINK2_ON();
 }*/
+	
+	
+	mmodbus_init(2500);
+
 	//--------------------------
 	while (1)
 	{
