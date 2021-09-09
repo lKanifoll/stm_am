@@ -16,8 +16,8 @@ unsigned char mode_autonomous = MODE_AUTONOMOUS_OFF;
 
 
 unsigned long time_rattling[TARGETS_COUNT] = {0,0,0,0,0,0,0,0};
-unsigned long time_open_door[RELAY_CHANNELS] = {0,0};
-unsigned long max_time_open_door[RELAY_CHANNELS] = {0,0};
+unsigned long time_open_door[RELAY_CHANNELS];
+unsigned long max_time_open_door[RELAY_CHANNELS];
 
 
 #define MAX_TIME_BEEP 100UL

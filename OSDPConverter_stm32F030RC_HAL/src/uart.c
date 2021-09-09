@@ -4,7 +4,6 @@
 #include "variables.h"
 #include "stm32f0xx_hal_uart.h"
 #include "system.h"
-#include "mmodbus.h"
 
 #define BUF_SIZE 0xFF
 
@@ -308,9 +307,9 @@ void USART3_6_IRQHandler(void)
     }// if ISR
 
 	
-	mmodbus_callback();
+
 	
-	/*
+	
     if((USART4->ISR & USART_ISR_RXNE) == USART_ISR_RXNE) 
     {
         unsigned char c = USART4->RDR;
@@ -324,7 +323,7 @@ void USART3_6_IRQHandler(void)
         packet_rx4_started=1;        
         reinit_rx4_last_time = GlobalTime;
         
-    }// if ISR*/
+    }// if ISR
     
     
 }//

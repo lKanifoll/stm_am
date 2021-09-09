@@ -1,10 +1,15 @@
 
-
 #include "mmodbus.h"
-//#include "usart.h"
+#include "osdp_server.h"
+#include "serial.h"
 
 MModBus_t mmodbus;
 
+unsigned long poll_delay = 0UL;
+unsigned long long startTime_mb;
+uint8_t device_number = 1;
+uint8_t read_write_flag = 0;
+uint8_t repeat_request = 0;
 //#####################################################################################################
 #if( _MMODBUS_RTU == 1)
 static const uint16_t wCRCTable[] =
@@ -42,6 +47,7 @@ static const uint16_t wCRCTable[] =
   0X4400, 0X84C1, 0X8581, 0X4540, 0X8701, 0X47C0, 0X4680, 0X8641,
   0X8201, 0X42C0, 0X4380, 0X8341, 0X4100, 0X81C1, 0X8081, 0X4040 
 };
+
 uint16_t mmodbus_crc16(const uint8_t *nData, uint16_t wLength)
 {
   uint8_t nTemp;
@@ -55,6 +61,98 @@ uint16_t mmodbus_crc16(const uint8_t *nData, uint16_t wLength)
   return wCRCWord;
 } 
 #endif
+  
+void Process_MODBUS(uint8_t* buf, uint16_t* buflng)
+{
+	uint16_t mb_rx_len = *buflng;
+	
+	if((!(mmodbus_crc16(buf, mb_rx_len))) && (buf[1] == 0x01))
+	{
+		gCompleteParsePacket4 = true;
+		for(uint8_t dev_num = 0; dev_num < ICP_CON_COUNT; dev_num++)
+		{		
+			if(buf[0] == icp_con_IO[dev_num].addr )
+			{
+				uint8_t dev_start_ch = dev_num * ICP_CON_IN_COUNT;
+				uint16_t input_reg = BYTES2WORD(buf[3], buf[4]);
+				
+				for(uint8_t dev_in_ch = 0; dev_in_ch < ICP_CON_IN_COUNT; dev_in_ch++)
+				{
+					Istatr.di[(SYSTEM_IN_COUNT + dev_start_ch) + dev_in_ch] = (input_reg & (1 << dev_in_ch)) ? 1 : 0;
+				}	
+				
+				break;
+			}
+		}
+	}
+	
+	if((!(mmodbus_crc16(buf, mb_rx_len))) && ((buf[1] == 0x0F)||(buf[1] == 0x8F)))
+	{	
+		gCompleteParsePacket4 = true;
+	}
+}  
+
+
+
+void Process_IN_OUT(void)
+{
+	
+	//if(((GetGlobalCount() - 1000) > poll_delay))
+	{
+		poll_delay = GetGlobalCount();
+		
+#ifdef LIFT_MOD
+		
+		if(gCompleteParsePacket4)
+		{
+			gCompleteParsePacket4 = false;
+
+			
+			if(repeat_request && (icp_con_IO[device_number].offline < 0x0A))
+			{
+				repeat_request = false;
+			}			
+			else if((++device_number) == ICP_CON_COUNT)
+			{
+				device_number = 0;
+				read_write_flag ^= 1;
+			}			
+			
+
+			
+			if(!read_write_flag)
+			{
+				mmodbus_writeCoils(icp_con_IO[device_number].addr, MB_OUT_START_REG, (uint32_t)icp_con_IO[device_number].out_status);
+			}
+			else if(read_write_flag)
+			{
+				mmodbus_readCoils(icp_con_IO[device_number].addr, MB_IN_START_REG, 16, NULL);
+			}
+		}
+#endif
+	}
+}	
+
+void force_modbus_out()
+{
+	device_number = 0;
+	read_write_flag = false;
+}
+
+void icp_con_offline(uint8_t status)
+{
+	if((status == true) && (icp_con_IO[device_number].offline < DEVICE_REP_COUNT))
+	{
+		icp_con_IO[device_number].offline++;
+	}
+	else if(status == false)
+	{
+		icp_con_IO[device_number].offline = 0;
+	}
+	//Polling_Reason.modbus_offline = true;
+}
+
+
 //#####################################################################################################
 void mmodbus_callback(void)
 {
@@ -68,7 +166,7 @@ void mmodbus_callback(void)
     else
       LL_USART_ReceiveData8(_MMODBUS_USART);      
   }
-  mmodbus.rxTime = HAL_GetTick();
+  mmodbus.rxTime = GetGlobalCount();
 }
 //#####################################################################################################
 void  mmodbus_callback_txDMA(void)
@@ -128,34 +226,38 @@ void  mmodbus_callback_txDMA(void)
 //##################################################################################################
 uint16_t mmodbus_receiveRaw(uint32_t timeout)
 {
-  uint32_t startTime = HAL_GetTick();
-  while(1)
-  {
-    if(HAL_GetTick() - startTime > timeout)
-      return 0;
-    if((mmodbus.rxIndex > 0) && (HAL_GetTick() - mmodbus.rxTime > 10))
-      return mmodbus.rxIndex; 
-    mmodbus_delay(1);  
-  }    
+  //uint32_t startTime = GetGlobalCount();
+  //while(1)
+  //{
+  //  if(GetGlobalCount() - startTime > timeout)
+  //    return 0;
+  //  if((mmodbus.rxIndex > 0) && (GetGlobalCount() - mmodbus.rxTime > 1000))
+  //    return mmodbus.rxIndex; 
+    //mmodbus_delay(1);  
+  //} 
+	return 0;
 }  
 //##################################################################################################
 bool mmodbus_sendRaw(uint8_t *data, uint16_t size, uint32_t timeout)
 {
   while(mmodbus.txBusy == 1)
-    mmodbus_delay(1);
+  {
+  	mmodbus_delay(1);
+  }
+  
   mmodbus.txBusy = 1;
   memset(mmodbus.rxBuf, 0, _MMODBUS_RXSIZE);
   mmodbus.rxIndex = 0;
-  uint32_t startTime = HAL_GetTick();
+  uint32_t startTime = GetGlobalCount();
   HAL_GPIO_WritePin(_MMODBUS_CTRL_GPIO, _MMODBUS_CTRL_PIN, GPIO_PIN_SET);
-  mmodbus_delay(1);
+  //mmodbus_delay(1);
   #if (_MMODBUS_TXDMA == 0)
   for (uint16_t i = 0; i < size; i++)
   {
     while (!LL_USART_IsActiveFlag_TXE(_MMODBUS_USART))
     {
-      mmodbus_delay(1);
-      if(HAL_GetTick() - startTime > timeout)
+      //mmodbus_delay(1);
+      if(GetGlobalCount() - startTime > timeout)
       {
         HAL_GPIO_WritePin(_MMODBUS_CTRL_GPIO, _MMODBUS_CTRL_PIN, GPIO_PIN_RESET);
         mmodbus.txBusy = 0;
@@ -167,8 +269,9 @@ bool mmodbus_sendRaw(uint8_t *data, uint16_t size, uint32_t timeout)
   }  
   while (!LL_USART_IsActiveFlag_TC(_MMODBUS_USART))
   {
-    mmodbus_delay(1);
-    if(HAL_GetTick() - startTime > timeout)
+    //mmodbus_delay(1);
+	  
+    if(GetGlobalCount() - startTime > timeout)
     {
       HAL_GPIO_WritePin(_MMODBUS_CTRL_GPIO, _MMODBUS_CTRL_PIN, GPIO_PIN_RESET);
       mmodbus.txBusy = 0;
@@ -186,7 +289,7 @@ bool mmodbus_sendRaw(uint8_t *data, uint16_t size, uint32_t timeout)
   while(mmodbus.txDmaDone == 0)
   {
     mmodbus_delay(1);
-    if(HAL_GetTick() - startTime > timeout)
+    if(GetTickCount() - startTime > timeout)
     {
       HAL_GPIO_WritePin(_MMODBUS_CTRL_GPIO, _MMODBUS_CTRL_PIN, GPIO_PIN_RESET);
       mmodbus.txBusy = 0;
@@ -198,6 +301,7 @@ bool mmodbus_sendRaw(uint8_t *data, uint16_t size, uint32_t timeout)
   #endif
   HAL_GPIO_WritePin(_MMODBUS_CTRL_GPIO, _MMODBUS_CTRL_PIN, GPIO_PIN_RESET);
   mmodbus.txBusy = 0;
+  startTime_mb = GetGlobalCount();
   return true;
 }
 //##################################################################################################
@@ -245,7 +349,9 @@ bool mmodbus_readCoils(uint8_t slaveAddress, uint16_t startNumber_0_to_9998, uin
   crc = mmodbus_crc16(txData, 6);
   txData[6] = (crc & 0x00FF);
   txData[7] = (crc & 0xFF00) >> 8;
-  mmodbus_sendRaw(txData, 8, 100);
+  mmodbus_sendRaw(txData, 8, MB_TX_TIMEOUT);
+  return 1;
+  /*
   uint16_t recLen = mmodbus_receiveRaw(mmodbus.timeout);
   if(recLen == 0)
     return false;
@@ -261,7 +367,7 @@ bool mmodbus_readCoils(uint8_t slaveAddress, uint16_t startNumber_0_to_9998, uin
   return true;
   #endif
   #if( _MMODBUS_ASCII == 1)
-  
+  */
   #endif
 }
 //##################################################################################################
@@ -586,8 +692,9 @@ bool mmodbus_writeCoil(uint8_t slaveAddress, uint16_t number_0_to_9998, uint8_t 
   crc = mmodbus_crc16(txData, 6);
   txData[6] = (crc & 0x00FF);
   txData[7] = (crc & 0xFF00) >> 8;
-  mmodbus_sendRaw(txData, 8, 200);
-  
+  mmodbus_sendRaw(txData, 8, MB_TX_TIMEOUT);
+  return 1;
+  /*
   uint16_t recLen = mmodbus_receiveRaw(mmodbus.timeout);
   if(recLen == 0)
     return false;
@@ -597,9 +704,48 @@ bool mmodbus_writeCoil(uint8_t slaveAddress, uint16_t number_0_to_9998, uint8_t 
     return false;
   #endif
   #if( _MMODBUS_ASCII == 1)
- 
+ */
   #endif
 
+}
+
+bool mmodbus_writeCoils(uint8_t slaveAddress, uint16_t number_0_to_9998, uint32_t data)
+{
+  if(number_0_to_9998 > 9998)
+    return false;
+  #if( _MMODBUS_RTU == 1)
+  uint8_t txData[13];
+
+  txData[0] = slaveAddress;
+  txData[1] = MModbusCMD_WriteMultipleCoils;
+  txData[2] = (number_0_to_9998 & 0xFF00) >> 8;
+  txData[3] = (number_0_to_9998 & 0x00FF);
+  txData[4] = 0x00;
+  txData[5] = 0x20;
+  txData[6] = 0x04;
+  txData[7] = (uint8_t)data;
+  txData[8] = (uint8_t)(data >> 8);  
+  txData[9] = (uint8_t)(data >> 16);
+  txData[10] = (uint8_t)(data >> 24);
+	  
+  static uint16_t  crc;
+  crc = mmodbus_crc16(txData, 11);
+  txData[11] = (crc & 0x00FF);
+  txData[12] = (crc & 0xFF00) >> 8;
+  mmodbus_sendRaw(txData, 13, MB_TX_TIMEOUT);
+  return 1;
+   /*
+  uint16_t recLen = mmodbus_receiveRaw(mmodbus.timeout);
+  if(recLen == 0)
+    return false;
+  if(memcmp(txData, mmodbus.rxBuf, 8) == 0)
+    return true;
+  else
+    return false;
+  #endif
+  #if( _MMODBUS_ASCII == 1)
+ */
+  #endif
 }
 //##################################################################################################
 bool mmodbus_writeHoldingRegister16i(uint8_t slaveAddress, uint16_t number_0_to_9998, uint16_t data)
@@ -631,3 +777,14 @@ bool mmodbus_writeHoldingRegister16i(uint8_t slaveAddress, uint16_t number_0_to_
   
   #endif
 }
+
+
+
+
+
+
+
+
+
+
+

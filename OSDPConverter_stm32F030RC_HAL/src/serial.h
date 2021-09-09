@@ -55,6 +55,7 @@ extern volatile unsigned long good_packet_rx4_last_time;
 extern volatile unsigned long reinit_rx3_last_time;
 extern volatile unsigned long reinit_rx4_last_time;
 
+extern volatile unsigned char gCompleteParsePacket4;
 
 
 

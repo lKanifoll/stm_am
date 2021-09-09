@@ -3,7 +3,7 @@
 #include <string.h>
 #include "osdp_crc16.h"
 #include "uart.h"
-
+#include "mmodbus.h"
 #include "osdp_server.h"
 
 // -----------------------------------------------------------------------------
@@ -48,6 +48,7 @@ volatile unsigned long good_packet_rx4_last_time = 0;
 volatile unsigned long reinit_rx3_last_time = 0;
 volatile unsigned long reinit_rx4_last_time = 0;
 
+volatile unsigned char gCompleteParsePacket4		= 1;
 
 
 unsigned short g_pcktcnt;              // размер 
@@ -78,7 +79,14 @@ void Process_Serial(void)
 
   if (gCompletePacket4) 
   {
-     Process_OSDP(g_OSDPBuf4,&g_OSDPBufCNT4);
-     gCompletePacket4=0;
+	  
+#ifdef LIFT_MOD
+	 Process_MODBUS(g_OSDPBuf4,&g_OSDPBufCNT4);
+#else
+	 Process_OSDP(g_OSDPBuf4,&g_OSDPBufCNT4);
+#endif
+
+     gCompletePacket4 = false;
+	 
   }//  if (fCompletePacket4)
 }// void Process_Serial(void)

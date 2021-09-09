@@ -196,6 +196,8 @@ extern unsigned char Need_Stop_RS485_LED2;
 
 
 
+void init_icp_cons(uint8_t icp_con_count);
+void Process_IN_OUT(void);
 
    
 void SystemClock_Config(void);

@@ -14,6 +14,7 @@
 #include "flash.h"
 #include "autonomous.h"
 #include "wdt.h"
+#include "mmodbus.h"
 // -- Security --
 #define CBC 1
 #define CTR 0
@@ -104,7 +105,7 @@ TIstatr back_Istatr;// back буфер di
 
 
 TIstatr toOSDP_Istatr;// back буфер di  
-unsigned long time_Istatr[COUNT_DI] = {0,0,0,0,0,0};
+unsigned long time_Istatr[COUNT_DI];
 
 volatile unsigned long load_partition;
 unsigned char section_was_loaded = 0;
@@ -140,7 +141,7 @@ unsigned long Flash_Addr_Offset = 0UL;
 
 
 // ------------------ FOR EXECUTOR -------------------------------
-BYTE need_out[READER_CHANNELS] = {0,0}; // не используем по сути
+BYTE need_out[RELAY_CHANNELS]; // не используем по сути
 //BYTE need_led = 0;
 BYTE need_led_temp[READER_CHANNELS] = {0,0};
 BYTE need_buzzer[READER_CHANNELS] = {0,0};// не используем по сути
@@ -168,10 +169,10 @@ TBuzzerSettings BuzzerSettings[READER_CHANNELS];
 
 TLEDSettings LEDSettings[READER_CHANNELS];
 
-TOUTSettings OUTSettings[READER_CHANNELS];
+TOUTSettings OUTSettings[RELAY_CHANNELS];
 
 
-TOUTPERMSettings OUTPERMSettings[READER_CHANNELS] = {PERM_SETTINGS_OFF, PERM_SETTINGS_OFF};
+TOUTPERMSettings OUTPERMSettings[RELAY_CHANNELS];
 
 
 unsigned char detect_buf = 0; 
@@ -248,6 +249,10 @@ void Init_Process_OSDP(void)
 		Polling_Reason.key_sequence[iii] = 0;
 		Polling_Reason.relay_onoff[iii] = 0;
 	}
+	for (unsigned char iii = 0; iii < (RELAY_CHANNELS); iii++)
+	{ 
+		Polling_Reason.relay_onoff[iii] = 0;
+	}	
 	
 	Polling_Reason.ai = 0;
 	
@@ -938,7 +943,7 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 #define LEVEL_OF_COMPLIANCE_OUTPUTS 1 
 #define LEVEL_OF_COMPLIANCE_READERS 1   
 	
-#define COUNT_OF_INPUTS  6
+#define COUNT_OF_INPUTS  COUNT_DI
 #define COUNT_OF_OUTPUTS RELAY_CHANNELS
 #define COUNT_OF_READERS READER_CHANNELS
 	
@@ -1062,7 +1067,7 @@ void server_osdp_ISTATR(BYTE* buf, WORD* lng)
 // ----------------------------------
 void server_osdp_OSTATR(BYTE* buf, WORD* lng)
 {
-	*lng = 0x0A;	
+	*lng = 0x08 + RELAY_CHANNELS;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
@@ -1070,9 +1075,7 @@ void server_osdp_OSTATR(BYTE* buf, WORD* lng)
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_OSTATR;
-         
-    buf[6] = Polling_Reason.relay_onoff[0];
-    buf[7] = Polling_Reason.relay_onoff[1];
+    memcpy(&buf[6], Polling_Reason.relay_onoff, RELAY_CHANNELS);
 }
 // ----------------------------------
 
@@ -1237,76 +1240,86 @@ void osdp_Executor(BYTE* buf, WORD lng)
 	unsigned char rnum=0;
 	unsigned char mode = 0;
 	unsigned short timer = 0;
-	
+	unsigned short ch_count = 0;
 	switch (HeaderRX.cmd)
 	{
-		case osdp_OUT:   
-		rnum = buf[6];
-		if (rnum < RELAY_CHANNELS)
-		{  
-			OUTSettings[rnum].Output_Number = rnum;
-			mode  = buf[7];
-			timer = (WORD)buf[8] +((WORD)buf[9] << 8);
-			
-			//сценарий 1 (включаем постоянное управление выходами)
-			// время обнуляем
-			if (CTRL_CODE_PERM_OFF_TIME_ABORT  == mode) 
+		case osdp_OUT:
+
+		ch_count = (BYTES2WORD(buf[2],buf[3]) - 8) / 4; // вычисляем сколько каналов хотели авкивировать.
+
+		if( ch_count < RELAY_CHANNELS )
+		{
+			//принудительно шлем OUT в функции пулинга MB.
+			force_modbus_out();
+			//-------------------------------------------
+			for(uint8_t ch_num = 0; ch_num < ch_count; ch_num++)
 			{
-				OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);
-				out_temp_time[rnum] = 0;
-			} 
-			if (CTRL_CODE_PERM_ON_TIME_ABORT   == mode) 
-			{
-				OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); 
-				out_temp_time[rnum] = 0;
+				rnum = buf[6 + (ch_num*4)]; // 6 - начало данных в пакете, ch_num*4 - смещение по 4 байта на каждый канал в пакете
+				if (rnum < (RELAY_CHANNELS))
+				{  
+					OUTSettings[rnum].Output_Number = rnum;
+					mode  = buf[7 + (ch_num*4)];
+					timer = (WORD)buf[8 + (ch_num*4)] +((WORD)buf[9 + (ch_num*4)] << 8);
+					
+					//сценарий 1 (включаем постоянное управление выходами)
+					// время обнуляем
+					if (CTRL_CODE_PERM_OFF_TIME_ABORT  == mode) 
+					{
+						OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;
+						RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);
+						out_temp_time[rnum] = 0;
+					} 
+					if (CTRL_CODE_PERM_ON_TIME_ABORT   == mode) 
+					{
+						OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; 
+						RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); 
+						out_temp_time[rnum] = 0;
+					}
+					
+					// сценарий 2 (Изменяем PERM состояние в памяти, но РЕЛЕ включаем/отключаем только если timer не 0 , иначе ждем - скорее всего отрабатывает сценарий 3)            
+					// время не трогаем
+					if (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)
+					{
+						OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;
+						if (!out_temp_time[rnum])
+						{
+							OUTSettings[rnum].Control_Code = mode;
+							RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);
+						}
+					} 
+					
+					if (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)  
+					{
+						OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; 
+						if (!out_temp_time[rnum])
+						{
+							OUTSettings[rnum].Control_Code = mode;
+							RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1);
+						}
+					}
+					
+					// сценарий 3 (включаем временное управление выходами, после переходим в EXECUTOR на запомненное состояние PERM)
+					// время устанавливаем
+					if (CTRL_CODE_TEMP_ON_RESUME_PERM  == mode)  
+					{
+						RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); 
+						out_temp_time[rnum] = GetTickCount();
+					}
+					if (CTRL_CODE_TEMP_OFF_RESUME_PERM == mode)  
+					{
+						RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);
+						out_temp_time[rnum] = GetTickCount();
+					}
+					
+					// кроме второго сценария все 
+					if (!((CTRL_CODE_PERM_OFF_TIME_ALLOW == mode) || (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)))  
+					{
+						OUTSettings[rnum].Control_Code = mode;
+						OUTSettings[rnum].Timer = timer;
+					}  
+				}// RELAY_CHANNELS 
 			}
-			
-			// сценарий 2 (Изменяем PERM состояние в памяти, но РЕЛЕ включаем/отключаем только если timer не 0 , иначе ждем - скорее всего отрабатывает сценарий 3)            
-			// время не трогаем
-			if (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)
-			{
-				OUTPERMSettings[rnum].State = PERM_SETTINGS_OFF;
-				if (!out_temp_time[rnum])
-				{
-					OUTSettings[rnum].Control_Code = mode;
-					RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);
-				}
-			} 
-			
-			if (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)  
-			{
-				OUTPERMSettings[rnum].State = PERM_SETTINGS_ON; 
-				if (!out_temp_time[rnum])
-				{
-					OUTSettings[rnum].Control_Code = mode;
-					RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1);
-				}
-			}
-			
-			// сценарий 3 (включаем временное управление выходами, после переходим в EXECUTOR на запомненное состояние PERM)
-			// время устанавливаем
-			if (CTRL_CODE_TEMP_ON_RESUME_PERM  == mode)  
-			{
-				RELAY_CONTROL(rnum,SYSTEM_RELAY_ON, 1); 
-				out_temp_time[rnum] = GetTickCount();
-			}
-			if (CTRL_CODE_TEMP_OFF_RESUME_PERM == mode)  
-			{
-				RELAY_CONTROL(rnum,SYSTEM_RELAY_OFF, 1);
-				out_temp_time[rnum] = GetTickCount();
-			}
-			
-			// кроме второго сценария все 
-			if (!(
-				  (CTRL_CODE_PERM_OFF_TIME_ALLOW  == mode)||     
-					  (CTRL_CODE_PERM_ON_TIME_ALLOW == mode)
-						  ) )  
-			{  
-				OUTSettings[rnum].Control_Code = mode;
-				OUTSettings[rnum].Timer = timer;
-			}  
-			need_out[rnum] = 1;
-		}// READER_CHANNELS 
+		}
 		break;
 		
 		case osdp_LED:   

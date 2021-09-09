@@ -39,6 +39,7 @@
 
 #include  "mmodbusConfig.h"
 #include  "main.h"
+#include "system.h"
 #include  <stdbool.h>
 #include  <string.h>
 #include  <stdio.h>
@@ -51,7 +52,8 @@
 #endif
 
 //##################################################################################################
-
+extern unsigned long long startTime_mb;
+extern uint8_t repeat_request;
 typedef enum
 {
   MModbusCMD_ReadCoilStatus = 1,
@@ -97,7 +99,7 @@ typedef struct
 }MModBus_t;
 
 //##################################################################################################
-
+uint16_t mmodbus_crc16(const uint8_t *nData, uint16_t wLength);
 void    mmodbus_callback(void);
 void    mmodbus_callback_txDMA(void);
 bool    mmodbus_init(uint32_t setTimeout);
@@ -125,8 +127,12 @@ bool    mmodbus_readHoldingRegister16i(uint8_t slaveAddress, uint16_t number_0_t
 bool    mmodbus_readHoldingRegisters16i(uint8_t slaveAddress, uint16_t startNumber_0_to_9998, uint16_t length, uint16_t *data);
 // coils numbers 00001 to 09999
 bool    mmodbus_writeCoil(uint8_t slaveAddress, uint16_t number_0_to_9998, uint8_t data);
+bool    mmodbus_writeCoils(uint8_t slaveAddress, uint16_t number_0_to_9998, uint32_t data);
 //  holding register 40001 to 49999
 bool    mmodbus_writeHoldingRegister16i(uint8_t slaveAddress, uint16_t number_0_to_9998, uint16_t data);
-
+// custom
+void Process_MODBUS(uint8_t* buf, uint16_t* buflng);
+void force_modbus_out(void);
+void icp_con_offline(uint8_t status);
 //##################################################################################################
 #endif

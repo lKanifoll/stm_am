@@ -43,6 +43,7 @@
 #include "uart.h"
 #include "osdp_server.h"
 #include "wiegand.h"
+#include "mmodbus.h"
 
 
 /* USER CODE END 0 */
@@ -92,15 +93,38 @@ void SysTick_Handler(void)
   // ------------------ UART4 --------------------------------------------------
   // ---------------------------------------------------------------------------
   // механизм serial-обмена
-  if(packet_rx4_started)
-  //if ((GlobalTime-packet_rx_last_time)>=Time_Between_OSDP_Frames_UART3)
-  if ((GlobalTime10us-packet_rx4_last_time_us)>=Time_Between_OSDP_Frames_UART4)  
-    	{
-          g_OSDPBufCNT4 = Rx4Bufptr;
-          Rx4Bufptr = 0;
-      	  packet_rx4_started=0;
-      	  gCompletePacket4=1;
-    	}    
+	
+#ifdef LIFT_MOD
+	if(packet_rx4_started)
+	{
+		if (((GlobalTime10us - packet_rx4_last_time_us) >= 310))  
+		{
+			g_OSDPBufCNT4 = Rx4Bufptr;
+			Rx4Bufptr = 0;
+			packet_rx4_started = false;
+			gCompletePacket4 = true;
+			icp_con_offline(false);
+		}    
+	}
+	else if(((GlobalTime10us - startTime_mb) > MB_RX_TIMEOUT) && (gCompleteParsePacket4 == 0))
+	{
+		repeat_request = true;
+		startTime_mb = GlobalTime10us;
+		gCompleteParsePacket4 = true;
+		icp_con_offline(true);
+	}
+#else
+  	if(packet_rx4_started)
+	{
+		if ((GlobalTime10us-packet_rx4_last_time_us)>=Time_Between_OSDP_Frames_UART4)  
+		{
+			g_OSDPBufCNT4 = Rx4Bufptr;
+			Rx4Bufptr = 0;
+			packet_rx4_started = false;
+			gCompletePacket4 = true;
+		}    
+	}
+#endif	
   // ---------------------------------------------------------------------------
 
 

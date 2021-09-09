@@ -19,7 +19,7 @@ unsigned long buz_fase[READER_CHANNELS] = {0,0};
 
 
 
-unsigned long out_temp_time[READER_CHANNELS] = {0,0};
+unsigned long out_temp_time[RELAY_CHANNELS];
 
 
 

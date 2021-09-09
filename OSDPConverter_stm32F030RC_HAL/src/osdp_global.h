@@ -10,8 +10,31 @@
 #include "user_types.h"   
 
    
-#define READER_CHANNELS			2
-#define RELAY_CHANNELS			2
+#define READER_CHANNELS				2
+
+	 
+#ifdef LIFT_MOD
+	 #define RELAY_CHANNELS			ICP_CON_COUNT*ICP_CON_OUT_COUNT + 2
+#else
+	 #define RELAY_CHANNELS			2 
+#endif
+
+#define DEVICE_REP_COUNT			10	 
+#define SYSTEM_IN_COUNT				6
+#define SYSTEM_RELAY_COUNT			2
+#define ICP_CON_COUNT				3
+#define ICP_CON_OUT_COUNT			16
+#define ICP_CON_IN_COUNT			16	 
+#define ICP_CON1_OUT_COUNT			ICP_CON_OUT_COUNT
+#define ICP_CON1_IN_COUNT			ICP_CON_IN_COUNT
+#define ICP_CON2_OUT_COUNT			ICP_CON1_OUT_COUNT
+#define ICP_CON2_IN_COUNT			ICP_CON1_IN_COUNT
+	 
+#define MB_IN_START_REG				0x0020	 
+#define MB_OUT_START_REG			0x0000	 
+#define MB_RX_TIMEOUT				5000
+#define MB_TX_TIMEOUT				305
+
    
 #define SOM				0x53 // Start of Message
 	 
@@ -33,7 +56,7 @@
 #define NAK_REASON_CRYPT_MISSED_START 	 	0x06 // Закодированное общение требует начало процесса общения
 #define NAK_REASON_BIO_TYPE_UNSUPPORTED 	0x07 // BIO_TYPE не поддерживается
 #define NAK_REASON_BIO_FORMAT_UNSUPPORTED 	0x08 // BIO_FORMAT не поддерживается
-
+#define NAK_REASON_UNABLE_CMD				0x09 // Unable to process command record
 // --------------------------------------
 
 
@@ -184,7 +207,7 @@ typedef struct
   BYTE tamper_state;
 
   BYTE relay;
-  BYTE relay_onoff[READER_CHANNELS];
+  BYTE relay_onoff[RELAY_CHANNELS];
   
   BYTE power;
   BYTE power_state;
@@ -196,8 +219,16 @@ typedef struct
 
 extern TPolling_Reason Polling_Reason;
    
+typedef struct
+{
+	BYTE addr;
+	BYTE dev_out_count_end;
+	BYTE dev_in_count_end;
+	WORD out_status;
+	BYTE offline;
+} TEXTDEVConfig;
    
-   
+extern TEXTDEVConfig icp_con_IO[ICP_CON_COUNT];
 
 #ifdef __cplusplus
 }

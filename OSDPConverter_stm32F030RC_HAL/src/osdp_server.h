@@ -70,8 +70,13 @@ typedef struct
 	BYTE State;
 } TOUTPERMSettings;
 
-   
-#define COUNT_DI 6
+
+
+#ifdef LIFT_MOD
+	 #define COUNT_DI 		ICP_CON_COUNT*ICP_CON_OUT_COUNT + 6
+#else
+	 #define COUNT_DI 		6
+#endif
 
 // -----------------------------------------------------------------------------
 // Таблица соответствия
@@ -162,9 +167,9 @@ extern TBuzzerSettings BuzzerSettings[READER_CHANNELS];
 
 extern TLEDSettings LEDSettings[READER_CHANNELS];
 
-extern TOUTSettings OUTSettings[READER_CHANNELS];
+extern TOUTSettings OUTSettings[RELAY_CHANNELS];
    
-extern TOUTPERMSettings OUTPERMSettings[READER_CHANNELS];
+extern TOUTPERMSettings OUTPERMSettings[RELAY_CHANNELS];
 
 
    
@@ -188,7 +193,7 @@ extern BYTE* g_OSDPBuf4;
 extern WORD  g_OSDPBufCNT4;
 
 
-extern BYTE need_out[READER_CHANNELS];
+extern BYTE need_out[RELAY_CHANNELS];
 //extern BYTE need_led;
 extern BYTE need_led_temp[READER_CHANNELS];
 extern BYTE need_buzzer[READER_CHANNELS];

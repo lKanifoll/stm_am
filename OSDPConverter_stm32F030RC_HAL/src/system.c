@@ -4,6 +4,8 @@
 
 #include "osdp_global.h"
 #include "adc.h"
+#include "osdp_server.h"
+#include "mmodbus.h"
 
 
 volatile unsigned long GlobalTime               = 0UL;
@@ -22,6 +24,7 @@ unsigned char Need_Stop_RS485_LED2 =    0;
 unsigned long serial_number = 0;
 
 
+TEXTDEVConfig icp_con_IO[]; 
 // -----------------------------------------------------------------------------
 unsigned long GetTickCount()
 {
@@ -259,13 +262,46 @@ void RELAY_CONTROL(unsigned char num, unsigned char onoff, unsigned char supress
   if (SYSTEM_RELAY_CHANNEL1 == num)
   { Polling_Reason.relay_onoff[num] = onoff;  if (SYSTEM_RELAY_ON == onoff) RELAY1_ON(); else RELAY1_OFF(); } 
   
-  if (SYSTEM_RELAY_CHANNEL2 == num)
+  else if (SYSTEM_RELAY_CHANNEL2 == num)
   { Polling_Reason.relay_onoff[num] = onoff;  if (SYSTEM_RELAY_ON == onoff) RELAY2_ON(); else RELAY2_OFF(); } 
+	
+  else // Relays on EXT modbus device
+	{
+		Polling_Reason.relay_onoff[num] = onoff; 
 
-
+		for(uint8_t dev_num = 0; dev_num < ICP_CON_COUNT; dev_num++)
+		{
+			if(num < (icp_con_IO[dev_num].dev_out_count_end + SYSTEM_RELAY_COUNT))
+			{
+				uint8_t coil_num = num - (dev_num * ICP_CON_OUT_COUNT) - SYSTEM_RELAY_COUNT;
+				
+				if (SYSTEM_RELAY_ON == onoff) 
+				{
+				  icp_con_IO[dev_num].out_status |= (1 << coil_num);
+				}
+				else
+				{
+				  icp_con_IO[dev_num].out_status &= ~(1 << coil_num);
+				}
+			}
+		}
+	}
 }
 
 
+void init_icp_cons(uint8_t icp_con_count)
+{
+	mmodbus_init(1500); // Я скорректировал библиотеку под наши функции таймингов в systick.
+	
+	for(uint8_t i = 0; i < icp_con_count; i++)
+	{
+		icp_con_IO[i].addr = (i + 2);
+		icp_con_IO[i].dev_in_count_end = ICP_CON_OUT_COUNT*(i+1);
+		icp_con_IO[i].dev_out_count_end = ICP_CON_OUT_COUNT*(i+1);
+		icp_con_IO[i].out_status = 0;
+		icp_con_IO[i].offline = 0;
+	}
+}
 
 
 
