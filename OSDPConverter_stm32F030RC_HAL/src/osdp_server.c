@@ -87,7 +87,7 @@ void delayed_update_function(void);
 void server_osdp_CHLNGR(BYTE* buf, WORD* lng);
 void server_osdp_SCRYPTR(BYTE* buf, WORD* lng);
 //
-void osdp_Executor(BYTE* buf, WORD lng);
+BYTE osdp_Executor(BYTE* buf, WORD lng);
 
 BYTE server_osdp_MFG(BYTE* buf, WORD lng);
 void server_osdp_MFGREP(BYTE* buf, WORD* lng);       
@@ -632,7 +632,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
 		break;
 		case osdp_RSTAT:  server_osdp_RSTATR(buf, buflng);
 		break;
-		case osdp_OUT:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_OSTATR(buf, buflng);
+		case osdp_OUT:    if(osdp_Executor(&buf[buf_ptr],*buflng)) server_osdp_NAK(NAK_REASON_UNABLE_CMD, buf, buflng); else server_osdp_OSTATR(buf, buflng);
 		break;
 		case osdp_LED:    osdp_Executor(&buf[buf_ptr],*buflng); server_osdp_ACK(buf, buflng);
 		break;
@@ -698,7 +698,7 @@ void ProcessPDU(BYTE* buf, WORD* buflng)
 		osdp_encrypt_data(buf, buflng, CBC_MODE);
 	}
 	
-	ADD_CRC16(buf, *buflng);
+	//ADD_CRC16(buf, *buflng); // возможно тут лишний раз считаем, из за этого тормозит отправка.
 }
 //------------------------------------------------------------------------------
 
@@ -1232,10 +1232,12 @@ void server_osdp_SCRYPTR(BYTE* buf, WORD* lng) // Protocol name osdp_RMAC = 0x78
 }
 // ----------------------------------
 
+
+
 // ----------------------------------
 //         Исполнение команд
 // ----------------------------------
-void osdp_Executor(BYTE* buf, WORD lng)
+BYTE osdp_Executor(BYTE* buf, WORD lng)
 {
 	unsigned char rnum=0;
 	unsigned char mode = 0;
@@ -1249,8 +1251,31 @@ void osdp_Executor(BYTE* buf, WORD lng)
 
 		if( ch_count < RELAY_CHANNELS )
 		{
+			//check access to offline channels
+			for(uint8_t ch_num = 0; ch_num < ch_count; ch_num++)
+			{
+				rnum = buf[6 + (ch_num*4)];
+				if(rnum >= SYSTEM_RELAY_COUNT)
+				{
+					force_modbus_out();
+					for(uint8_t dev_num = 0; dev_num < ICP_CON_COUNT; dev_num++)
+					{
+						if(rnum < (icp_con_IO[dev_num].dev_out_count_end + SYSTEM_RELAY_COUNT))
+						{
+							if(icp_con_IO[dev_num].offline == 0x0A)
+							{
+								return true;
+							}
+							else
+							{
+								break;
+							}
+						}
+					}
+				}
+			}
 			//принудительно шлем OUT в функции пулинга MB.
-			force_modbus_out();
+			
 			//-------------------------------------------
 			for(uint8_t ch_num = 0; ch_num < ch_count; ch_num++)
 			{
@@ -1405,7 +1430,7 @@ void osdp_Executor(BYTE* buf, WORD lng)
 							  (BAUDRATE57600  == br) ||
 								  (BAUDRATE115200 == br)
 									  ))
-				return;
+				return true;
 			
 			// при смене скорости  - меняем скорость на обоих портах
 			///if (ch<RS485CHANNELS)
@@ -1430,6 +1455,8 @@ void osdp_Executor(BYTE* buf, WORD lng)
 		SERIAL_NUMBER = tmp;
 		break;
 	}  
+	
+	return false;
 }
 // ----------------------------------
 

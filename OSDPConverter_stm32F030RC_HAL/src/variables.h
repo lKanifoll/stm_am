@@ -10,14 +10,13 @@
 //#define VENDOR 0x0040F413
 #define VENDOR 0x0013F440
 
-/*
+
 #ifdef LIFT_MOD
-	#define MODEL_NUMBER  1
+	#define MODEL_NUMBER  2
 #else
 	#define MODEL_NUMBER  1
 #endif
-*/
-#define MODEL_NUMBER  1
+
 
 // Version 2 - old worked version with updating via bootloader
 // Version 3 - add updating via main app (in progress)

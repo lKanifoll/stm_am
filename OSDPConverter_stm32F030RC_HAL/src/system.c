@@ -24,7 +24,7 @@ unsigned char Need_Stop_RS485_LED2 =    0;
 unsigned long serial_number = 0;
 
 
-TEXTDEVConfig icp_con_IO[]; 
+TEXTDEVConfig icp_con_IO[ICP_CON_COUNT]; 
 // -----------------------------------------------------------------------------
 unsigned long GetTickCount()
 {
