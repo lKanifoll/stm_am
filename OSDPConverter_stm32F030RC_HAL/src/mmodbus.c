@@ -5,7 +5,7 @@
 
 MModBus_t mmodbus;
 
-unsigned long poll_delay = 0UL;
+unsigned long long poll_delay = 0UL;
 unsigned long long startTime_mb;
 uint8_t device_number = 1;
 uint8_t read_write_flag = 0;
@@ -248,7 +248,7 @@ bool mmodbus_sendRaw(uint8_t *data, uint16_t size, uint32_t timeout)
   mmodbus.txBusy = 1;
   memset(mmodbus.rxBuf, 0, _MMODBUS_RXSIZE);
   mmodbus.rxIndex = 0;
-  uint32_t startTime = GetGlobalCount();
+  unsigned long long startTime = GetGlobalCount();
   HAL_GPIO_WritePin(_MMODBUS_CTRL_GPIO, _MMODBUS_CTRL_PIN, GPIO_PIN_SET);
   //mmodbus_delay(1);
   #if (_MMODBUS_TXDMA == 0)
