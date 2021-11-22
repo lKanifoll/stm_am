@@ -1,0 +1,15 @@
+stages:
+  - build
+  - test
+
+build-code-job:
+  stage: build
+  script:
+    - echo "build test"
+
+test-code-job:
+  stage: test
+  script:
+    - echo "test test"
+
+
