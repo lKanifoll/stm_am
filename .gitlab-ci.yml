@@ -3,11 +3,13 @@ stages:
   - test
 
 build-code-job:
+  tags: [shell]
   stage: build
   script:
     - echo "build test"
 
 test-code-job:
+  tags: [shell]
   stage: test
   script:
     - echo "test test"
