@@ -28,6 +28,9 @@
 #define TIME_BETWEEN_OSDP_FRAMES_38400  53  
 #define TIME_BETWEEN_OSDP_FRAMES_57600  35  
 #define TIME_BETWEEN_OSDP_FRAMES_115200 18  
+#define TIME_BETWEEN_OSDP_FRAMES_230400 9
+#define TIME_BETWEEN_OSDP_FRAMES_460800 4
+#define TIME_BETWEEN_OSDP_FRAMES_921600 2
 // 10us * 
 //#define TIME_BETWEEN_OSDP_FRAMES_RPi 2
 #define TIME_BETWEEN_OSDP_FRAMES_RPi 50
@@ -293,7 +296,10 @@ void ReInit_UART2(unsigned long br)
        (BAUDRATE19200 == br) ||
        (BAUDRATE38400 == br) ||
        (BAUDRATE57600 == br) ||
-       (BAUDRATE115200 == br)
+       (BAUDRATE115200 == br) ||
+	   (BAUDRATE230400  == br) ||
+	   (BAUDRATE460800  == br) ||
+	   (BAUDRATE921600 == br)
       ))
     return;
 
@@ -304,6 +310,9 @@ void ReInit_UART2(unsigned long br)
     case BAUDRATE38400 : Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_38400 ; break;
     case BAUDRATE57600 : Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_57600 ; break;
     case BAUDRATE115200: Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
+	case BAUDRATE230400: Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_230400; break;
+	case BAUDRATE460800: Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_460800; break;
+	case BAUDRATE921600: Time_Between_OSDP_Frames_UART2 = TIME_BETWEEN_OSDP_FRAMES_921600; break;
     default: break;
    }  
   
@@ -322,7 +331,10 @@ void ReInit_UART3(unsigned long br)
        (BAUDRATE19200 == br) ||
        (BAUDRATE38400 == br) ||
        (BAUDRATE57600 == br) ||
-       (BAUDRATE115200 == br)
+       (BAUDRATE115200 == br) ||
+	   (BAUDRATE230400  == br) ||
+	   (BAUDRATE460800  == br) ||
+	   (BAUDRATE921600 == br)
       ))
     return;
 
@@ -333,6 +345,9 @@ void ReInit_UART3(unsigned long br)
     case BAUDRATE38400 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_38400 ; break;
     case BAUDRATE57600 : Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_57600 ; break;
     case BAUDRATE115200: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_115200; break;
+	case BAUDRATE230400: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_230400; break;
+	case BAUDRATE460800: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_460800; break;
+	case BAUDRATE921600: Time_Between_OSDP_Frames_UART3 = TIME_BETWEEN_OSDP_FRAMES_921600; break;
     default: break;
    }  
   

@@ -275,17 +275,22 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, WORD* buflng)
           ////server_osdp_err++;
           return 0; // не OSDP-посылка
 	}
-        
-	crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng-2-buf_ptr));
 	
-	if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1]))
-	{
-            ////server_osdp_err++;
-            return 0; //плохая CRC
+    HeaderRX.som  = buf[buf_ptr];
+	HeaderRX.addr = buf[buf_ptr + 1]; 
+	
+	if ((HeaderRX.addr == OSDP_LOCAL_ADDR) || (HeaderRX.addr != OSDP_BROADCAST_ADDR))
+	{         
+		crc = Calc_CRC16_OSDP(&buf[buf_ptr], (WORD)(*buflng-2-buf_ptr));
+		if ((LOBYTE(crc)!=buf[*buflng-2]) || (HIBYTE(crc)!=buf[*buflng-1]))
+		{
+				////server_osdp_err++;
+				return 0; //плохая CRC
+		}
 	}
+
 	
-	HeaderRX.som  = buf[buf_ptr];
-	HeaderRX.addr = buf[buf_ptr + 1];
+
 	HeaderRX.lng  = buf[buf_ptr + 2] + (buf[buf_ptr + 3] << 8);
 	HeaderRX.ctrl = buf[buf_ptr + 4];
 	HeaderRX.cmd  = buf[buf_ptr + 5];
@@ -660,7 +665,10 @@ void osdp_Executor(BYTE* buf, WORD lng)
                            (BAUDRATE19200  == br) ||
                            (BAUDRATE38400  == br) ||
                            (BAUDRATE57600  == br) ||
-                           (BAUDRATE115200 == br)
+                           (BAUDRATE115200 == br) ||
+                           (BAUDRATE230400  == br) ||
+                           (BAUDRATE460800  == br) ||
+                           (BAUDRATE921600 == br)
                          ))
                          return;
                      
