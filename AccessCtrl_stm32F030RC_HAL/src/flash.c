@@ -53,7 +53,10 @@ void Load_Settings(void)
        (BAUDRATE19200  == Settings.baudrate_UART2) ||
        (BAUDRATE38400  == Settings.baudrate_UART2) ||
        (BAUDRATE57600  == Settings.baudrate_UART2) ||
-       (BAUDRATE115200 == Settings.baudrate_UART2)
+       (BAUDRATE115200 == Settings.baudrate_UART2) ||
+       (BAUDRATE230400 == Settings.baudrate_UART2) ||
+       (BAUDRATE460800 == Settings.baudrate_UART2) ||
+       (BAUDRATE921600 == Settings.baudrate_UART2)
       ))
      Baudrate_UART2 = DEFAULT_BAUDRATE_RS485; 
      else
@@ -64,7 +67,10 @@ void Load_Settings(void)
        (BAUDRATE19200  == Settings.baudrate_UART3) ||
        (BAUDRATE38400  == Settings.baudrate_UART3) ||
        (BAUDRATE57600  == Settings.baudrate_UART3) ||
-       (BAUDRATE115200 == Settings.baudrate_UART3)
+       (BAUDRATE115200 == Settings.baudrate_UART3) ||
+       (BAUDRATE230400 == Settings.baudrate_UART3) ||
+       (BAUDRATE460800 == Settings.baudrate_UART3) ||
+       (BAUDRATE921600 == Settings.baudrate_UART3)
       ))
      Baudrate_UART3 = DEFAULT_BAUDRATE_RS485; 
      else

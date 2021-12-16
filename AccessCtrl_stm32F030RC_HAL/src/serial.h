@@ -5,7 +5,7 @@
 #define __SERIAL_H__
 
 
-#define BUFFER_SIZE 256
+#define BUFFER_SIZE 1440
 #define BUFFER_SIZE_RX BUFFER_SIZE
 #define BUFFER_SIZE_TX BUFFER_SIZE
 
@@ -28,10 +28,10 @@ extern unsigned char RxBuf4[BUFFER_SIZE_RX];
 
 extern unsigned char TxBuf[BUFFER_SIZE_TX];
 
-extern volatile unsigned char RxBufptr1;
-extern volatile unsigned char RxBufptr2;
-extern volatile unsigned char RxBufptr3;
-extern volatile unsigned char RxBufptr4;
+extern volatile unsigned short RxBufptr1;
+extern volatile unsigned short RxBufptr2;
+extern volatile unsigned short RxBufptr3;
+extern volatile unsigned short RxBufptr4;
 
 extern volatile unsigned char TxBufptr;
 
