@@ -939,12 +939,12 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 #define LEVEL_OF_COMPLIANCE_READERS 1   
 	
 #define COUNT_OF_INPUTS  6
-#define COUNT_OF_OUTPUTS RELAY_CHANNELS
+#define COUNT_OF_OUTPUTS 1 //RELAY_CHANNELS
 #define COUNT_OF_READERS READER_CHANNELS
 	
+	// this is for capabilities for OSDP LOCK emulator (only 1 output)
 	
-	
-	*lng = 0x08 + 3*3;	
+	*lng = 0x08 + 3*1;	
 	
 	buf[0] = SOM;
 	buf[1] = HeaderRX.addr + REPLY_ADDICTION;
@@ -953,6 +953,11 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_PDCAP;
 	
+	buf[6] = FUNCTION_PDCAP_OUTPUTS;
+	buf[7] = LEVEL_OF_COMPLIANCE_OUTPUTS;
+	buf[8] = COUNT_OF_OUTPUTS;
+	
+	/*
 	buf[6] = FUNCTION_PDCAP_INPUTS;
 	buf[7] = LEVEL_OF_COMPLIANCE_INPUTS;
 	buf[8] = COUNT_OF_INPUTS;
@@ -964,7 +969,7 @@ void server_osdp_PDCAP(BYTE* buf, WORD* lng)
 	buf[12] = FUNCTION_PDCAP_READERS;
 	buf[13] = LEVEL_OF_COMPLIANCE_READERS;
 	buf[14] = COUNT_OF_READERS;
-	
+	*/
 	/////server_osdp_ACK(buf,lng);	
 }
 // ----------------------------------
