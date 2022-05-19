@@ -154,7 +154,7 @@ extern TIstatr back_Istatr;
 extern TIstatr toOSDP_Istatr;
 extern volatile unsigned long load_partition;
 extern unsigned long time_Istatr[COUNT_DI];
-#define TIME_INPUTS_POLL_MAX 100UL
+#define TIME_INPUTS_POLL_MAX 20UL
 
 extern TDateTime DateTime;
 
