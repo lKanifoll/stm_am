@@ -405,7 +405,7 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 	}
 
 	
-	//secure check
+	// Secure check.If not secure msg, send back error 6 for starting or renew secure session
 	if((HeaderRX.ctrl & CTRL_MASK_SCB) == CTRL_MASK_SCB)
 	{
 		HeaderRX.sec_type = buf[buf_ptr + 6];
@@ -432,8 +432,8 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 	}
 	else // non-secure
 	{
-		HeaderRX.cmd  = buf[buf_ptr + 5];
-		return 0;
+		//HeaderRX.cmd  = buf[buf_ptr + 5]; // comment out. from now we work only in secure mode. 05/07/2022
+		return 6;
 	}
 	
 
