@@ -187,7 +187,6 @@ typedef struct
 	BYTE sec_data_len;
 	BYTE sec_type;
 	BYTE cmd;
-	BYTE cmd_req;
 	BYTE sec_data[32];
 } THeaderRX;
 #pragma pack(pop)
@@ -1624,7 +1623,7 @@ BYTE server_osdp_MFG(BYTE* buf, WORD lng)
 			}  
 			
 			
-#define SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC (sizeof(THeaderRX) + 4+2)
+#define SIZE_HEADER_AND_VENDOR_AND_CMDID_AND_CRC  12 // header + vendor + cmdid + crc
 			// по размеру определим и число записей и вообще их наличие
 			tmplng = BYTES2WORD(buf[2],buf[3]);
 			
@@ -1720,7 +1719,7 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 	{
 		case CBC_MODE:
 		
-		HeaderRX.cmd_req = buf[5]; // save reply cmd
+		HeaderRX.cmd = buf[5]; // save reply cmd
 		
 		if(*buflng < 9) // for messeges 0x15
 		{
@@ -1738,7 +1737,7 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 			{
 				memcpy(&buf[7], HeaderRX.sec_data, HeaderRX.sec_data_len); // (HeaderRX.sec_len - 2) - length of SEC_BLK_DATA
 			}
-			buf[7 + (HeaderRX.sec_len - 2)] = HeaderRX.cmd_req;						
+			buf[7 + (HeaderRX.sec_len - 2)] = HeaderRX.cmd;						
 			buf[8 + (HeaderRX.sec_len - 2)] = 0x80;	
 			
 			BYTE calc_mac[16];
@@ -1791,7 +1790,7 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 				buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16 + CTRL_MASK_SCB;    // add SCB bit 
 				buf[5] = HeaderRX.sec_len; 
 				buf[6] = SCS_18;				
-				buf[7] = HeaderRX.cmd_req;
+				buf[7] = HeaderRX.cmd;
 				memcpy(&buf[SEC_HEADER_LEN], encrypted_payload, (msg_int_num + 1) * 16);
 				
 				// calc MAC
@@ -1840,7 +1839,7 @@ void osdp_encrypt_data(BYTE* buf, WORD *buflng, BYTE type_encrypt)
 					memcpy(&buf[7], HeaderRX.sec_data, HeaderRX.sec_data_len);  // (HeaderRX.sec_len - 2) - length of SEC_BLK_DATA
 				}
 				
-				buf[7 + (HeaderRX.sec_len - 2)] = HeaderRX.cmd_req;						
+				buf[7 + (HeaderRX.sec_len - 2)] = HeaderRX.cmd;						
 				buf[8 + (HeaderRX.sec_len - 2)] = 0x80;	
 				
 				BYTE calc_mac[16];
