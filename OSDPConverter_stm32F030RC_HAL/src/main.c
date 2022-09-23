@@ -15,7 +15,7 @@
 
 #include "wdt.h"  
 #include "autonomous.h"
-
+#include "stdlib.h"
 
 
 
@@ -150,6 +150,35 @@ void Process_OFF_LEDS(void)
 unsigned char need_b_1=0;
 unsigned char need_b_0=0;
 
+uint32_t arr[512];
+
+void swap(uint32_t *a, uint32_t *b)
+{
+	uint32_t temp = *a;
+	*a = *b;
+	*b = temp;
+}
+   
+
+void QuickSort(int l, int r){
+  if(l<r){
+    uint32_t x = arr[(l+r)/2];
+    int i = l; int j = r;
+    while(i <= j){
+      while(arr[i] < x) i++;
+      while(arr[j] > x) j--;
+      if(i<=j) swap(&arr[i++],&arr[j--]);
+    }
+    QuickSort(l, j);
+    QuickSort(i, r);
+  }
+}
+
+unsigned long long start_search = 0;
+unsigned long long stop_search = 0;
+uint32_t dataww = 0;
+uint16_t i = 0;
+uint64_t a;
 
 void main(void)
 {
@@ -157,9 +186,70 @@ void main(void)
 	
 	/* Configure the system clock */
 	SystemClock_Config();
+	init_card_vault(ADR_START_CARDS);
 	
 	/* Initialize all configured peripherals */
+	/*
+	for(uint16_t i = 0; i<512;i++)
+	{
+		arr[i] = i;
+	}
+
+	Flash_Unlock();
+
+	Flash_Erase_Page(ADR_START_CARDS);
+
+	Flash_Wait_Busy();
+
+	Flash_Write(ADR_START_CARDS, (unsigned char*)&arr, sizeof(arr)*4);
+
+	Flash_Lock(); 
 	
+	
+	for(uint16_t i = 0; i<512;i++)
+	{
+		arr[i] = i+512;
+	}
+
+	Flash_Unlock();
+
+	Flash_Erase_Page(ADR_START_CARDS+2048);
+
+	Flash_Wait_Busy();
+
+	Flash_Write(ADR_START_CARDS+2048, (unsigned char*)&arr, sizeof(arr)*4);
+
+	Flash_Lock(); 
+	
+	
+	for(uint16_t i = 0; i<512;i++)
+	{
+		arr[i] = i+1024;
+	}
+
+	Flash_Unlock();
+
+	Flash_Erase_Page(ADR_START_CARDS+4096);
+
+	Flash_Wait_Busy();
+
+	Flash_Write(ADR_START_CARDS+4096, (unsigned char*)&arr, sizeof(arr)*4);
+
+	Flash_Lock(); 
+	
+	
+	start_search = GetGlobalCount();
+	
+	for(; i<(2048*3);i+=4)
+	{
+		dataww = *(uint32_t*)(ADR_START_CARDS+i);
+		if(dataww == 1535)
+		{
+			break;
+		}
+	}
+	stop_search = GetGlobalCount();
+	*/
 	GPIO_Init();
 	
 	Load_Settings();
@@ -188,7 +278,7 @@ void main(void)
 	
 	Load_ConfigAP(); // настройки точки доступа
 	
-	InitWDT();
+	//InitWDT();
 	
 	__enable_irq();
 	
@@ -228,7 +318,7 @@ void main(void)
 	while (1)
 	{
 		
-		WDT();// implementing robust system
+		//WDT();// implementing robust system
 		
 
 		

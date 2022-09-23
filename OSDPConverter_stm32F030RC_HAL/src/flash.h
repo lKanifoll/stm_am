@@ -24,7 +24,14 @@
 #endif
 
 
+/*
+#ifdef MODEL3
+#define ALLOW_PAGES_COUNT              (122UL) // 0x0803D000
 
+#define card_start 					   (70UL)  // 0x08023000
+
+#endif 
+*/
 
 
 
@@ -46,7 +53,8 @@
 #define PAGE_CONFIG_AP                (PAGE_KEYPAD_CALIB2+1)
 #define ADR_CONFIG_AP                 (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_CONFIG_AP)
 
-
+#define PAGE_START_CARDS              (PAGE_CONFIG_AP+1)
+#define ADR_START_CARDS               (BOOTLOADER_START_ADDRESS+PAGE_SIZE*PAGE_START_CARDS)
 
 
 

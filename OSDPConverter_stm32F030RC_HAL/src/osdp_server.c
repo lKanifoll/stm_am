@@ -798,6 +798,8 @@ void server_osdp_NAK(BYTE reason, BYTE* buf, WORD* lng)
 // ----------------------------------
 //              RAW
 // ----------------------------------
+uint8_t massive_card[30];
+
 void server_osdp_RAW(BYTE* buf, WORD* lng)
 {
 	unsigned short addlen = 0;
@@ -820,7 +822,7 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 			buf[7] = Frmt;// RAW / Wiegand
 			buf[8] = LOBYTE(addlen);	
 			buf[9] = HIBYTE(addlen);
-			
+			memcpy(massive_card, &back_card_array_channel[idx][0], back_card_array_length[idx]);
 			
 			if (back_card_array_length[idx]>=8) if_less_8 = 8-1; else  if_less_8 = back_card_array_length[idx]-1;
 			//if (Be_Raw[idx])
@@ -829,13 +831,21 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 				tmp = 0; jjj = 10;
 				for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
 				{ 
-					if ((iii)&&(!(iii%8))) {buf[jjj] = tmp; tmp = 0; jjj++; }
-					if (back_card_array_channel[idx][iii]) tmp|=(1 << (if_less_8-(iii%8)));
-					
+					if ((iii)&&(!(iii%8))) 
+					{
+						buf[jjj] = tmp; 
+						tmp = 0; 
+						jjj++; 
+					}
+					if (back_card_array_channel[idx][iii]) 
+					{
+						tmp|=(1 << (if_less_8-(iii%8)));
+					}
 				}
 				// тут надо безусловно присвоить байт!!!!! 17.10.2019
 				//if (back_card_array_length[idx]%8) 
 				buf[jjj] = tmp;
+				
 			}
 			/*
 		  else// не сыро
@@ -860,6 +870,7 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 	buf[3] = HIBYTE(*lng);	
 	buf[4] = (HeaderRX.ctrl & CTRL_MASK_SQN) + CTRL_MASK_CRC16;
 	buf[5] = osdp_RAW;
+	
 }
 // ----------------------------------
 

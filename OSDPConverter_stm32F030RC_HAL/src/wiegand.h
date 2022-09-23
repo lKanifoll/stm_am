@@ -1,7 +1,7 @@
 #ifndef __WIEGAND_H__
 #define __WIEGAND_H__
 
-
+#include "stdlib.h"
 #include "osdp_global.h"
 
 #define TIME_WIEGAND_BETWEEN_FRAMES 250
@@ -83,5 +83,11 @@ extern unsigned char Any_Card_Connect[READER_CHANNELS];// приложили к�
 void Process_Wiegand(void);
 
 void Process_KEY_Calib(void);
+
+void init_card_vault(unsigned long addr);
+
+unsigned char add_card_to_vault(unsigned char* data, unsigned short length);
+
+unsigned char check_vault();
 
 #endif 

@@ -1,7 +1,7 @@
 #include "wiegand.h"
 #include "timers.h"
 #include "system.h"
-
+#include "osdp_crc16.h"
 #include "flash.h"
 
 #define TTL_CARD 5000UL
@@ -71,6 +71,7 @@ unsigned char wiegand_keyboard_calib_sequence_data[READER_CHANNELS][FULL_SEQUENC
 
 unsigned long time_key_sequence_present[READER_CHANNELS] = {0,0};// сколько времени прошло с момента активации карты, если ее никто не запросил
 
+uint32_t calcCrc32(uint8_t* data, uint32_t len);
 
 // детектировали нахождение в режиме калибровки
 unsigned char need_keys_calib[READER_CHANNELS] = {0,0};// CALIBMODE
@@ -85,9 +86,59 @@ unsigned char calib_restore_succesful[READER_CHANNELS] = {0,0};
 
 #define CAN_CALIB (GetTickCount()<TIME_START_CALIB_AFTER_RESTART)
 
+// -----------------------------------------------------------------------------
+#define CARD_PAGES		16
+#define MAX_CARDS_TO_STORE (CARD_PAGES*PAGE_SIZE)/(sizeof(uint32_t)) - 2 // 8192 - 2 (TCardVault)  = 8190 cards 
+/*
+#pragma pack(push,1) 
+typedef struct 
+{
+	uint16_t cards_left_on_page; 
+	uint16_t crc16;
+}TCardPageInfo; 
+#pragma pack(pop)
+*/
+#pragma pack(push,4) 
+typedef struct 
+{
+	unsigned long current_page;
+	unsigned long *next_sell;
+	unsigned long crc32;
+}TCardVault; 
+#pragma pack(pop)
 
+TCardVault CardVault;
 
+unsigned long arrdf;
 
+void init_card_vault(unsigned long addr)
+{
+	//*((unsigned long*)&CardVault.next_sell) = addr;
+	CardVault.next_sell = (unsigned long *)addr;
+	CardVault.crc32 = calcCrc32((uint8_t*)CardVault.next_sell, (CARD_PAGES*PAGE_SIZE) - 8);
+}
+
+unsigned char add_card_to_vault(unsigned char* data, unsigned short length)
+{
+	Flash_Unlock();
+
+// need to add read all data from current page? then add card and write page back
+	
+	unsigned long tmp_page[PAGE_SIZE];
+	//memcpy(tmp_page, currentPage, PAGE_SIZE);
+
+	Flash_Erase_Page((unsigned long)&CardVault.next_sell);
+
+	Flash_Wait_Busy();
+
+	Flash_Write((unsigned long)&CardVault.next_sell, (unsigned char*)&data, length);
+
+	Flash_Lock(); 
+	
+	CardVault.next_sell++;
+	
+	return 0;
+}
 // -----------------------------------------------------------------------------
 
 

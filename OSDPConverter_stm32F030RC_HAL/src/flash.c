@@ -227,12 +227,10 @@ void Load_KeyPad_Calib(unsigned char idx)
 
 
 
-
 // -----------------------------------------------------------------------------
 void Save_ConfigAP(void)
 {
   // ConfigAP - должен уже быть заполнен к этому моменту
-  
   ConfigAP.crc16 = Calc_CRC16_OSDP((uint08*)&ConfigAP,sizeof(TConfigAP)-sizeof(unsigned short));
    
   Flash_Unlock();
