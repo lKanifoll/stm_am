@@ -808,19 +808,62 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 	
 	
 	for (unsigned char idx = 0; idx < READER_CHANNELS; idx++)
-		if (Polling_Reason.card[idx])
+		/*if (Polling_Reason.card[idx])
 		{
 			//if (Be_Raw[idx]) 
 			{Frmt = 1;addlen = back_card_array_length[idx];} 
 			//else             {Frmt = 0;addlen = back_card_array_length[idx]-ODD_BITS_COUNT;}
-			
-			
+
 			
 			buf[6] = idx;// reader number          
 			buf[7] = Frmt;// RAW / Wiegand
 			buf[8] = LOBYTE(addlen);	
 			buf[9] = HIBYTE(addlen);
 			
+			back_card_array_length[idx] = 44;
+			if (back_card_array_length[idx]>=8) if_less_8 = 8-1; else  if_less_8 = back_card_array_length[idx]-1;
+			//if (Be_Raw[idx])
+			{ 
+				addlen = back_card_array_length[idx]/8+ ((back_card_array_length[idx] % 8)?1:0);
+				tmp = 0; jjj = 10;
+				for (unsigned char iii = 0; iii < back_card_array_length[idx]; iii++)
+				{ 
+					if ((iii)&&(!(iii%8))) {buf[jjj] = tmp; tmp = 0; jjj++; }
+					if (back_card_array_channel[idx][iii]) tmp|=(1 << (if_less_8-(iii%8)));
+					
+				}
+				// тут надо безусловно присвоить байт!!!!! 17.10.2019
+				//if (back_card_array_length[idx]%8) 
+				buf[jjj] = tmp;
+			}
+			break;// если есть по одному из каналов, то другой потом (приоритет у первого , ну по коду :) ) 
+		}  */
+	
+		if (Polling_Reason.card[idx])
+		{
+			//if (Be_Raw[idx]) 
+			{Frmt = 1;addlen = back_card_array_length[idx];} 
+			//else             {Frmt = 0;addlen = back_card_array_length[idx]-ODD_BITS_COUNT;}
+			
+			addlen = 48;
+			back_card_array_length[idx] = 48;
+			uint8_t sss = 0;
+			uint8_t sdd = 1;
+			for(uint8_t yyy = 0; yyy < addlen; yyy++)
+			{
+					back_card_array_channel[idx][yyy] = sdd;
+					if(sss == 4) {
+							sdd = !sdd;
+							sss = 0;
+					}
+					sss++;
+					back_card_array_channel[idx][yyy] = sdd;
+			}
+			
+			buf[6] = idx;// reader number          
+			buf[7] = Frmt;// RAW / Wiegand
+			buf[8] = LOBYTE(addlen);	
+			buf[9] = HIBYTE(addlen);
 			
 			if (back_card_array_length[idx]>=8) if_less_8 = 8-1; else  if_less_8 = back_card_array_length[idx]-1;
 			//if (Be_Raw[idx])
@@ -837,18 +880,7 @@ void server_osdp_RAW(BYTE* buf, WORD* lng)
 				//if (back_card_array_length[idx]%8) 
 				buf[jjj] = tmp;
 			}
-			/*
-		  else// не сыро
-			{
-			addlen = back_card_array_length[idx]/8;
-			
-			for (unsigned char iii = 0; iii < addlen; iii++)
-			buf[10+iii] = Card[idx][iii];// забираем из распознанного массива
-			
-		}  
-			*/
-			//////////////Polling_Reason.card[idx] = 0;
-			break;// если есть по одному из каналов, то другой потом (приоритет у первого , ну по коду :) ) 
+			break;
 		}  
 	
 	
