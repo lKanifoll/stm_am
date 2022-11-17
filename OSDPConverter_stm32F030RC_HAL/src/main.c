@@ -49,7 +49,15 @@ unsigned long TimeLedChange = 0;
 unsigned char reset_counter = 0;
 
 
+void led_blink_1()
+{
+  SwitchOffLEDs();
 
+	LED_LINK2_OFF();
+	Delay(100);
+	LED_LINK2_ON();
+	Delay(100);
+}
 
 
 void Start_LED_Indication(void)
@@ -231,7 +239,7 @@ void main(void)
 		WDT();// implementing robust system
 		
 
-		
+		led_blink_1();
 		// Этот код придется закомментировать, т.к. делаем автономную систему ->
 		// при отсутствии связи = будем сами принимать решения о выпуске по карте и кнопке
 		// в указанной точке
