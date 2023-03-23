@@ -154,7 +154,7 @@ void main(void)
    WDT();// implementing robust system
 
    
- 
+ 		 Process_ADC();
     
     /*
 
@@ -168,6 +168,7 @@ void main(void)
     
     
    // Если нет питания - сигнализируем Малинке
+				
     if (LowPower() == POWER_STATE_FAILURE) 
     {
       RASPBERRY_GPIO11_SET(); 
@@ -194,7 +195,7 @@ void main(void)
 
    Process_Executor();
 
-   Process_ADC();
+  
    
    
    

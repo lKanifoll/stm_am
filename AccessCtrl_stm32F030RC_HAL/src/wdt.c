@@ -19,7 +19,7 @@ void InitWDT(void)
   
   // Prescaler divider feeding the counter clock = 16
   // 48MHz / 16  = 3 MHz        => 4096 / 3 MHz = 1,365 ms
-  IWDG->PR = IWDG_PR_PR_1;
+  IWDG->PR = IWDG_PR_PR_2;
   
   // 0FFF = 4095 = 2^12
   IWDG->RLR = IWDG_RLR_RL;
