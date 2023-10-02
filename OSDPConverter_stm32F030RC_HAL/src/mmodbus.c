@@ -721,7 +721,7 @@ bool mmodbus_writeCoils(uint8_t slaveAddress, uint16_t number_0_to_9998, uint32_
   txData[2] = (number_0_to_9998 & 0xFF00) >> 8;
   txData[3] = (number_0_to_9998 & 0x00FF);
   txData[4] = 0x00;
-  txData[5] = 0x20;
+  txData[5] = 0x10;
   txData[6] = 0x04;
   txData[7] = (uint8_t)data;
   txData[8] = (uint8_t)(data >> 8);  
