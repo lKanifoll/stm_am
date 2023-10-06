@@ -17,6 +17,6 @@
 /OSDPConverter_stm32F030RC_HAL/icp_con_v2
 /OSDPConverter_stm32F030RC_HAL/icp_con_v3
 
-*.dep
-/AccessCtrl_stm32F030RC_HAL/*.dep
-/bootloader_stm32F030RC_HAL/*.dep
+/OSDPConverter_stm32F030RC_HAL/OSDPConverter_stm32F030RC_HAL.dep
+/bootloader_stm32F030RC_HAL/bootloader_stm32F030RC_HAL.dep
+/AccessCtrl_stm32F030RC_HAL/AccessCtrl_stm32F030RC_HAL.dep
