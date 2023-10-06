@@ -73,7 +73,7 @@ typedef struct
 
 
 #ifdef LIFT_MOD
-	 #define COUNT_DI 		ICP_CON_COUNT*ICP_CON_OUT_COUNT + 6
+	 #define COUNT_DI 		ICP_CON_COUNT*ICP_CON_IN_COUNT + 6
 #else
 	 #define COUNT_DI 		6
 #endif

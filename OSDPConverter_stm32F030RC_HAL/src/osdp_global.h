@@ -24,7 +24,7 @@
 #define SYSTEM_RELAY_COUNT			2
 #define ICP_CON_COUNT				3
 #define ICP_CON_OUT_COUNT			16
-#define ICP_CON_IN_COUNT			16	 
+#define ICP_CON_IN_COUNT			0	 
 	 
 #define MB_IN_START_REG				0x0020	 
 #define MB_OUT_START_REG			0x0000	 
