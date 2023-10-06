@@ -2,16 +2,19 @@
 /AccessCtrl_stm32F030RC_HAL/Debug
 /AccessCtrl_stm32F030RC_HAL/settings
 /AccessCtrl_stm32F030RC_HAL/Backup*.*
-/AccessCtrl_stm32F030RC_HAL/*.dep
+
 
 /bootloader_stm32F030RC_HAL/Debug
 /bootloader_stm32F030RC_HAL/settings
 /bootloader_stm32F030RC_HAL/Backup*.*
-/bootloader_stm32F030RC_HAL/*.dep
+
 
 /OSDPConverter_stm32F030RC_HAL/Debug
 /OSDPConverter_stm32F030RC_HAL/settings
 /OSDPConverter_stm32F030RC_HAL/Backup*.*
 /OSDPConverter_stm32F030RC_HAL/Release_version_2
 /OSDPConverter_stm32F030RC_HAL/Release_version_3
-/OSDPConverter_stm32F030RC_HAL/*.dep
+
+*.dep
+/AccessCtrl_stm32F030RC_HAL/*.dep
+/bootloader_stm32F030RC_HAL/*.dep
