@@ -437,8 +437,8 @@ BYTE server_OSDP_CheckPacket(BYTE* buf, unsigned short* buflng)
 	}
 	else // non-secure
 	{
-		HeaderRX.cmd  = buf[buf_ptr + 5];
-		return 0;
+		//HeaderRX.cmd  = buf[buf_ptr + 5];
+		return 6;
 	}
 	
 
